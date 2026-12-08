@@ -280,6 +280,22 @@
     html.dark .mobile-nav-item.is-active .mobile-nav-label {
       color: #FFFFFF;
     }
+
+    /* SDN Sumberejo 04 Brand Orbit Loader Animations */
+    @keyframes loaderSpinCW { to { transform: rotate(360deg); } }
+    @keyframes loaderSpinCCW { to { transform: rotate(-360deg); } }
+    @keyframes loaderShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    @keyframes loaderLogoFloat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .loader-orbit-cw { animation: loaderSpinCW 2.2s linear infinite; }
+    .loader-orbit-ccw { animation: loaderSpinCCW 3.4s linear infinite; }
+    .loader-shimmer-bar { animation: loaderShimmer 1.4s ease-in-out infinite; }
+    .loader-logo-float { animation: loaderLogoFloat 2.2s ease-in-out infinite; }
   </style>
 </head>
 <body class="bg-[#F4F6FB] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
@@ -333,11 +349,55 @@
     </div>
   </div>
 
-  <!-- ==================== LOADING OVERLAY ==================== -->
-  <div id="global-loader" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-200 dark:border-slate-800">
-      <div class="w-5 h-5 border-2 border-[#5B63F6] border-t-transparent rounded-full animate-spin"></div>
-      <span id="loader-text" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Menyinkronkan data...</span>
+  <!-- ==================== LOADING OVERLAY (SDN SUMBEREJO 04 BRAND ORBIT) ==================== -->
+  <div id="global-loader" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-900/45 backdrop-blur-md p-4 select-none">
+    <div class="w-full max-w-[295px] bg-white text-slate-900 rounded-3xl p-6 text-center shadow-2xl border border-slate-200/90 animate-fade">
+      <!-- Dual Orbit Ring + SDN Sumberejo 04 Golden Emblem -->
+      <div class="relative w-24 h-24 mx-auto mb-3.5 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full loader-orbit-cw"
+          style="border: 3px solid transparent; border-top-color: #0D68D8; border-right-color: #D4AF37; border-bottom-color: #58C964;"></div>
+        <div class="absolute inset-1.5 rounded-full loader-orbit-ccw"
+          style="border: 1.5px dashed #CBD5E1;"></div>
+
+        <!-- SDN Sumberejo 04 Golden Globe & Open Book Vector Logo -->
+        <svg viewBox="0 0 120 96" class="w-14 h-12 loader-logo-float" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sdnGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F6E27A" />
+              <stop offset="45%" stop-color="#D4AF37" />
+              <stop offset="100%" stop-color="#AA771C" />
+            </linearGradient>
+          </defs>
+          <!-- Outer Thin Halo Arc Around Globe -->
+          <path d="M33 43 A27.5 27.5 0 1 1 87 43" fill="none" stroke="url(#sdnGoldGrad)" stroke-width="1.3" />
+          <!-- Globe Circle & Latitude/Longitude Grid -->
+          <circle cx="60" cy="34" r="23.5" fill="none" stroke="url(#sdnGoldGrad)" stroke-width="2.5" />
+          <ellipse cx="60" cy="34" rx="13.8" ry="23.5" fill="none" stroke="url(#sdnGoldGrad)" stroke-width="1.9" />
+          <ellipse cx="60" cy="34" rx="5.2" ry="23.5" fill="none" stroke="url(#sdnGoldGrad)" stroke-width="1.7" />
+          <path d="M38 24 Q60 30 82 24" fill="none" stroke="url(#sdnGoldGrad)" stroke-width="1.9" />
+          <line x1="36.5" y1="34" x2="83.5" y2="34" stroke="url(#sdnGoldGrad)" stroke-width="1.9" />
+          <path d="M38 44 Q60 38 82 44" fill="none" stroke="url(#sdnGoldGrad)" stroke-width="1.9" />
+          <!-- Open Book Fanning Pages Left -->
+          <path d="M60 72 L24 38 L24 41 L60 73 Z" fill="url(#sdnGoldGrad)" />
+          <path d="M60 73 L14 48 L14 55 L60 75 Z" fill="url(#sdnGoldGrad)" />
+          <path d="M60 75 L12 63 L12 67 L60 77 Z" fill="url(#sdnGoldGrad)" />
+          <!-- Open Book Fanning Pages Right -->
+          <path d="M60 72 L96 38 L96 41 L60 73 Z" fill="url(#sdnGoldGrad)" />
+          <path d="M60 73 L106 48 L106 55 L60 75 Z" fill="url(#sdnGoldGrad)" />
+          <path d="M60 75 L108 63 L108 67 L60 77 Z" fill="url(#sdnGoldGrad)" />
+          <!-- Horizontal Base Bar -->
+          <rect x="18" y="81" width="84" height="3.2" rx="1.6" fill="url(#sdnGoldGrad)" />
+        </svg>
+      </div>
+
+      <div class="text-sm font-black tracking-wide text-slate-900">SDN SUMBEREJO 04</div>
+      <div class="text-[11px] font-bold text-[#0D68D8] mt-0.5">Teacher Workspace • e-Rapor</div>
+      <div id="loader-text" class="text-xs font-semibold text-slate-600 mt-2.5">Memverifikasi akun...</div>
+
+      <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden mt-3">
+        <div class="h-full w-1/2 rounded-full loader-shimmer-bar"
+          style="background: linear-gradient(90deg, #0D68D8, #D4AF37, #58C964);"></div>
+      </div>
     </div>
   </div>
 
@@ -1973,12 +2033,26 @@
       };
     }
 
-    function setLoading(show, text = 'Menyinkronkan data...') {
+    let loaderStepInterval = null;
+    function setLoading(show, text = 'Menyinkronkan data...', cycleLoginSteps = false) {
       const el = document.getElementById('global-loader');
-      document.getElementById('loader-text').textContent = text;
+      const txtEl = document.getElementById('loader-text');
+      if (loaderStepInterval) {
+        clearInterval(loaderStepInterval);
+        loaderStepInterval = null;
+      }
+      if (txtEl) txtEl.textContent = text;
       if (show) {
         el.classList.remove('hidden');
         el.classList.add('flex');
+        if (cycleLoginSteps && txtEl) {
+          const steps = [text, 'Mengambil data kelas...', 'Menyiapkan e-Rapor...'];
+          let idx = 0;
+          loaderStepInterval = setInterval(() => {
+            idx = (idx + 1) % steps.length;
+            txtEl.textContent = steps[idx];
+          }, 950);
+        }
       } else {
         el.classList.add('hidden');
         el.classList.remove('flex');
@@ -2023,6 +2097,8 @@
     const syncTimers = {};
     let isAutoSyncing = false;
     let lastSyncedSignature = '';
+    let loginPrefetchPromise = null;
+    let loginPrefetchResolved = false;
 
     function getStateSignature(st) {
       if (!st) return '';
@@ -2040,6 +2116,54 @@
       }
     }
 
+    function applyIncomingCloudData(data) {
+      if (!data) return false;
+      const prevBankTP = appState.bankTP;
+      if (data.config) appState.config = data.config;
+      if (data.mapel && data.mapel.length) appState.mapel = data.mapel;
+      if (data.siswa && data.siswa.length) appState.siswa = data.siswa;
+      if (data.tp) appState.tp = data.tp;
+      if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
+      else if (prevBankTP && prevBankTP.length) appState.bankTP = prevBankTP;
+      if (data.nilai) appState.nilai = data.nilai;
+      if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
+      if (data.users && data.users.length) appState.users = data.users;
+      if (!appState.mapel.some(m => m.kode === '200020000' || String(m.nama || '').toUpperCase() === 'PJOK')) {
+        appState.mapel.push({ kode: '200020000', nama: 'PJOK', singkat: 'PJOK', kktp: 70, jenjang: 'SD' });
+      }
+      lastSyncedSignature = getStateSignature(appState);
+      saveLocalState();
+      return true;
+    }
+
+    function refreshActiveView() {
+      if (!currentUser) return;
+      populateMapelDropdowns();
+      if (activePage === 'dashboard') renderDashboard();
+      else if (activePage === 'tp') renderTPView();
+      else if (activePage === 'katrol') renderKatrolView();
+      else if (activePage === 'erapor') renderERaporView();
+      else if (activePage === 'master') renderMasterView();
+      applyRoleVisibility();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // Pre-warm GAS & prefetch database saat pengguna masih berada di layar Login
+    function startLoginPrefetch() {
+      if (!isGasApiMode() || loginPrefetchPromise) return loginPrefetchPromise;
+      loginPrefetchPromise = callGasApi('getInitialData')
+        .then((data) => {
+          if (data && Object.keys(syncTimers).length === 0) {
+            applyIncomingCloudData(data);
+            loginPrefetchResolved = true;
+            if (currentUser) refreshActiveView();
+          }
+          return data;
+        })
+        .catch(() => null);
+      return loginPrefetchPromise;
+    }
+
     async function autoSyncFromGas(force = false) {
       if (!isGasApiMode() || !currentUser || isAutoSyncing) return;
       if (document.visibilityState !== 'visible' && !force) return;
@@ -2054,12 +2178,8 @@
         const incomingSig = getStateSignature(data);
         const currentSig = getStateSignature(appState);
         if (incomingSig && incomingSig !== currentSig && incomingSig !== lastSyncedSignature) {
-          lastSyncedSignature = incomingSig;
-          const prevBankTP = appState.bankTP;
-          appState = { ...appState, ...data };
-          if (!appState.bankTP || !appState.bankTP.length) appState.bankTP = prevBankTP;
-          saveLocalState();
-          renderApp();
+          applyIncomingCloudData(data);
+          refreshActiveView();
         }
       } catch (e) {
         // Silent background sync error
@@ -2108,20 +2228,69 @@
         })[fnName](payload);
     }
 
-    // ==================== AUTHENTICATION ====================
+    // ==================== AUTHENTICATION (TURBO SPLIT-SECOND LOGIN) ====================
+    function findCachedOrPrefetchedUser(username, password) {
+      if (!Array.isArray(appState.users) || !appState.users.length) return null;
+      const uNorm = String(username).trim();
+      const pNorm = String(password).trim();
+      const found = appState.users.find(u => String(u.username).trim() === uNorm && String(u.password).trim() === pNorm);
+      if (!found) return null;
+      return {
+        username: String(found.username).trim(),
+        nama: String(found.nama || found.username).trim(),
+        role: String(found.role || 'Guru').trim(),
+        kelas: String(found.kelas || 'ALL').trim()
+      };
+    }
+
+    function forceRevokeInvalidSession(msg) {
+      currentUser = null;
+      try {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem('tw_active_page_v1');
+      } catch (e) {}
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      showToast(msg || 'Sesi berakhir atau password telah berubah. Silakan login kembali.', 'error');
+    }
+
     function handleLoginSubmit(e) {
       e.preventDefault();
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value.trim();
 
       if (isGasApiMode()) {
-        setLoading(true, 'Memverifikasi akun...');
+        // FAST-PATH (< 0.25 detik): Verifikasi instan dari data prefetch / cache lokal
+        const instantUser = findCachedOrPrefetchedUser(username, password);
+        if (instantUser) {
+          setLoading(true, 'Menyiapkan ruang kerja...');
+          setTimeout(() => {
+            setLoading(false);
+            completeLogin(instantUser, false, true);
+          }, 220);
+
+          // Jika data prefetch belum selesai saat klik Masuk, validasi ulang secara senyap di latar belakang
+          if (!loginPrefetchResolved) {
+            callGasApi('verifyLogin', { username, password })
+              .then((res) => {
+                if (res && res.success === false) {
+                  forceRevokeInvalidSession(res.message || 'Username atau password telah diperbarui.');
+                }
+              })
+              .catch(() => {});
+          }
+          return;
+        }
+
+        // FALLBACK PARALEL: Jalankan verifyLogin & getInitialData secara bersamaan (bukan antre 2x!)
+        setLoading(true, 'Memverifikasi akun...', true);
+        startLoginPrefetch();
         callGasApi('verifyLogin', { username, password })
           .then((res) => {
+            setLoading(false);
             if (res && res.success) {
-              completeLogin(res.user);
+              completeLogin(res.user, false, true);
             } else {
-              setLoading(false);
               showToast(res ? res.message : 'Login gagal!', 'error');
             }
           })
@@ -2143,7 +2312,7 @@
         return;
       }
 
-      setLoading(true, 'Memverifikasi akun...');
+      setLoading(true, 'Memverifikasi akun...', true);
       google.script.run
         .withSuccessHandler((res) => {
           if (res && res.success) {
@@ -2162,7 +2331,7 @@
 
     const SESSION_KEY = 'tw_session_user_v1';
 
-    function completeLogin(user, isAutoRestore = false) {
+    function completeLogin(user, isAutoRestore = false, instantEntry = false) {
       currentUser = user;
       try { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch (e) {}
       const isAdmin = user.role === 'Admin';
@@ -2179,48 +2348,25 @@
       if (importFNilaiBtn) importFNilaiBtn.classList.toggle('hidden', !isAdmin);
 
       if (isGasApiMode()) {
-        if (isAutoRestore) {
+        // Non-blocking Stale-While-Revalidate: langsung masuk ke Workspace dalam sepersekian detik!
+        if (!loginPrefetchResolved) {
           loadLocalState();
-          enterWorkspace(true);
-          callGasApi('getInitialData')
+        }
+        enterWorkspace(isAutoRestore);
+
+        // Tarik pembaruan terbaru dari Google Sheets secara senyap di latar belakang bila belum selesai
+        if (isAutoRestore || !loginPrefetchResolved || !instantEntry) {
+          const syncTask = (!isAutoRestore && loginPrefetchPromise) ? loginPrefetchPromise : callGasApi('getInitialData');
+          syncTask
             .then((data) => {
-              if (data) {
-                if (data.config) appState.config = data.config;
-                if (data.mapel && data.mapel.length) appState.mapel = data.mapel;
-                if (data.siswa && data.siswa.length) appState.siswa = data.siswa;
-                if (data.tp) appState.tp = data.tp;
-                if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
-                if (data.nilai) appState.nilai = data.nilai;
-                if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
-                if (data.users) appState.users = data.users;
-                saveLocalState();
-                populateMapelDropdowns();
-                navigateTo(activePage);
+              if (data && Object.keys(syncTimers).length === 0) {
+                applyIncomingCloudData(data);
+                loginPrefetchResolved = true;
+                refreshActiveView();
               }
             })
             .catch(() => {});
-          return;
         }
-        setLoading(true, 'Memuat data dari Google Sheets...');
-        callGasApi('getInitialData')
-          .then((data) => {
-            setLoading(false);
-            if (data) {
-              if (data.config) appState.config = data.config;
-              if (data.mapel && data.mapel.length) appState.mapel = data.mapel;
-              if (data.siswa && data.siswa.length) appState.siswa = data.siswa;
-              if (data.tp) appState.tp = data.tp;
-              if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
-              if (data.nilai) appState.nilai = data.nilai;
-              if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
-            }
-            enterWorkspace();
-          })
-          .catch((err) => {
-            setLoading(false);
-            showToast('Gagal memuat database: ' + err.message, 'error');
-            enterWorkspace();
-          });
         return;
       }
 
@@ -2306,6 +2452,9 @@
         document.getElementById('app-shell').classList.add('hidden');
         document.getElementById('login-view').classList.remove('hidden');
         document.getElementById('login-password').value = '';
+        loginPrefetchPromise = null;
+        loginPrefetchResolved = false;
+        startLoginPrefetch();
       });
     }
 
@@ -4402,16 +4551,25 @@
       initPWA();
       lucide.createIcons();
 
-      // Pulihkan sesi login otomatis saat halaman di-refresh
+      // Muat cache lokal lebih awal agar data siap di memori (0ms)
+      loadLocalState();
+
+      // Pulihkan sesi login otomatis saat halaman di-refresh, atau pre-warm GAS di layar Login
+      let sessionRestored = false;
       try {
         const savedUser = localStorage.getItem(SESSION_KEY);
         if (savedUser) {
           const parsedUser = JSON.parse(savedUser);
           if (parsedUser && parsedUser.username) {
+            sessionRestored = true;
             completeLogin(parsedUser, true);
           }
         }
       } catch (e) {}
+
+      if (!sessionRestored) {
+        startLoginPrefetch();
+      }
     });
   </script>
 </body>
