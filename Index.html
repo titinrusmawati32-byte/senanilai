@@ -678,18 +678,23 @@
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Mata Pelajaran</label>
                 <select id="erapor-filter-mapel" onchange="renderERaporView()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold outline-none focus:ring-2 focus:ring-[#5B63F6]"></select>
               </div>
-              <button onclick="autoFillTPCapaian()" class="mt-4 sm:mt-0 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5 transition">
+              <div id="erapor-template-badge" class="px-3 py-2 rounded-xl text-xs font-bold border"></div>
+              <button onclick="autoFillTPCapaian()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5 transition">
                 <i data-lucide="wand-2" class="w-4 h-4"></i>
-                <span>Otomatis Isi Capaian TP</span>
+                <span>Otomatis Isi Capaian TP (T &amp; R)</span>
               </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <label class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition">
+              <label class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition" title="Unggah file format nilai (f_nilai) yang diunduh dari aplikasi e-Rapor">
                 <i data-lucide="upload" class="w-4 h-4"></i>
-                <span>Import UUID f_nilai</span>
-                <input type="file" accept=".xlsx,.xls" class="hidden" onchange="importTemplateFNilai(event)" />
+                <span>Import Template f_nilai</span>
+                <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTemplateFNilai(event)" />
               </label>
+              <button onclick="saveAllNilaiToBackend()" class="px-3.5 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan</span>
+              </button>
               <button onclick="exportExcelERapor()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition">
                 <i data-lucide="file-down" class="w-4 h-4"></i>
                 <span>Export Excel f_nilai</span>
@@ -700,8 +705,17 @@
           <!-- Info Banner -->
           <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 flex items-start gap-3 text-xs text-indigo-900 dark:text-indigo-200">
             <i data-lucide="info" class="w-4 h-4 text-[#5B63F6] shrink-0 mt-0.5"></i>
-            <div>
-              Kolom <strong>Nilai Rapor</strong> otomatis mengambil <strong>Nilai Akhir (Hasil Katrol)</strong> dari menu Katrol Nilai. Centang kotak TP untuk menandai kompetensi tercapai (<code>1</code> = Tercapai / TR, <code>0</code> = Perlu Bimbingan / OP) sesuai format <code>f_nilai</code>.
+            <div class="space-y-1 leading-relaxed">
+              <div>
+                <strong>Langkah 1:</strong> Klik <strong>Import Template f_nilai</strong> dan pilih file format nilai yang diunduh dari e-Rapor agar UUID siswa, UUID Rombel, dan UUID TP tersinkron persis.
+              </div>
+              <div>
+                <strong>Langkah 2:</strong> Klik kotak TP untuk memilih ketercapaian sesuai aturan resmi e-Rapor:
+                <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 font-extrabold mx-0.5">T</span> = <strong>Optimal</strong> (dihitung di <code>OP</code>),
+                <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200 font-extrabold mx-0.5">R</span> = <strong>Perlu Peningkatan</strong> (dihitung di <code>TR</code>),
+                <span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold mx-0.5">-</span> = Tidak dipilih.
+                <em>(Jika Nilai Rapor &lt; 100, wajib pilih minimal 1 <strong>T</strong> dan minimal 1 <strong>R</strong>).</em>
+              </div>
             </div>
           </div>
 
@@ -935,9 +949,10 @@
         { id: 'tp-mtk-1', kodeMapel: '300120000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.1', deskripsi: 'Menyelesaikan operasi hitung pecahan dan desimal dalam masalah kontekstual.' },
         { id: 'tp-mtk-2', kodeMapel: '300120000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.2', deskripsi: 'Memahami rasio dan proporsi sederhana dalam kehidupan sehari-hari.' }
       ],
-      // Key: `${kodeMapel}_${nisn}` -> { sum1, sum2, sum3, ats, asa, nilaiMurni, nilaiAkhir, statusTP: { tpId: 1|0 } }
+      // Key: `${kodeMapel}_${nisn}` -> { sum1, sum2, sum3, ats, asa, nilaiMurni, nilaiAkhir, statusTP: { tpId: 'T'|'R'|'' } }
       nilai: {},
-      bankTP: []
+      bankTP: [],
+      fnilaiMeta: {}
     };
 
     function mapCsvMapelToKode(namaMapel) {
@@ -1193,9 +1208,9 @@
           const rataH = (sum1 + sum2 + sum3) / 3;
           const murni = Number(((rataH * 0.6) + (ats * 0.2) + (asa * 0.2)).toFixed(1));
           const statusTP = {};
-          appState.tp.filter(t => t.kodeMapel === kodeMapel).forEach(t => {
-            statusTP[t.id] = murni >= 70 ? 1 : 0;
-          });
+          const mTps = appState.tp.filter(t => t.kodeMapel === kodeMapel);
+          if (mTps.length > 0) statusTP[mTps[0].id] = 'T';
+          if (mTps.length > 1) statusTP[mTps[mTps.length - 1].id] = 'R';
           appState.nilai[`${kodeMapel}_${s.nisn}`] = {
             sum1, sum2, sum3, ats, asa,
             rataHarian: Number(rataH.toFixed(1)),
@@ -1483,6 +1498,7 @@
               if (data.tp) appState.tp = data.tp;
               if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
               if (data.nilai) appState.nilai = data.nilai;
+              if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
             }
             enterWorkspace();
           })
@@ -1509,6 +1525,7 @@
               if (data.tp) appState.tp = data.tp;
               if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
               if (data.nilai) appState.nilai = data.nilai;
+              if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
             }
             enterWorkspace();
           })
@@ -2372,7 +2389,27 @@
     }
 
     // ==================== VIEW 4: NILAI e-RAPOR ====================
+    function getFNilaiMetaKey(kodeMapel) {
+      const kls = String(getActiveKelasLabel() || '').trim().toUpperCase();
+      return `${kodeMapel}_${kls}`;
+    }
+
+    function getActiveFNilaiMeta(kodeMapel) {
+      if (!appState.fnilaiMeta) appState.fnilaiMeta = {};
+      return appState.fnilaiMeta[getFNilaiMetaKey(kodeMapel)] || null;
+    }
+
+    function normalizeTPStatusVal(val) {
+      if (val === 'T' || val === 't' || val === 1 || val === '1') return 'T';
+      if (val === 'R' || val === 'r') return 'R';
+      return '';
+    }
+
     function getERaporTPList(kodeMapel) {
+      const meta = getActiveFNilaiMeta(kodeMapel);
+      if (meta && Array.isArray(meta.tpHeaders) && meta.tpHeaders.length > 0) {
+        return meta.tpHeaders;
+      }
       const mKelas = String(getActiveKelasLabel() || '').match(/[1-6]/);
       const tingkat = mKelas ? mKelas[0] : '';
       if (tingkat) {
@@ -2382,41 +2419,100 @@
       return appState.tp.filter(t => t.kodeMapel === kodeMapel);
     }
 
+    function getERaporStudents(kodeMapel) {
+      const meta = getActiveFNilaiMeta(kodeMapel);
+      const visible = getVisibleSiswa();
+      if (meta && Array.isArray(meta.studentOrder) && meta.studentOrder.length > 0) {
+        return meta.studentOrder.map((ms, idx) => {
+          const found = visible.find(s => String(s.nisn).trim() === String(ms.nisn).trim());
+          return {
+            no: ms.no || (idx + 1),
+            noInduk: (found && found.noInduk) || String(idx + 1),
+            nisn: String(ms.nisn).trim(),
+            nama: ms.nama || (found && found.nama) || '',
+            kelas: (found && found.kelas) || getActiveKelasLabel(),
+            uuid1: ms.uuid1 || (found && found.uuid1) || '',
+            uuid2: ms.uuid2 || (found && found.uuid2) || '',
+            flag: Number(ms.flag) || 1
+          };
+        });
+      }
+      return visible;
+    }
+
     function renderERaporView() {
       const kodeMapel = document.getElementById('erapor-filter-mapel').value;
+      const meta = getActiveFNilaiMeta(kodeMapel);
       const tpList = getERaporTPList(kodeMapel);
+      const visibleSiswa = getERaporStudents(kodeMapel);
+
+      const badgeEl = document.getElementById('erapor-template-badge');
+      if (badgeEl) {
+        if (meta && meta.rombelUuid) {
+          badgeEl.className = 'px-3 py-2 rounded-xl text-xs font-bold border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5';
+          badgeEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Template f_nilai Tersinkron (${tpList.length} TP • ${visibleSiswa.length} Siswa)</span>`;
+        } else {
+          badgeEl.className = 'px-3 py-2 rounded-xl text-xs font-bold border bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-300 flex items-center gap-1.5';
+          badgeEl.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span>Belum Import f_nilai (Klik Import Template f_nilai)</span>`;
+        }
+      }
 
       const thead = document.getElementById('erapor-table-head');
       thead.innerHTML = `
         <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
           <th class="py-3 px-3 w-12 text-center">No</th>
           <th class="py-3 px-3 w-28">NISN</th>
-          <th class="py-3 px-3 min-w-[180px]">Nama Siswa</th>
+          <th class="py-3 px-3 min-w-[190px]">Nama Siswa</th>
           <th class="py-3 px-3 w-28 text-center bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">Nilai Rapor</th>
-          ${tpList.map(t => `<th class="py-3 px-2 text-center min-w-[72px]" title="${t.deskripsi}">${t.kodeTP}</th>`).join('')}
-          <th class="py-3 px-2 text-center w-14">TR</th>
-          <th class="py-3 px-2 text-center w-14">OP</th>
+          ${tpList.map(t => `<th class="py-3 px-2 text-center min-w-[76px]" title="${String(t.deskripsi || '').replace(/"/g, '&quot;')}">${t.kodeTP}</th>`).join('')}
+          <th class="py-3 px-2 text-center w-14" title="Jumlah TP Perlu Peningkatan (R)">TR</th>
+          <th class="py-3 px-2 text-center w-14" title="Jumlah TP Optimal (T)">OP</th>
+          <th class="py-3 px-3 text-center w-24">Validasi</th>
         </tr>
       `;
 
       const tbody = document.getElementById('erapor-table-body');
-      const visibleSiswa = getVisibleSiswa();
+      if (visibleSiswa.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${7 + tpList.length}" class="py-10 text-center text-xs text-slate-400">Belum ada data siswa di kelas ini. Unggah data siswa atau Import Template f_nilai terlebih dahulu.</td></tr>`;
+        lucide.createIcons();
+        return;
+      }
+
       tbody.innerHTML = visibleSiswa.map((s, idx) => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         if (!rec.statusTP) rec.statusTP = {};
         let trCount = 0, opCount = 0;
+
         const tpCells = tpList.map(t => {
-          const val = rec.statusTP[t.id] === 1 ? 1 : 0;
-          if (val === 1) trCount++; else opCount++;
+          const val = normalizeTPStatusVal(rec.statusTP[t.id]);
+          if (val === 'R') trCount++;
+          else if (val === 'T') opCount++;
+
+          const btnStyle = val === 'T'
+            ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
+            : val === 'R'
+              ? 'bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+
           return `
             <td class="py-2.5 px-2 text-center">
-              <button onclick="toggleStudentTP('${kodeMapel}','${s.nisn}','${t.id}')"
-                class="w-8 h-8 rounded-lg font-extrabold text-xs transition ${val === 1 ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'}">
-                ${val}
+              <button type="button" onclick="toggleStudentTP('${kodeMapel}','${s.nisn}','${t.id}')"
+                title="Klik untuk ubah: T (Optimal) / R (Perlu Peningkatan) / Kosong"
+                class="w-9 h-8 rounded-lg font-extrabold text-xs transition ${btnStyle}">
+                ${val || '-'}
               </button>
             </td>
           `;
         }).join('');
+
+        const nilaiNum = Number(rec.nilaiAkhir) || 0;
+        let validBadge = `<span class="text-[11px] text-slate-400">—</span>`;
+        if (nilaiNum > 0) {
+          const isOk = nilaiNum >= 100 ? (opCount >= 1) : (opCount >= 1 && trCount >= 1);
+          validBadge = isOk
+            ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">OK</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[10px] font-bold" title="Wajib minimal 1 T dan (jika Nilai < 100) minimal 1 R">Pilih T&amp;R</span>`;
+        }
 
         return `
           <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
@@ -2424,22 +2520,30 @@
             <td class="py-2.5 px-3 text-xs font-mono text-slate-500">${s.nisn}</td>
             <td class="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-100">${s.nama}</td>
             <td class="py-2 px-3 text-center bg-emerald-50/30 dark:bg-emerald-950/20">
-              <input type="number" min="0" max="100" value="${rec.nilaiAkhir || 0}"
+              <input type="number" min="0" max="100" value="${nilaiNum || ''}" placeholder="0"
                 onchange="updateERaporFinalScore('${kodeMapel}','${s.nisn}', this.value)"
                 class="w-16 text-center py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 text-sm font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums outline-none" />
             </td>
             ${tpCells}
-            <td class="py-2.5 px-2 text-center font-bold text-emerald-600 tabular-nums">${trCount}</td>
-            <td class="py-2.5 px-2 text-center font-bold text-rose-500 tabular-nums">${opCount}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-rose-500 tabular-nums">${trCount}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-emerald-600 tabular-nums">${opCount}</td>
+            <td class="py-2.5 px-3 text-center">${validBadge}</td>
           </tr>
         `;
       }).join('');
+      lucide.createIcons();
     }
 
     function toggleStudentTP(kodeMapel, nisn, tpId) {
       const rec = getOrInitNilai(kodeMapel, nisn);
       if (!rec.statusTP) rec.statusTP = {};
-      rec.statusTP[tpId] = rec.statusTP[tpId] === 1 ? 0 : 1;
+      const curr = normalizeTPStatusVal(rec.statusTP[tpId]);
+      const next = curr === '' ? 'T' : (curr === 'T' ? 'R' : '');
+      if (next === '') {
+        delete rec.statusTP[tpId];
+      } else {
+        rec.statusTP[tpId] = next;
+      }
       saveLocalState();
       renderERaporView();
     }
@@ -2448,6 +2552,7 @@
       const rec = getOrInitNilai(kodeMapel, nisn);
       rec.nilaiAkhir = Math.min(100, Math.max(0, Number(val) || 0));
       saveLocalState();
+      renderERaporView();
     }
 
     function autoFillTPCapaian() {
@@ -2455,22 +2560,50 @@
       const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
       const tpList = getERaporTPList(kodeMapel);
       if (!mapelObj || tpList.length === 0) {
-        showToast('Tambahkan minimal 1 TP di menu Tujuan Pembelajaran terlebih dahulu.', 'warning');
+        showToast('Pilih minimal 1 TP di menu Tujuan Pembelajaran atau Import Template f_nilai terlebih dahulu.', 'warning');
         return;
       }
       const kktp = Number(mapelObj.kktp) || 70;
-      getVisibleSiswa().forEach(s => {
+      const students = getERaporStudents(kodeMapel);
+
+      students.forEach(s => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         rec.statusTP = {};
-        tpList.forEach(t => {
-          rec.statusTP[t.id] = Number(rec.nilaiAkhir) >= kktp ? 1 : 0;
-        });
+        const nilaiNum = Number(rec.nilaiAkhir) || 0;
+        if (nilaiNum <= 0) return;
+
+        if (tpList.length === 1) {
+          rec.statusTP[tpList[0].id] = nilaiNum >= kktp ? 'T' : 'R';
+          return;
+        }
+
+        // Gunakan variasi Sumatif 1-3 bila ada untuk menentukan TP terkuat (T) dan terlemah (R)
+        const candidates = [rec.sum1, rec.sum2, rec.sum3]
+          .map((v, i) => ({ idx: i, val: Number(v) || 0 }))
+          .filter(x => x.idx < tpList.length && x.val > 0);
+
+        let bestIdx = 0;
+        let worstIdx = tpList.length - 1;
+        if (candidates.length >= 2) {
+          candidates.sort((a, b) => b.val - a.val);
+          bestIdx = candidates[0].idx;
+          worstIdx = candidates[candidates.length - 1].idx;
+          if (bestIdx === worstIdx) {
+            worstIdx = bestIdx === 0 ? tpList.length - 1 : 0;
+          }
+        }
+
+        rec.statusTP[tpList[bestIdx].id] = 'T';
+        if (nilaiNum < 100) {
+          rec.statusTP[tpList[worstIdx].id] = 'R';
+        }
       });
+
       renderERaporView();
-      syncBackend('saveNilaiList', appState.nilai, 'Capaian TP otomatis diisi berdasarkan KKTP!');
+      syncBackend('saveNilaiList', appState.nilai, 'Capaian TP (T = Optimal, R = Perlu Peningkatan) berhasil diisi otomatis!');
     }
 
-    // Import UUID & Daftar Siswa dari file f_nilai asli e-Rapor
+    // Import Template Resmi f_nilai dari e-Rapor (Menyimpan UUID Rombel, UUID TP, dan UUID Siswa)
     function importTemplateFNilai(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2479,98 +2612,411 @@
         try {
           const wb = XLSX.read(e.target.result, { type: 'array' });
           const ws = wb.Sheets[wb.SheetNames[0]];
-          const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
-          const imported = [];
-          for (let r = 6; r < data.length; r++) {
-            const row = data[r];
-            if (row && row[4] && row[5]) {
-              imported.push({
-                no: imported.length + 1,
-                noInduk: String(row[0] || imported.length + 1),
-                nisn: String(row[4]).trim(),
-                nama: String(row[5]).trim(),
-                kelas: appState.config.kelas,
-                uuid1: String(row[1] || ''),
-                uuid2: String(row[2] || '')
+          const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+          if (!data || data.length < 7) {
+            showToast('File f_nilai tidak valid atau terlalu pendek.', 'error');
+            event.target.value = '';
+            return;
+          }
+
+          const row0 = data[0] || [];
+          const row1 = data[1] || [];
+          const row3 = data[3] || []; // Baris UUID TP
+          const row4 = data[4] || []; // Baris Deskripsi TP
+          const row5 = data[5] || []; // Baris Kode TP + TR, OP, NILAI
+
+          const titleText = String(row0[0] || '').trim();
+          const declaredCols = Number(row0[1]) || 0;
+          const lastStudentRow1Based = Number(row1[1]) || 0;
+          const rombelUuid = String(row1[2] || '').trim();
+          const fileKodeMapel = String(row1[3] || '').trim();
+
+          // Otomatis sesuaikan dropdown mapel jika kode mapel di D2 cocok
+          let targetKodeMapel = document.getElementById('erapor-filter-mapel').value;
+          if (fileKodeMapel && appState.mapel.some(m => String(m.kode) === fileKodeMapel)) {
+            targetKodeMapel = fileKodeMapel;
+            document.getElementById('erapor-filter-mapel').value = fileKodeMapel;
+          }
+
+          // Ekstrak daftar kolom TP dari baris 4, 5, 6 (mulai kolom H / indeks 7 sampai sebelum kolom TR)
+          const tpHeaders = [];
+          const maxCol = declaredCols > 0 ? declaredCols : Math.max(row3.length, row4.length, row5.length);
+          for (let c = 7; c < maxCol; c++) {
+            const codeCell = String(row5[c] || '').trim();
+            if (codeCell.toUpperCase() === 'TR' || codeCell.toUpperCase() === 'OP' || codeCell.toUpperCase() === 'NILAI') {
+              break;
+            }
+            const tpUuid = String(row3[c] || '').trim();
+            const tpDesc = String(row4[c] || '').trim();
+            if (tpUuid || tpDesc || codeCell) {
+              tpHeaders.push({
+                id: tpUuid || `tp-${targetKodeMapel}-${c - 6}`,
+                deskripsi: tpDesc,
+                kodeTP: codeCell || `TP.${c - 6}`
               });
             }
           }
-          if (imported.length > 0) {
-            appState.siswa = imported;
-            renderERaporView();
-            syncBackend('saveSiswaList', appState.siswa, `Berhasil mengimpor ${imported.length} siswa beserta UUID e-Rapor!`);
-          } else {
-            showToast('Format baris siswa pada file f_nilai tidak ditemukan.', 'warning');
+
+          // Ekstrak baris siswa (mulai baris ke-7 / indeks 6 hingga B2)
+          const activeKelas = getActiveKelasLabel();
+          const maxRowIdx = lastStudentRow1Based >= 7 ? Math.min(data.length, lastStudentRow1Based) : data.length;
+          const studentOrder = [];
+
+          for (let r = 6; r < maxRowIdx; r++) {
+            const row = data[r];
+            if (!row) continue;
+            const firstCell = String(row[0] || '').trim();
+            if (!firstCell && !row[4] && !row[5]) break;
+            if (firstCell.toUpperCase().startsWith('KETERANGAN') || firstCell.toUpperCase().startsWith('CATATAN')) break;
+
+            let nisnStr = String(row[4] || '').trim();
+            const namaStr = String(row[5] || '').trim();
+            if (!nisnStr || !namaStr) continue;
+            if (/^\d+$/.test(nisnStr) && nisnStr.length < 10) nisnStr = nisnStr.padStart(10, '0');
+
+            studentOrder.push({
+              no: Number(row[0]) || (studentOrder.length + 1),
+              uuid1: String(row[1] || '').trim(),
+              uuid2: String(row[2] || '').trim(),
+              flag: Number(row[3]) || 1,
+              nisn: nisnStr,
+              nama: namaStr
+            });
+
+            // Jika di file f_nilai sudah ada nilai rapor atau pilihan T/R, ikut sinkronkan
+            const rec = getOrInitNilai(targetKodeMapel, nisnStr);
+            const importedScore = parseFloat(row[6]);
+            if (!isNaN(importedScore) && importedScore > 0 && (!rec.nilaiAkhir || rec.nilaiAkhir === 0)) {
+              rec.nilaiAkhir = Math.min(100, Math.max(0, importedScore));
+            }
+            if (!rec.statusTP) rec.statusTP = {};
+            tpHeaders.forEach((tp, tIdx) => {
+              const cellVal = normalizeTPStatusVal(row[7 + tIdx]);
+              if (cellVal === 'T' || cellVal === 'R') {
+                rec.statusTP[tp.id] = cellVal;
+              }
+            });
           }
+
+          if (studentOrder.length === 0) {
+            showToast('Baris siswa pada file f_nilai tidak ditemukan. Pastikan format berasal dari e-Rapor.', 'warning');
+            event.target.value = '';
+            return;
+          }
+
+          // Simpan metadata template f_nilai per Mapel & Kelas
+          if (!appState.fnilaiMeta) appState.fnilaiMeta = {};
+          const metaKey = getFNilaiMetaKey(targetKodeMapel);
+          appState.fnilaiMeta[metaKey] = {
+            title: titleText,
+            rombelUuid: rombelUuid,
+            kodeMapel: fileKodeMapel || targetKodeMapel,
+            tpHeaders: tpHeaders,
+            studentOrder: studentOrder
+          };
+
+          // Sinkronkan juga TP dari f_nilai ke daftar TP kelas aktif jika ada
+          if (tpHeaders.length > 0) {
+            const mKelas = String(activeKelas || '').match(/[1-6]/);
+            const tingkat = mKelas ? mKelas[0] : (document.getElementById('tp-input-tingkat').value || '6');
+            const fase = (tingkat === '1' || tingkat === '2') ? 'A' : (tingkat === '3' || tingkat === '4') ? 'B' : 'C';
+            const sem = appState.config.semester || '1';
+            appState.tp = appState.tp.filter(t => !(t.kodeMapel === targetKodeMapel && String(t.tingkat) === String(tingkat)));
+            tpHeaders.forEach(th => {
+              appState.tp.push({
+                id: th.id,
+                kodeMapel: targetKodeMapel,
+                tingkat: String(tingkat),
+                fase: fase,
+                semester: String(sem),
+                kodeTP: th.kodeTP,
+                deskripsi: String(th.deskripsi || '').substring(0, 100)
+              });
+            });
+          }
+
+          // Perbarui siswa HANYA untuk kelas aktif (tidak menghapus kelas lain!)
+          const activeUpper = String(activeKelas || '').trim().toUpperCase();
+          const otherClassSiswa = appState.siswa.filter(s => String(s.kelas || '').trim().toUpperCase() !== activeUpper);
+          const updatedClassSiswa = studentOrder.map((so, i) => {
+            const existing = appState.siswa.find(s => String(s.nisn).trim() === so.nisn);
+            return {
+              no: i + 1,
+              noInduk: (existing && existing.noInduk) || String(so.no || (i + 1)),
+              nisn: so.nisn,
+              nama: so.nama,
+              kelas: activeKelas,
+              uuid1: so.uuid1 || (existing && existing.uuid1) || '',
+              uuid2: so.uuid2 || (existing && existing.uuid2) || ''
+            };
+          });
+          appState.siswa = [...otherClassSiswa, ...updatedClassSiswa];
+
+          saveLocalState();
+          renderERaporView();
+
+          syncBackend('saveFNilaiMeta', appState.fnilaiMeta);
+          syncBackend('saveTPList', appState.tp);
+          syncBackend('saveSiswaList', appState.siswa, `Template f_nilai berhasil disinkronkan (${studentOrder.length} siswa & ${tpHeaders.length} TP)!`);
         } catch (err) {
-          showToast('Gagal membaca file Excel: ' + err.message, 'error');
+          showToast('Gagal membaca file f_nilai: ' + err.message, 'error');
         }
         event.target.value = '';
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // Export Excel Format f_nilai e-Rapor
+    // Export Excel Format f_nilai Resmi e-Rapor (100% Sesuai Template Import e-Rapor)
     function exportExcelERapor() {
-      const kodeMapel = document.getElementById('erapor-filter-mapel').value;
-      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
-      if (!mapelObj) return;
+      try {
+        const kodeMapel = document.getElementById('erapor-filter-mapel').value;
+        const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
+        if (!mapelObj) return;
 
-      const cfg = appState.config;
-      const activeKelas = getActiveKelasLabel();
-      const visibleSiswa = getVisibleSiswa();
-      const tpList = getERaporTPList(kodeMapel);
-      const totalCols = 7 + tpList.length + 3;
+        const activeKelas = getActiveKelasLabel();
+        const meta = getActiveFNilaiMeta(kodeMapel);
+        const tpList = getERaporTPList(kodeMapel);
+        const students = getERaporStudents(kodeMapel);
 
-      const row0 = [`FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS ${activeKelas.toUpperCase()}`, totalCols];
-      const row1 = ['', visibleSiswa.length, 'cf3ececb-4b85-40c2-b481-6d63dc5d54d6', mapelObj.kode];
-      const row2 = ['NO', 'NILRPT', 'NILRPT', 'NILRPT', 'NISN', 'NAMA SISWA', 'NILAI RAPOR', 'TINGKAT KETERCAPAIAN TP'];
-      for (let i = 1; i < tpList.length; i++) row2.push('');
-      row2.push('VALIDASI', '', '');
+        if (tpList.length === 0) {
+          showToast('Pilih minimal 1 TP di menu Tujuan Pembelajaran atau Import Template f_nilai terlebih dahulu!', 'warning');
+          return;
+        }
+        if (students.length === 0) {
+          showToast('Tidak ada data siswa untuk diekspor pada kelas ini.', 'warning');
+          return;
+        }
 
-      const row3 = ['', '', '', '', '', '', '', ...tpList.map(t => t.id), '', '', ''];
-      const row4 = ['', '', '', '', '', '', '', ...tpList.map(t => t.deskripsi), '', '', ''];
-      const row5 = ['', '', '', '', '', '', '', ...tpList.map(t => t.kodeTP), 'TR', 'OP', 'NILAI'];
+        const totalCols = 7 + tpList.length + 3;
+        const padRow = (arr) => {
+          const out = arr.slice(0, totalCols);
+          while (out.length < totalCols) out.push('');
+          return out;
+        };
 
-      const rows = [row0, row1, row2, row3, row4, row5];
+        const titleText = (meta && meta.title)
+          ? meta.title
+          : `FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS  ${activeKelas.toUpperCase()} `;
+        const rombelUuid = (meta && meta.rombelUuid) ? meta.rombelUuid : 'cf3ececb-4b85-40c2-b481-6d63dc5d54d6';
+        const kodeMapelOut = (meta && meta.kodeMapel) ? meta.kodeMapel : mapelObj.kode;
+        const lastStudentExcelRow = 6 + students.length; // Baris terakhir data siswa (1-based, misal 6 + 23 = 29)
 
-      visibleSiswa.forEach((s, idx) => {
-        const rec = getOrInitNilai(kodeMapel, s.nisn);
-        let tr = 0, op = 0;
-        const tpVals = tpList.map(t => {
-          const v = (rec.statusTP && rec.statusTP[t.id] === 1) ? 1 : 0;
-          if (v === 1) tr++; else op++;
-          return v;
-        });
-        rows.push([
-          idx + 1,
-          s.uuid1 || `uuid-1-${s.nisn}`,
-          s.uuid2 || `uuid-2-${s.nisn}`,
-          1,
-          s.nisn,
-          s.nama,
-          rec.nilaiAkhir || 0,
-          ...tpVals,
-          tr,
-          op,
-          rec.nilaiAkhir > 0 ? 'OK' : ''
+        // Baris 1..6 Header Resmi f_nilai
+        const row0 = padRow([titleText, totalCols]);
+        const row1 = padRow(['', lastStudentExcelRow, rombelUuid, Number(kodeMapelOut) || kodeMapelOut]);
+        const row2 = padRow([
+          'NO', 'NILRPT', 'NILRPT', 'NILRPT', 'NISN', 'NAMA SISWA', 'NILAI RAPOR',
+          'TINGKAT KETERCAPAIAN TP',
+          ...Array(Math.max(0, tpList.length - 1)).fill(''),
+          'VALIDASI', '', ''
         ]);
-      });
+        const row3 = padRow(['', '', '', '', '', '', '', ...tpList.map(t => String(t.id || '')), '', '', '']);
+        const row4 = padRow(['', '', '', '', '', '', '', ...tpList.map(t => String(t.deskripsi || '')), '', '', '']);
+        const row5 = padRow(['', '', '', '', '', '', '', ...tpList.map(t => String(t.kodeTP || '')), 'TR', 'OP', 'NILAI']);
 
-      const ws = XLSX.utils.aoa_to_sheet(rows);
-      const cols = [
-        { wch: 5 }, { wch: 10 }, { wch: 10 }, { wch: 6 },
-        { wch: 14 }, { wch: 30 }, { wch: 13 },
-        ...tpList.map(() => ({ wch: 14 })),
-        { wch: 6 }, { wch: 6 }, { wch: 8 }
-      ];
-      ws['!cols'] = cols;
+        const rows = [row0, row1, row2, row3, row4, row5];
 
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Worksheet');
-      const fileName = `f_nilai_${cfg.kelas.replace(/\s+/g, '_')}_${mapelObj.nama.replace(/\s+/g, '_')}.xlsx`;
-      XLSX.writeFile(wb, fileName);
-      showToast(`File ${fileName} berhasil diekstrak!`, 'success');
+        // Baris Data Siswa (Baris 7 s.d. 6 + students.length)
+        students.forEach((s, idx) => {
+          const rec = getOrInitNilai(kodeMapel, s.nisn);
+          let trCount = 0, opCount = 0;
+          const tpVals = tpList.map(t => {
+            const v = normalizeTPStatusVal(rec.statusTP && rec.statusTP[t.id]);
+            if (v === 'R') trCount++;
+            else if (v === 'T') opCount++;
+            return v;
+          });
+
+          const nilaiNum = Number(rec.nilaiAkhir) || 0;
+          const nilaiCell = nilaiNum > 0 ? nilaiNum : '';
+          let validStr = '';
+          if (nilaiNum > 0) {
+            if (nilaiNum < 100 && trCount === 0) validStr = 'CEK TR';
+            else if (opCount === 0) validStr = 'CEK OP';
+            else validStr = 'OK';
+          }
+
+          rows.push(padRow([
+            idx + 1,
+            s.uuid1 || '',
+            s.uuid2 || '',
+            Number(s.flag) || 1,
+            String(s.nisn || ''),
+            String(s.nama || ''),
+            nilaiCell,
+            ...tpVals,
+            trCount,
+            opCount,
+            validStr
+          ]));
+        });
+
+        // Baris Kosong Pemisah + KETERANGAN & Catatan Validasi Persis Template e-Rapor
+        rows.push(padRow([]));
+        rows.push(padRow(['KETERANGAN :']));
+        tpList.forEach(t => {
+          rows.push(padRow([` > ${t.kodeTP} : ${t.deskripsi}`]));
+        });
+        rows.push(padRow(['Catatan Validasi:']));
+        rows.push(padRow([' > Jika Nilai Rapor Siswa kurang dari 100, silahkah dipilih Tujuan Pembelajaran mana saja yang masih perlu peningkatan (minimal 1)']));
+        rows.push(padRow([' > Selain memilih Tujuan Pembelajaran yang masih perlu peningkatan, pilih juga Tujuan Pembelajaran yang mana saja sudah dicapai dengan sangat optimal (minimal 1)']));
+        rows.push(padRow([' > Tidak mesti semua Tujuan Pembelajaran yarus dipilih, minimal pilih satu yang paling optimal dan satu yang paling minimal']));
+        rows.push(padRow([' > Pahami Konsep Pembelajaran dan Asesmen sebagaimana telah dimuat pada Buku Panduan PPA agar tidak keliru dalam memahami format nilai rapor ini.']));
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+
+        // Pastikan NISN selalu bertipe String ('0139001228') & sematkan rumus COUNTIF pada kolom TR, OP, VALIDASI
+        const firstTpCol = XLSX.utils.encode_col(7);
+        const lastTpCol = XLSX.utils.encode_col(7 + tpList.length - 1);
+        const trColIdx = 7 + tpList.length;
+        const opColIdx = 7 + tpList.length + 1;
+        const valColIdx = 7 + tpList.length + 2;
+        const trColLetter = XLSX.utils.encode_col(trColIdx);
+        const opColLetter = XLSX.utils.encode_col(opColIdx);
+
+        for (let idx = 0; idx < students.length; idx++) {
+          const r = 6 + idx;
+          const excelRow = r + 1;
+
+          const nisnRef = XLSX.utils.encode_cell({ r, c: 4 });
+          ws[nisnRef] = { t: 's', v: String(students[idx].nisn || '') };
+
+          const trRef = XLSX.utils.encode_cell({ r, c: trColIdx });
+          const opRef = XLSX.utils.encode_cell({ r, c: opColIdx });
+          const valRef = XLSX.utils.encode_cell({ r, c: valColIdx });
+
+          const trVal = ws[trRef] ? Number(ws[trRef].v) || 0 : 0;
+          const opVal = ws[opRef] ? Number(ws[opRef].v) || 0 : 0;
+          const validCached = ws[valRef] ? String(ws[valRef].v || '') : '';
+
+          ws[trRef] = { t: 'n', f: `COUNTIF(${firstTpCol}${excelRow}:${lastTpCol}${excelRow},"R")`, v: trVal };
+          ws[opRef] = { t: 'n', f: `COUNTIF(${firstTpCol}${excelRow}:${lastTpCol}${excelRow},"T")`, v: opVal };
+          ws[valRef] = {
+            t: 's',
+            f: `IF(G${excelRow}="","",IF(AND(G${excelRow}<100,${trColLetter}${excelRow}=0),"CEK TR",IF(${opColLetter}${excelRow}=0,"CEK OP","OK")))`,
+            v: validCached
+          };
+        }
+
+        // Styling Tabel Resmi e-Rapor
+        const thinBorder = {
+          top: { style: 'thin', color: { rgb: '000000' } },
+          bottom: { style: 'thin', color: { rgb: '000000' } },
+          left: { style: 'thin', color: { rgb: '000000' } },
+          right: { style: 'thin', color: { rgb: '000000' } }
+        };
+        const titleStyle = {
+          font: { name: 'Calibri', sz: 12, bold: true, color: { rgb: '000000' } },
+          alignment: { horizontal: 'left', vertical: 'center' }
+        };
+        const headerBlueStyle = {
+          font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+          fill: { patternType: 'solid', fgColor: { rgb: '4472C4' } },
+          alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+          border: thinBorder
+        };
+        const descHeaderStyle = {
+          font: { name: 'Calibri', sz: 9, color: { rgb: '000000' } },
+          fill: { patternType: 'solid', fgColor: { rgb: 'D9E1F2' } },
+          alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+          border: thinBorder
+        };
+        const cellCenterStyle = {
+          font: { name: 'Calibri', sz: 11, color: { rgb: '000000' } },
+          alignment: { horizontal: 'center', vertical: 'center' },
+          border: thinBorder
+        };
+        const cellLeftStyle = {
+          font: { name: 'Calibri', sz: 11, color: { rgb: '000000' } },
+          alignment: { horizontal: 'left', vertical: 'center' },
+          border: thinBorder
+        };
+        const footerBoldStyle = {
+          font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '000000' } }
+        };
+        const footerNoteStyle = {
+          font: { name: 'Calibri', sz: 10, color: { rgb: '1E293B' } }
+        };
+
+        if (ws['A1']) ws['A1'].s = titleStyle;
+
+        // Style Header Baris 3..6 (r = 2..5)
+        for (let r = 2; r <= 5; r++) {
+          for (let c = 0; c < totalCols; c++) {
+            const ref = XLSX.utils.encode_cell({ r, c });
+            if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+            ws[ref].s = (r === 4 && c >= 7 && c < 7 + tpList.length) ? descHeaderStyle : headerBlueStyle;
+          }
+        }
+
+        // Style Baris Siswa (r = 6 .. 6 + students.length - 1)
+        for (let r = 6; r < 6 + students.length; r++) {
+          for (let c = 0; c < totalCols; c++) {
+            const ref = XLSX.utils.encode_cell({ r, c });
+            if (!ws[ref]) ws[ref] = { t: 's', v: '' };
+            ws[ref].s = (c === 5) ? cellLeftStyle : cellCenterStyle;
+          }
+        }
+
+        // Style Footer Keterangan & Catatan Validasi
+        for (let r = 6 + students.length + 1; r < rows.length; r++) {
+          const ref = XLSX.utils.encode_cell({ r, c: 0 });
+          if (ws[ref]) {
+            const txt = String(ws[ref].v || '');
+            ws[ref].s = (txt.startsWith('KETERANGAN') || txt.startsWith('Catatan')) ? footerBoldStyle : footerNoteStyle;
+          }
+        }
+
+        // Merge Header (tanpa menimpa B1 karena B1 wajib menyimpan angka jumlah kolom!)
+        const merges = [
+          { s: { r: 2, c: 0 }, e: { r: 5, c: 0 } }, // NO (A3:A6)
+          { s: { r: 2, c: 4 }, e: { r: 5, c: 4 } }, // NISN (E3:E6)
+          { s: { r: 2, c: 5 }, e: { r: 5, c: 5 } }, // NAMA SISWA (F3:F6)
+          { s: { r: 2, c: 6 }, e: { r: 5, c: 6 } }, // NILAI RAPOR (G3:G6)
+          { s: { r: 2, c: trColIdx }, e: { r: 4, c: valColIdx } } // VALIDASI (M3:O5)
+        ];
+        if (tpList.length > 1) {
+          merges.push({ s: { r: 2, c: 7 }, e: { r: 2, c: 7 + tpList.length - 1 } }); // TINGKAT KETERCAPAIAN TP
+        }
+        ws['!merges'] = merges;
+
+        // Sembunyikan kolom UUID (B, C, D) dan baris metadata UUID (Baris 2 & Baris 4) persis seperti file asli e-Rapor
+        ws['!cols'] = [
+          { wch: 5 },
+          { wch: 36, hidden: true },
+          { wch: 36, hidden: true },
+          { wch: 8, hidden: true },
+          { wch: 14 },
+          { wch: 32 },
+          { wch: 13 },
+          ...tpList.map(() => ({ wch: 18 })),
+          { wch: 7 },
+          { wch: 7 },
+          { wch: 10 }
+        ];
+
+        const rowProps = [
+          { hpt: 24 },               // Row 1: Judul + jumlah kolom di B1
+          { hpt: 18, hidden: true }, // Row 2: Metadata (baris akhir siswa di B2, UUID rombel di C2, kode mapel di D2)
+          { hpt: 24 },               // Row 3: Header utama
+          { hpt: 18, hidden: true }, // Row 4: UUID TP dari e-Rapor
+          { hpt: 48 },               // Row 5: Deskripsi TP
+          { hpt: 22 }                // Row 6: Kode TP + TR, OP, NILAI
+        ];
+        for (let i = 0; i < students.length; i++) rowProps.push({ hpt: 21 });
+        ws['!rows'] = rowProps;
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Worksheet');
+        const safeKelas = activeKelas.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+        const safeMapel = mapelObj.nama.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
+        const fileName = `f_nilai_${safeKelas}_${safeMapel}.xlsx`;
+        XLSX.writeFile(wb, fileName);
+        showToast(`File ${fileName} berhasil diekspor sesuai format resmi e-Rapor!`, 'success');
+      } catch (err) {
+        showToast('Gagal mengekspor f_nilai: ' + err.message, 'error');
+      }
     }
 
     // ==================== VIEW 5: MASTER DATA ====================
