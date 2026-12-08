@@ -2398,7 +2398,7 @@
 
     function getActiveFNilaiMeta(kodeMapel) {
       if (!appState.fnilaiMeta) appState.fnilaiMeta = {};
-      return appState.fnilaiMeta[getFNilaiMetaKey(kodeMapel)] || null;
+      return appState.fnilaiMeta[getFNilaiMetaKey(kodeMapel)] || appState.fnilaiMeta['_GLOBAL'] || null;
     }
 
     function normalizeTPStatusVal(val) {
@@ -2408,17 +2408,20 @@
     }
 
     function getERaporTPList(kodeMapel) {
-      const meta = getActiveFNilaiMeta(kodeMapel);
-      if (meta && Array.isArray(meta.tpHeaders) && meta.tpHeaders.length > 0) {
-        return meta.tpHeaders;
-      }
       const mKelas = String(getActiveKelasLabel() || '').match(/[1-6]/);
       const tingkat = mKelas ? mKelas[0] : '';
       if (tingkat) {
         const byTingkat = appState.tp.filter(t => t.kodeMapel === kodeMapel && String(t.tingkat) === tingkat);
         if (byTingkat.length > 0) return byTingkat;
       }
-      return appState.tp.filter(t => t.kodeMapel === kodeMapel);
+      const byMapel = appState.tp.filter(t => t.kodeMapel === kodeMapel);
+      if (byMapel.length > 0) return byMapel;
+
+      const specificMeta = appState.fnilaiMeta && appState.fnilaiMeta[getFNilaiMetaKey(kodeMapel)];
+      if (specificMeta && Array.isArray(specificMeta.tpHeaders) && specificMeta.tpHeaders.length > 0) {
+        return specificMeta.tpHeaders;
+      }
+      return [];
     }
 
     function getERaporStudents(kodeMapel) {
@@ -2704,16 +2707,17 @@
             return;
           }
 
-          // Simpan metadata template f_nilai per Mapel & Kelas
+          // Simpan metadata template f_nilai sebagai template global (_GLOBAL) untuk semua mapel + per mapel
           if (!appState.fnilaiMeta) appState.fnilaiMeta = {};
-          const metaKey = getFNilaiMetaKey(targetKodeMapel);
-          appState.fnilaiMeta[metaKey] = {
+          const metaObj = {
             title: titleText,
             rombelUuid: rombelUuid,
             kodeMapel: fileKodeMapel || targetKodeMapel,
             tpHeaders: tpHeaders,
             studentOrder: studentOrder
           };
+          appState.fnilaiMeta['_GLOBAL'] = metaObj;
+          appState.fnilaiMeta[getFNilaiMetaKey(targetKodeMapel)] = metaObj;
 
           // Sinkronkan juga TP dari f_nilai ke daftar TP kelas aktif jika ada
           if (tpHeaders.length > 0) {
@@ -2776,11 +2780,9 @@
           return out;
         };
 
-        const titleText = (meta && meta.title)
-          ? meta.title
-          : `FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS  ${activeKelas.toUpperCase()} `;
+        const titleText = `FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS  ${activeKelas.toUpperCase()} `;
         const rombelUuid = (meta && meta.rombelUuid) ? meta.rombelUuid : 'cf3ececb-4b85-40c2-b481-6d63dc5d54d6';
-        const kodeMapelOut = (meta && meta.kodeMapel) ? meta.kodeMapel : mapelObj.kode;
+        const kodeMapelOut = mapelObj.kode;
         const lastStudentExcelRow = 6 + students.length; // Baris terakhir data siswa (1-based, misal 6 + 23 = 29)
 
         // Baris 1..6 Header Resmi f_nilai
