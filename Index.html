@@ -2425,17 +2425,14 @@
       const meta = getActiveFNilaiMeta(kodeMapel);
       const visible = getVisibleSiswa();
       if (meta && Array.isArray(meta.studentOrder) && meta.studentOrder.length > 0) {
-        return meta.studentOrder.map((ms, idx) => {
-          const found = visible.find(s => String(s.nisn).trim() === String(ms.nisn).trim());
+        return visible.map((s, idx) => {
+          const ms = meta.studentOrder.find(m => String(m.nisn).trim() === String(s.nisn).trim());
           return {
-            no: ms.no || (idx + 1),
-            noInduk: (found && found.noInduk) || String(idx + 1),
-            nisn: String(ms.nisn).trim(),
-            nama: ms.nama || (found && found.nama) || '',
-            kelas: (found && found.kelas) || getActiveKelasLabel(),
-            uuid1: ms.uuid1 || (found && found.uuid1) || '',
-            uuid2: ms.uuid2 || (found && found.uuid2) || '',
-            flag: Number(ms.flag) || 1
+            ...s,
+            no: idx + 1,
+            uuid1: (ms && ms.uuid1) || s.uuid1 || '',
+            uuid2: (ms && ms.uuid2) || s.uuid2 || '',
+            flag: (ms && Number(ms.flag)) || 1
           };
         });
       }
@@ -2738,29 +2735,11 @@
             });
           }
 
-          // Perbarui siswa HANYA untuk kelas aktif (tidak menghapus kelas lain!)
-          const activeUpper = String(activeKelas || '').trim().toUpperCase();
-          const otherClassSiswa = appState.siswa.filter(s => String(s.kelas || '').trim().toUpperCase() !== activeUpper);
-          const updatedClassSiswa = studentOrder.map((so, i) => {
-            const existing = appState.siswa.find(s => String(s.nisn).trim() === so.nisn);
-            return {
-              no: i + 1,
-              noInduk: (existing && existing.noInduk) || String(so.no || (i + 1)),
-              nisn: so.nisn,
-              nama: so.nama,
-              kelas: activeKelas,
-              uuid1: so.uuid1 || (existing && existing.uuid1) || '',
-              uuid2: so.uuid2 || (existing && existing.uuid2) || ''
-            };
-          });
-          appState.siswa = [...otherClassSiswa, ...updatedClassSiswa];
-
           saveLocalState();
           renderERaporView();
 
           syncBackend('saveFNilaiMeta', appState.fnilaiMeta);
-          syncBackend('saveTPList', appState.tp);
-          syncBackend('saveSiswaList', appState.siswa, `Template f_nilai berhasil disinkronkan (${studentOrder.length} siswa & ${tpHeaders.length} TP)!`);
+          syncBackend('saveTPList', appState.tp, `Template f_nilai berhasil disinkronkan (${tpHeaders.length} TP)! Data siswa tetap mengikuti kelas masing-masing.`);
         } catch (err) {
           showToast('Gagal membaca file f_nilai: ' + err.message, 'error');
         }
