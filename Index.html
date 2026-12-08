@@ -467,18 +467,18 @@
               <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tingkat / Fase</label>
                 <div class="flex gap-2">
-                  <select id="tp-input-tingkat" class="w-1/2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none">
+                  <select id="tp-input-tingkat" onchange="onTPTingkatChange()" class="w-1/2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none">
                     <option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3">Kelas 3</option>
                     <option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6" selected>Kelas 6</option>
                   </select>
-                  <select id="tp-input-fase" class="w-1/2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none">
+                  <select id="tp-input-fase" onchange="renderTPView()" class="w-1/2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none">
                     <option value="A">Fase A</option><option value="B">Fase B</option><option value="C" selected>Fase C</option>
                   </select>
                 </div>
               </div>
               <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Semester</label>
-                <select id="tp-input-semester" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none">
+                <select id="tp-input-semester" onchange="renderTPView()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none">
                   <option value="1">Semester 1 (Ganjil)</option>
                   <option value="2">Semester 2 (Genap)</option>
                 </select>
@@ -489,6 +489,48 @@
               <i data-lucide="file-down" class="w-4 h-4"></i>
               <span>Export Excel f_tp</span>
             </button>
+          </div>
+
+          <!-- Upload Database TP (Khusus Admin) -->
+          <div id="admin-upload-tp-card" class="hidden bg-gradient-to-r from-indigo-50 to-white dark:from-slate-900 dark:to-indigo-950/30 rounded-2xl p-5 border border-indigo-200 dark:border-indigo-900/60 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 text-[#5B63F6]"></i>
+                <span>Upload Database Bank TP (Khusus Admin)</span>
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unggah file CSV/Excel database TP sekolah. Guru tinggal memilih TP yang sesuai mapel dan kelasnya.</p>
+            </div>
+            <label class="px-4 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span>Upload CSV / Excel TP</span>
+              <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importBankTPFile(event)" />
+            </label>
+          </div>
+
+          <!-- Panel Pilih TP dari Bank TP Sekolah -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-4 h-4 text-[#5B63F6]"></i>
+                  <span>Pilih TP dari Database Sekolah — <span id="bank-tp-mapel-title" class="text-[#5B63F6]"></span></span>
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Klik tombol <strong>+ Pilih</strong> untuk memasukkan TP ke daftar TP aktif di bawah (siap export <code>f_tp</code> &amp; e-Rapor).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="bank-tp-search" type="text" oninput="renderBankTPList()" placeholder="Cari materi / TP..." class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-[#5B63F6]" />
+                <select id="bank-tp-scope" onchange="renderBankTPList()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+                  <option value="exact">Kelas &amp; Semester Ini</option>
+                  <option value="kelas">Semua Semester (Kelas Ini)</option>
+                  <option value="all">Semua Kelas (Mapel Ini)</option>
+                </select>
+                <button onclick="selectAllMatchingBankTP()" class="px-3.5 py-1.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                  <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                  <span>Pilih Semua</span>
+                </button>
+              </div>
+            </div>
+            <div id="bank-tp-list" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto bg-slate-50/50 dark:bg-slate-950/30"></div>
           </div>
 
           <!-- Tabel Daftar TP (30 Baris Langsung) -->
@@ -869,7 +911,8 @@
         { kode: '300150000', nama: 'Bahasa Jawa', singkat: 'JAWA', kktp: 68, jenjang: 'SD' },
         { kode: '300160000', nama: 'Bahasa Inggris', singkat: 'B ING', kktp: 68, jenjang: 'SD' },
         { kode: '300170000', nama: 'Koding & AI', singkat: 'KODING', kktp: 70, jenjang: 'SD' },
-        { kode: '100010000', nama: 'PAI dan BP', singkat: 'PAI', kktp: 70, jenjang: 'SD' }
+        { kode: '100010000', nama: 'PAI dan BP', singkat: 'PAI', kktp: 70, jenjang: 'SD' },
+        { kode: '200020000', nama: 'PJOK', singkat: 'PJOK', kktp: 70, jenjang: 'SD' }
       ],
       siswa: [
         { no: 1, noInduk: '1001', nisn: '0139001228', nama: 'Bilqis Auro Khoirinniswa', kelas: 'KELAS 6 A', uuid1: 'caed1dff-d5b7-4439-94ce-cfd3909b8c92', uuid2: '07aff80a-e07a-4bba-b8b6-091f7f4be0b6' },
@@ -892,8 +935,237 @@
         { id: 'tp-mtk-2', kodeMapel: '300120000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.2', deskripsi: 'Memahami rasio dan proporsi sederhana dalam kehidupan sehari-hari.' }
       ],
       // Key: `${kodeMapel}_${nisn}` -> { sum1, sum2, sum3, ats, asa, nilaiMurni, nilaiAkhir, statusTP: { tpId: 1|0 } }
-      nilai: {}
+      nilai: {},
+      bankTP: []
     };
+
+    function mapCsvMapelToKode(namaMapel) {
+      const n = String(namaMapel || '').toLowerCase();
+      if (n.includes('pancasila')) return '200010000';
+      if (n.includes('indonesia')) return '300110000';
+      if (n.includes('matematika')) return '300120000';
+      if (n.includes('ipas')) return '300130000';
+      if (n.includes('seni')) return '300140000';
+      if (n.includes('jawa') || n.includes('muatan lokal')) return '300150000';
+      if (n.includes('inggris')) return '300160000';
+      if (n.includes('koding') || n.includes('artifisial')) return '300170000';
+      if (n.includes('pai') || n.includes('budi pekerti') || n.includes('agama')) return '100010000';
+      if (n.includes('pjok') || n.includes('jasmani')) return '200020000';
+      return '';
+    }
+
+    // Database TP Sekolah Default (203 TP Kelas 1-6 Kurikulum Merdeka)
+    const RAW_BANK_TP = [
+      ['TP-SD-0001','300110000','Bahasa Indonesia','1','A','1','TP-1-BAH-G-01','Mengenal Diri dan Lingkungan','Menyebutkan informasi tentang identitas diri dan benda di sekitar menggunakan kosakata yang santun.'],
+      ['TP-SD-0002','300110000','Bahasa Indonesia','1','A','1','TP-1-BAH-G-02','Bunyi dan Huruf','Mengenali dan melafalkan huruf vokal serta konsonan melalui kata-kata yang dekat dengan kehidupan.'],
+      ['TP-SD-0003','300110000','Bahasa Indonesia','1','A','1','TP-1-BAH-G-03','Membaca Kata','Membaca suku kata dan kata sederhana berpola umum dengan lafal yang dapat dipahami.'],
+      ['TP-SD-0004','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','1','A','1','TP-1-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0005','300170000','Koding dan Kecerdasan Artifisial (opsional)','1','A','1','TP-1-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0006','300120000','Matematika','1','A','1','TP-1-MAT-G-01','Bilangan sampai 20','Membaca, menulis, membilang, dan membandingkan bilangan cacah sampai 20 menggunakan benda konkret.'],
+      ['TP-SD-0007','300120000','Matematika','1','A','1','TP-1-MAT-G-02','Penjumlahan dan Pengurangan','Menyelesaikan masalah penjumlahan dan pengurangan bilangan sampai 20 dengan benda konkret atau.'],
+      ['TP-SD-0008','300120000','Matematika','1','A','1','TP-1-MAT-G-03','Pola dan Bentuk','Mengenali pola berulang serta mengelompokkan bangun datar berdasarkan bentuknya.'],
+      ['TP-SD-0009','300150000','Muatan Lokal','1','A','1','TP-1-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0010','100010000','PAI dan Budi Pekerti','1','A','1','TP-1-PAI-G-01','Al-Qur\'an dan Hadis','Mengenali huruf hijaiyah dan melafalkan surah-surah pendek pilihan dengan bimbingan.'],
+      ['TP-SD-0011','100010000','PAI dan Budi Pekerti','1','A','1','TP-1-PAI-G-02','Akidah','Menyebutkan rukun iman dan beberapa asmaulhusna serta menghubungkannya dengan perilaku baik.'],
+      ['TP-SD-0012','200020000','PJOK','1','A','1','TP-1-PJO-G-01','Gerak Dasar','Mempraktikkan variasi gerak lokomotor dan nonlokomotor melalui permainan sederhana dengan.'],
+      ['TP-SD-0013','200020000','PJOK','1','A','1','TP-1-PJO-G-02','Gerak Manipulatif','Mempraktikkan gerak manipulatif menggunakan bola atau benda aman dalam aktivitas permainan.'],
+      ['TP-SD-0014','200010000','Pendidikan Pancasila','1','A','1','TP-1-PEN-G-01','Aku dan Temanku','Mengidentifikasi identitas diri dan menghargai perbedaan karakteristik teman di lingkungan sekolah.'],
+      ['TP-SD-0015','200010000','Pendidikan Pancasila','1','A','1','TP-1-PEN-G-02','Aturan di Rumah dan Sekolah','Menjelaskan contoh aturan di rumah dan sekolah serta menunjukkan perilaku mematuhinya.'],
+      ['TP-SD-0016','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','1','A','1','TP-1-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0017','300140000','Seni Rupa','1','A','1','TP-1-SEN-G-01','Unsur Rupa','Mengenali dan menggunakan garis, bentuk, serta warna untuk membuat karya dua dimensi sederhana.'],
+      ['TP-SD-0018','300110000','Bahasa Indonesia','1','A','2','TP-1-BAH-G-01','Cerita dan Pengalaman','Menceritakan kembali isi teks sederhana dengan menyebutkan tokoh dan peristiwa secara berurutan.'],
+      ['TP-SD-0019','300110000','Bahasa Indonesia','1','A','2','TP-1-BAH-G-02','Menulis Permulaan','Menulis kata dan kalimat sederhana tentang pengalaman pribadi dengan bentuk huruf yang terbaca.'],
+      ['TP-SD-0020','300110000','Bahasa Indonesia','1','A','2','TP-1-BAH-G-03','Teks Informasi Sederhana','Menemukan informasi tersurat dari teks pendek yang dibacakan atau dibaca bersama.'],
+      ['TP-SD-0021','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','1','A','2','TP-1-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0022','300170000','Koding dan Kecerdasan Artifisial (opsional)','1','A','2','TP-1-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0023','300120000','Matematika','1','A','2','TP-1-MAT-G-01','Bilangan sampai 100','Membaca, menulis, dan menguraikan bilangan cacah sampai 100 berdasarkan nilai tempatnya.'],
+      ['TP-SD-0024','300120000','Matematika','1','A','2','TP-1-MAT-G-02','Pengukuran','Membandingkan panjang, berat, dan durasi menggunakan satuan tidak baku dalam kegiatan sehari-hari.'],
+      ['TP-SD-0025','300120000','Matematika','1','A','2','TP-1-MAT-G-03','Data Sederhana','Mengelompokkan data sederhana berdasarkan kategori dan menyajikannya melalui turus atau gambar.'],
+      ['TP-SD-0026','300150000','Muatan Lokal','1','A','2','TP-1-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0027','100010000','PAI dan Budi Pekerti','1','A','2','TP-1-PAI-G-01','Akhlak','Menunjukkan perilaku hormat kepada orang tua dan guru melalui kebiasaan sehari-hari.'],
+      ['TP-SD-0028','100010000','PAI dan Budi Pekerti','1','A','2','TP-1-PAI-G-02','Fikih dan Kisah Nabi','Mempraktikkan kebiasaan bersuci sederhana dan menceritakan keteladanan nabi dengan bahasa sendiri.'],
+      ['TP-SD-0029','200020000','PJOK','1','A','2','TP-1-PJO-G-01','Aktivitas Kebugaran','Melakukan aktivitas untuk melatih keseimbangan, kelenturan, dan koordinasi sesuai kemampuan diri.'],
+      ['TP-SD-0030','200020000','PJOK','1','A','2','TP-1-PJO-G-02','Kesehatan Diri','Menjelaskan kebiasaan menjaga kebersihan diri dan keselamatan saat melakukan aktivitas jasmani.'],
+      ['TP-SD-0031','200010000','Pendidikan Pancasila','1','A','2','TP-1-PEN-G-01','Simbol Negara','Mengenali simbol dan bunyi sila Pancasila serta memberi contoh perilaku sesuai sila dalam.'],
+      ['TP-SD-0032','200010000','Pendidikan Pancasila','1','A','2','TP-1-PEN-G-02','Lingkungan Tempat Tinggal','Mengenali lingkungan tempat tinggal dan menunjukkan sikap menjaga kebersamaan di dalamnya.'],
+      ['TP-SD-0033','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','1','A','2','TP-1-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0034','300140000','Seni Rupa','1','A','2','TP-1-SEN-G-01','Karya dari Lingkungan','Membuat karya sederhana dari bahan yang tersedia dengan tekstur dan keselamatan penggunaan alat.'],
+      ['TP-SD-0035','300110000','Bahasa Indonesia','2','A','1','TP-2-BAH-G-01','Teks Pengalaman','Mengidentifikasi informasi dan urutan kejadian dalam teks pengalaman sederhana yang dibaca atau.'],
+      ['TP-SD-0036','300110000','Bahasa Indonesia','2','A','1','TP-2-BAH-G-02','Membaca Lancar','Membaca teks pendek dengan lafal, intonasi, dan jeda sesuai tanda baca dasar.'],
+      ['TP-SD-0037','300110000','Bahasa Indonesia','2','A','1','TP-2-BAH-G-03','Menulis Deskripsi','Menulis beberapa kalimat untuk menggambarkan benda atau tempat berdasarkan hasil pengamatan.'],
+      ['TP-SD-0038','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','2','A','1','TP-2-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0039','300170000','Koding dan Kecerdasan Artifisial (opsional)','2','A','1','TP-2-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0040','300120000','Matematika','2','A','1','TP-2-MAT-G-01','Bilangan sampai 100','Membaca, menulis, membandingkan, dan mengurutkan bilangan cacah sampai 100 berdasarkan nilai tempat.'],
+      ['TP-SD-0041','300120000','Matematika','2','A','1','TP-2-MAT-G-02','Operasi Hitung','Menyelesaikan masalah sehari-hari yang melibatkan penjumlahan dan pengurangan bilangan cacah.'],
+      ['TP-SD-0042','300150000','Muatan Lokal','2','A','1','TP-2-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0043','100010000','PAI dan Budi Pekerti','2','A','1','TP-2-PAI-G-01','Al-Qur\'an dan Hadis','Membaca surah pendek pilihan dan menyampaikan pesan sederhana yang terkandung di dalamnya.'],
+      ['TP-SD-0044','100010000','PAI dan Budi Pekerti','2','A','1','TP-2-PAI-G-02','Akidah','Menjelaskan rukun Islam serta mengenali sifat-sifat Allah melalui contoh sederhana.'],
+      ['TP-SD-0045','200020000','PJOK','2','A','1','TP-2-PJO-G-01','Gerak Dasar','Mempraktikkan kombinasi gerak lokomotor dalam permainan sederhana dengan mengikuti aturan.'],
+      ['TP-SD-0046','200020000','PJOK','2','A','1','TP-2-PJO-G-02','Gerak Manipulatif','Mempraktikkan keterampilan mengontrol, melempar, menangkap, atau menendang bola dalam permainan.'],
+      ['TP-SD-0047','200010000','Pendidikan Pancasila','2','A','1','TP-2-PEN-G-01','Pancasila dalam Keseharian','Menghubungkan simbol dan sila Pancasila dengan contoh perilaku di rumah dan sekolah.'],
+      ['TP-SD-0048','200010000','Pendidikan Pancasila','2','A','1','TP-2-PEN-G-02','Aturan dan Tanggung Jawab','Menjelaskan manfaat aturan dan melaksanakan tanggung jawab sebagai anggota keluarga dan warga kelas.'],
+      ['TP-SD-0049','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','2','A','1','TP-2-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0050','300140000','Seni Rupa','2','A','1','TP-2-SEN-G-01','Eksplorasi Unsur Rupa','Menggunakan kombinasi garis, warna, bentuk, dan tekstur untuk mengekspresikan gagasan dalam karya.'],
+      ['TP-SD-0051','300110000','Bahasa Indonesia','2','A','2','TP-2-BAH-G-01','Teks Petunjuk','Menjelaskan kembali urutan langkah dalam petunjuk sederhana menggunakan kalimat yang runtut.'],
+      ['TP-SD-0052','300110000','Bahasa Indonesia','2','A','2','TP-2-BAH-G-02','Cerita Fiksi','Mengidentifikasi tokoh, latar, dan pesan dalam cerita anak serta menceritakan kembali isinya.'],
+      ['TP-SD-0053','300110000','Bahasa Indonesia','2','A','2','TP-2-BAH-G-03','Menulis Teks Pendek','Menyusun teks pendek tentang kegiatan sehari-hari dengan kalimat yang saling berkaitan.'],
+      ['TP-SD-0054','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','2','A','2','TP-2-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0055','300170000','Koding dan Kecerdasan Artifisial (opsional)','2','A','2','TP-2-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0056','300120000','Matematika','2','A','2','TP-2-MAT-G-01','Perkalian dan Pembagian Awal','Memodelkan perkalian dan pembagian sebagai penjumlahan berulang dan pengelompokan sama banyak.'],
+      ['TP-SD-0057','300120000','Matematika','2','A','2','TP-2-MAT-G-02','Pengukuran dan Geometri','Mengukur panjang dengan satuan baku sederhana serta mengidentifikasi ciri bangun datar di sekitar.'],
+      ['TP-SD-0058','300120000','Matematika','2','A','2','TP-2-MAT-G-03','Data','Membaca dan menyajikan data sederhana dalam tabel atau diagram gambar.'],
+      ['TP-SD-0059','300150000','Muatan Lokal','2','A','2','TP-2-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0060','100010000','PAI dan Budi Pekerti','2','A','2','TP-2-PAI-G-01','Akhlak','Menerapkan perilaku jujur, disiplin, dan santun dalam interaksi sehari-hari.'],
+      ['TP-SD-0061','100010000','PAI dan Budi Pekerti','2','A','2','TP-2-PAI-G-02','Fikih dan Kisah Teladan','Menjelaskan tata cara ibadah dasar yang dipelajari dan mengambil teladan dari kisah nabi.'],
+      ['TP-SD-0062','200020000','PJOK','2','A','2','TP-2-PJO-G-01','Aktivitas Kebugaran','Melakukan rangkaian aktivitas kebugaran sederhana dan mengenali perubahan kondisi tubuh setelah.'],
+      ['TP-SD-0063','200020000','PJOK','2','A','2','TP-2-PJO-G-02','Hidup Sehat','Menjelaskan cara menjaga kebersihan tubuh, memilih kebiasaan sehat, dan menghindari risiko cedera.'],
+      ['TP-SD-0064','200010000','Pendidikan Pancasila','2','A','2','TP-2-PEN-G-01','Keberagaman','Menunjukkan sikap menghargai keberagaman identitas dan kebiasaan di lingkungan sekitar.'],
+      ['TP-SD-0065','200010000','Pendidikan Pancasila','2','A','2','TP-2-PEN-G-02','Persatuan di Lingkungan','Memberikan contoh dan melakukan kerja sama untuk menjaga persatuan di rumah dan sekolah.'],
+      ['TP-SD-0066','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','2','A','2','TP-2-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0067','300140000','Seni Rupa','2','A','2','TP-2-SEN-G-01','Karya dan Apresiasi','Membuat karya dua dimensi sederhana dan menyampaikan tanggapan tentang karya sendiri atau teman.'],
+      ['TP-SD-0068','300110000','Bahasa Indonesia','3','B','1','TP-3-BAH-G-01','Teks Informasi','Menemukan ide pokok dan informasi penting dari teks informatif tentang lingkungan sekitar.'],
+      ['TP-SD-0069','300110000','Bahasa Indonesia','3','B','1','TP-3-BAH-G-02','Teks Narasi','Mengidentifikasi unsur cerita dan menjelaskan hubungan peristiwa dalam teks narasi anak.'],
+      ['TP-SD-0070','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','3','B','1','TP-3-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0071','300130000','IPAS','3','B','1','TP-3-IPA-G-01','Makhluk Hidup','Mengelompokkan makhluk hidup berdasarkan ciri dan menjelaskan kebutuhan dasarnya melalui pengamatan.'],
+      ['TP-SD-0072','300130000','IPAS','3','B','1','TP-3-IPA-G-02','Benda dan Perubahannya','Mengidentifikasi sifat benda padat, cair, dan gas serta perubahan yang dijumpai sehari-hari.'],
+      ['TP-SD-0073','300170000','Koding dan Kecerdasan Artifisial (opsional)','3','B','1','TP-3-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0074','300120000','Matematika','3','B','1','TP-3-MAT-G-01','Bilangan Cacah','Membaca, menulis, membandingkan, serta menyelesaikan operasi bilangan cacah sesuai lingkup fase.'],
+      ['TP-SD-0075','300120000','Matematika','3','B','1','TP-3-MAT-G-02','Pecahan','Merepresentasikan pecahan sederhana menggunakan gambar, benda konkret, dan garis bilangan.'],
+      ['TP-SD-0076','300150000','Muatan Lokal','3','B','1','TP-3-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0077','100010000','PAI dan Budi Pekerti','3','B','1','TP-3-PAI-G-01','Al-Qur\'an dan Hadis','Membaca surah pilihan dengan bimbingan dan menjelaskan pesan pokoknya dalam kehidupan sehari-hari.'],
+      ['TP-SD-0078','100010000','PAI dan Budi Pekerti','3','B','1','TP-3-PAI-G-02','Akidah','Menjelaskan makna keimanan yang dipelajari dan menunjukkan perilaku yang mencerminkannya.'],
+      ['TP-SD-0079','200020000','PJOK','3','B','1','TP-3-PJO-G-01','Permainan Bola','Mempraktikkan kombinasi gerak dasar dalam permainan bola sederhana dengan menerapkan aturan.'],
+      ['TP-SD-0080','200020000','PJOK','3','B','1','TP-3-PJO-G-02','Atletik dan Senam','Mempraktikkan variasi gerak dasar atletik dan senam dengan teknik serta keselamatan yang sesuai.'],
+      ['TP-SD-0081','200010000','Pendidikan Pancasila','3','B','1','TP-3-PEN-G-01','Pancasila','Menjelaskan makna sila-sila Pancasila dan menghubungkannya dengan perilaku dalam keseharian.'],
+      ['TP-SD-0082','200010000','Pendidikan Pancasila','3','B','1','TP-3-PEN-G-02','Norma dan Aturan','Mengidentifikasi hak dan kewajiban serta menjelaskan manfaat norma di rumah dan sekolah.'],
+      ['TP-SD-0083','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','3','B','1','TP-3-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0084','300140000','Seni Rupa','3','B','1','TP-3-SEN-G-01','Eksplorasi Media dan Teknik','Mengeksplorasi alat, bahan, dan teknik untuk menghasilkan karya seni rupa berdasarkan pengamatan.'],
+      ['TP-SD-0085','300110000','Bahasa Indonesia','3','B','2','TP-3-BAH-G-01','Teks Prosedur','Menyusun dan menyampaikan petunjuk melakukan kegiatan secara runtut dan jelas.'],
+      ['TP-SD-0086','300110000','Bahasa Indonesia','3','B','2','TP-3-BAH-G-02','Menulis Paragraf','Menulis paragraf sederhana dengan kalimat utama dan kalimat penjelas yang sesuai.'],
+      ['TP-SD-0087','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','3','B','2','TP-3-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0088','300130000','IPAS','3','B','2','TP-3-IPA-G-01','Lingkungan dan Sumber Daya','Menjelaskan hubungan sederhana antara komponen lingkungan dan tindakan menjaga kelestariannya.'],
+      ['TP-SD-0089','300130000','IPAS','3','B','2','TP-3-IPA-G-02','Kehidupan Bermasyarakat','Mengidentifikasi peran individu dalam keluarga dan masyarakat serta hubungan kebutuhan dengan.'],
+      ['TP-SD-0090','300170000','Koding dan Kecerdasan Artifisial (opsional)','3','B','2','TP-3-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0091','300120000','Matematika','3','B','2','TP-3-MAT-G-01','Pengukuran','Menyelesaikan masalah pengukuran panjang, massa, dan waktu menggunakan satuan baku.'],
+      ['TP-SD-0092','300120000','Matematika','3','B','2','TP-3-MAT-G-02','Geometri dan Data','Mengidentifikasi sifat bangun datar serta membaca dan menyajikan data sederhana.'],
+      ['TP-SD-0093','300150000','Muatan Lokal','3','B','2','TP-3-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0094','100010000','PAI dan Budi Pekerti','3','B','2','TP-3-PAI-G-01','Akhlak dan Fikih','Mempraktikkan adab serta tata cara ibadah yang dipelajari sesuai tuntunan dasar.'],
+      ['TP-SD-0095','100010000','PAI dan Budi Pekerti','3','B','2','TP-3-PAI-G-02','Sejarah Islam','Menceritakan peristiwa penting dari kisah nabi dan mengidentifikasi nilai keteladanannya.'],
+      ['TP-SD-0096','200020000','PJOK','3','B','2','TP-3-PJO-G-01','Kebugaran Jasmani','Melakukan latihan kebugaran sederhana dan menjelaskan manfaatnya bagi kesehatan tubuh.'],
+      ['TP-SD-0097','200020000','PJOK','3','B','2','TP-3-PJO-G-02','Kesehatan','Menerapkan kebiasaan hidup bersih dan sehat serta prosedur keselamatan dalam aktivitas jasmani.'],
+      ['TP-SD-0098','200010000','Pendidikan Pancasila','3','B','2','TP-3-PEN-G-01','Keberagaman Indonesia','Menghargai keberagaman budaya dan identitas sebagai kekayaan bangsa Indonesia.'],
+      ['TP-SD-0099','200010000','Pendidikan Pancasila','3','B','2','TP-3-PEN-G-02','Wilayah NKRI','Menjelaskan lingkungan tempat tinggal dalam wilayah NKRI dan menunjukkan perilaku gotong royong.'],
+      ['TP-SD-0100','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','3','B','2','TP-3-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0101','300140000','Seni Rupa','3','B','2','TP-3-SEN-G-01','Karya Dua dan Tiga Dimensi','Menciptakan karya dua atau tiga dimensi dengan mengolah bentuk dan komposisi serta merefleksikan.'],
+      ['TP-SD-0102','300110000','Bahasa Indonesia','4','B','1','TP-4-BAH-G-01','Teks Deskripsi dan Informasi','Menganalisis gagasan pokok, informasi pendukung, dan kosakata baru dalam teks deskripsi atau.'],
+      ['TP-SD-0103','300110000','Bahasa Indonesia','4','B','1','TP-4-BAH-G-02','Teks Wawancara','Menyusun pertanyaan dan menyajikan informasi hasil wawancara secara runtut.'],
+      ['TP-SD-0104','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','4','B','1','TP-4-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0105','300130000','IPAS','4','B','1','TP-4-IPA-G-01','Tumbuhan dan Hewan','Menjelaskan hubungan bagian tubuh tumbuhan atau hewan dengan fungsinya berdasarkan pengamatan.'],
+      ['TP-SD-0106','300130000','IPAS','4','B','1','TP-4-IPA-G-02','Wujud Zat dan Energi','Mengidentifikasi perubahan wujud zat dan bentuk energi serta contoh perubahannya dalam kehidupan.'],
+      ['TP-SD-0107','300170000','Koding dan Kecerdasan Artifisial (opsional)','4','B','1','TP-4-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0108','300120000','Matematika','4','B','1','TP-4-MAT-G-01','Bilangan dan Operasi','Menyelesaikan masalah kontekstual yang melibatkan operasi hitung bilangan cacah secara tepat.'],
+      ['TP-SD-0109','300120000','Matematika','4','B','1','TP-4-MAT-G-02','Pecahan dan Desimal','Membandingkan dan merepresentasikan pecahan serta desimal sederhana menggunakan model visual.'],
+      ['TP-SD-0110','300150000','Muatan Lokal','4','B','1','TP-4-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0111','100010000','PAI dan Budi Pekerti','4','B','1','TP-4-PAI-G-01','Al-Qur\'an dan Hadis','Membaca surah pilihan dan menjelaskan kandungan pokoknya sebagai pedoman perilaku.'],
+      ['TP-SD-0112','100010000','PAI dan Budi Pekerti','4','B','1','TP-4-PAI-G-02','Akidah','Menjelaskan konsep keimanan yang dipelajari dan mengaitkannya dengan sikap terpuji.'],
+      ['TP-SD-0113','200020000','PJOK','4','B','1','TP-4-PJO-G-01','Permainan dan Olahraga','Mempraktikkan kombinasi keterampilan gerak dalam permainan dan olahraga sederhana sesuai aturan.'],
+      ['TP-SD-0114','200020000','PJOK','4','B','1','TP-4-PJO-G-02','Senam dan Gerak Berirama','Merancang dan mempraktikkan rangkaian gerak senam atau gerak berirama dengan koordinasi.'],
+      ['TP-SD-0115','200010000','Pendidikan Pancasila','4','B','1','TP-4-PEN-G-01','Pancasila sebagai Dasar Negara','Menganalisis contoh penerapan nilai Pancasila dalam kehidupan keluarga, sekolah, dan masyarakat.'],
+      ['TP-SD-0116','200010000','Pendidikan Pancasila','4','B','1','TP-4-PEN-G-02','Konstitusi dan Aturan','Menjelaskan hubungan aturan, hak, dan kewajiban dalam kehidupan sebagai warga sekolah dan.'],
+      ['TP-SD-0117','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','4','B','1','TP-4-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0118','300140000','Seni Rupa','4','B','1','TP-4-SEN-G-01','Pengamatan dan Ekspresi','Mengolah hasil pengamatan objek menjadi karya dengan mempertimbangkan proporsi dan komposisi.'],
+      ['TP-SD-0119','300110000','Bahasa Indonesia','4','B','2','TP-4-BAH-G-01','Teks Persuasi Sederhana','Mengidentifikasi pendapat dan alasan dalam teks serta menyampaikan ajakan dengan bahasa santun.'],
+      ['TP-SD-0120','300110000','Bahasa Indonesia','4','B','2','TP-4-BAH-G-02','Menulis Beragam Teks','Menghasilkan teks sederhana sesuai tujuan dengan memperhatikan kepaduan paragraf dan ejaan dasar.'],
+      ['TP-SD-0121','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','4','B','2','TP-4-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0122','300130000','IPAS','4','B','2','TP-4-IPA-G-01','Gaya dan Lingkungan','Menjelaskan pengaruh gaya terhadap gerak benda dan hubungan antarkomponen dalam lingkungan.'],
+      ['TP-SD-0123','300130000','IPAS','4','B','2','TP-4-IPA-G-02','Masyarakat dan Sejarah Lokal','Menghubungkan kegiatan ekonomi masyarakat dengan kondisi geografis dan sejarah lingkungan setempat.'],
+      ['TP-SD-0124','300170000','Koding dan Kecerdasan Artifisial (opsional)','4','B','2','TP-4-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0125','300120000','Matematika','4','B','2','TP-4-MAT-G-01','Pengukuran dan Geometri','Menyelesaikan masalah pengukuran dan menentukan karakteristik bangun datar berdasarkan sifatnya.'],
+      ['TP-SD-0126','300120000','Matematika','4','B','2','TP-4-MAT-G-02','Data','Mengumpulkan, membaca, dan menginterpretasikan data yang disajikan dalam tabel atau diagram.'],
+      ['TP-SD-0127','300150000','Muatan Lokal','4','B','2','TP-4-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0128','100010000','PAI dan Budi Pekerti','4','B','2','TP-4-PAI-G-01','Fikih','Menjelaskan serta mempraktikkan ketentuan ibadah yang dipelajari dengan tertib.'],
+      ['TP-SD-0129','100010000','PAI dan Budi Pekerti','4','B','2','TP-4-PAI-G-02','Akhlak dan Sejarah','Menganalisis nilai keteladanan dari kisah tokoh Islam dan menerapkannya dalam kehidupan.'],
+      ['TP-SD-0130','200020000','PJOK','4','B','2','TP-4-PJO-G-01','Kebugaran','Melakukan aktivitas untuk meningkatkan komponen kebugaran dan mengevaluasi respons tubuh.'],
+      ['TP-SD-0131','200020000','PJOK','4','B','2','TP-4-PJO-G-02','Kesehatan dan Keselamatan','Menerapkan prinsip keselamatan, kebersihan, dan perilaku hidup sehat dalam aktivitas harian.'],
+      ['TP-SD-0132','200010000','Pendidikan Pancasila','4','B','2','TP-4-PEN-G-01','Bhinneka Tunggal Ika','Menunjukkan sikap toleransi dan kerja sama dalam keberagaman budaya, agama, dan kebiasaan.'],
+      ['TP-SD-0133','200010000','Pendidikan Pancasila','4','B','2','TP-4-PEN-G-02','NKRI','Menjelaskan makna persatuan dan peran warga dalam menjaga lingkungan sebagai bagian NKRI.'],
+      ['TP-SD-0134','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','4','B','2','TP-4-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0135','300140000','Seni Rupa','4','B','2','TP-4-SEN-G-01','Karya dan Apresiasi','Menciptakan karya dengan teknik dan bahan yang sesuai serta memberikan apresiasi berdasarkan unsur.'],
+      ['TP-SD-0136','300110000','Bahasa Indonesia','5','C','1','TP-5-BAH-G-01','Teks Eksplanasi','Menganalisis informasi dan hubungan sebab akibat dalam teks eksplanasi tentang fenomena di sekitar.'],
+      ['TP-SD-0137','300110000','Bahasa Indonesia','5','C','1','TP-5-BAH-G-02','Teks Narasi dan Fiksi','Menafsirkan unsur cerita dan menjelaskan perubahan tokoh serta amanat berdasarkan bukti teks.'],
+      ['TP-SD-0138','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','5','C','1','TP-5-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0139','300130000','IPAS','5','C','1','TP-5-IPA-G-01','Sistem Organ Tubuh','Menjelaskan fungsi sistem organ tubuh yang dipelajari dan cara menjaga kesehatannya.'],
+      ['TP-SD-0140','300130000','IPAS','5','C','1','TP-5-IPA-G-02','Ekosistem','Menganalisis hubungan antarmakhluk hidup dalam ekosistem melalui rantai makanan dan jaring-jaring.'],
+      ['TP-SD-0141','300170000','Koding dan Kecerdasan Artifisial (opsional)','5','C','1','TP-5-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0142','300120000','Matematika','5','C','1','TP-5-MAT-G-01','Bilangan','Menyelesaikan masalah kontekstual yang melibatkan operasi bilangan cacah dan pecahan sesuai lingkup.'],
+      ['TP-SD-0143','300120000','Matematika','5','C','1','TP-5-MAT-G-02','Pecahan dan Desimal','Menentukan pecahan senilai serta membandingkan dan mengurutkan pecahan atau desimal sederhana.'],
+      ['TP-SD-0144','300150000','Muatan Lokal','5','C','1','TP-5-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0145','100010000','PAI dan Budi Pekerti','5','C','1','TP-5-PAI-G-01','Al-Qur\'an dan Hadis','Menganalisis pesan pokok ayat atau hadis pilihan dan menghubungkannya dengan perilaku sehari-hari.'],
+      ['TP-SD-0146','100010000','PAI dan Budi Pekerti','5','C','1','TP-5-PAI-G-02','Akidah','Menjelaskan aspek keimanan dan menunjukkan perilaku yang mencerminkan keyakinan tersebut.'],
+      ['TP-SD-0147','200020000','PJOK','5','C','1','TP-5-PJO-G-01','Permainan dan Olahraga','Menerapkan kombinasi keterampilan dan strategi sederhana dalam permainan dengan menjunjung.'],
+      ['TP-SD-0148','200020000','PJOK','5','C','1','TP-5-PJO-G-02','Aktivitas Senam dan Ritmik','Merancang serta mempraktikkan rangkaian gerak senam atau ritmik dengan koordinasi dan kontrol tubuh.'],
+      ['TP-SD-0149','200010000','Pendidikan Pancasila','5','C','1','TP-5-PEN-G-01','Pancasila dan Kehidupan Berbangsa','Menganalisis penerapan nilai Pancasila dalam pengambilan keputusan dan penyelesaian masalah bersama.'],
+      ['TP-SD-0150','200010000','Pendidikan Pancasila','5','C','1','TP-5-PEN-G-02','Hak dan Kewajiban Warga','Menjelaskan hak, kewajiban, dan tanggung jawab serta contoh pelaksanaannya di lingkungan masyarakat.'],
+      ['TP-SD-0151','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','5','C','1','TP-5-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0152','300140000','Seni Rupa','5','C','1','TP-5-SEN-G-01','Eksplorasi Gagasan Visual','Mengembangkan gagasan visual dari hasil pengamatan dan menuangkannya dalam sketsa dengan komposisi.'],
+      ['TP-SD-0153','300110000','Bahasa Indonesia','5','C','2','TP-5-BAH-G-01','Teks Argumentasi','Menyampaikan pendapat disertai alasan dan informasi pendukung secara logis dan santun.'],
+      ['TP-SD-0154','300110000','Bahasa Indonesia','5','C','2','TP-5-BAH-G-02','Menulis dan Presentasi','Menyusun, merevisi, dan mempresentasikan teks informatif sesuai tujuan dan konteks pembaca.'],
+      ['TP-SD-0155','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','5','C','2','TP-5-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0156','300130000','IPAS','5','C','2','TP-5-IPA-G-01','Energi dan Perubahan','Menjelaskan sumber dan perubahan bentuk energi serta penerapannya dalam kehidupan sehari-hari.'],
+      ['TP-SD-0157','300130000','IPAS','5','C','2','TP-5-IPA-G-02','Bumi dan Masyarakat','Menghubungkan fenomena alam, kondisi geografis, dan aktivitas manusia serta dampaknya terhadap.'],
+      ['TP-SD-0158','300170000','Koding dan Kecerdasan Artifisial (opsional)','5','C','2','TP-5-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0159','300120000','Matematika','5','C','2','TP-5-MAT-G-01','Geometri dan Pengukuran','Menyelesaikan masalah keliling, luas, dan pengukuran volume menggunakan satuan yang sesuai.'],
+      ['TP-SD-0160','300120000','Matematika','5','C','2','TP-5-MAT-G-02','Data dan Pola','Menganalisis data dalam berbagai representasi serta mengenali dan melanjutkan pola bilangan.'],
+      ['TP-SD-0161','300150000','Muatan Lokal','5','C','2','TP-5-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0162','100010000','PAI dan Budi Pekerti','5','C','2','TP-5-PAI-G-01','Fikih dan Akhlak','Mempraktikkan ketentuan ibadah dan menunjukkan tanggung jawab serta adab dalam kehidupan sosial.'],
+      ['TP-SD-0163','100010000','PAI dan Budi Pekerti','5','C','2','TP-5-PAI-G-02','Sejarah Peradaban Islam','Menganalisis keteladanan tokoh dalam sejarah Islam dan merumuskan penerapannya dalam kehidupan.'],
+      ['TP-SD-0164','200020000','PJOK','5','C','2','TP-5-PJO-G-01','Kebugaran Jasmani','Merancang aktivitas kebugaran sesuai kemampuan dan memantau perubahan kebugaran secara sederhana.'],
+      ['TP-SD-0165','200020000','PJOK','5','C','2','TP-5-PJO-G-02','Kesehatan','Menganalisis kebiasaan hidup sehat dan menerapkan langkah pencegahan risiko kesehatan dalam.'],
+      ['TP-SD-0166','200010000','Pendidikan Pancasila','5','C','2','TP-5-PEN-G-01','Keberagaman dan Persatuan','Menganalisis cara menjaga persatuan dengan menghargai keberagaman dalam kehidupan berbangsa.'],
+      ['TP-SD-0167','200010000','Pendidikan Pancasila','5','C','2','TP-5-PEN-G-02','NKRI dan Gotong Royong','Menunjukkan partisipasi dalam musyawarah dan gotong royong sebagai wujud menjaga keutuhan NKRI.'],
+      ['TP-SD-0168','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','5','C','2','TP-5-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0169','300140000','Seni Rupa','5','C','2','TP-5-SEN-G-01','Produksi dan Refleksi Karya','Menghasilkan karya seni rupa dengan pilihan media dan teknik yang tepat serta merefleksikan proses.'],
+      ['TP-SD-0170','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-01','Teks Informasi Kritis','Membedakan fakta dan opini serta menilai relevansi informasi dari teks sesuai tujuan membaca.'],
+      ['TP-SD-0171','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-02','Teks Sastra','Menganalisis unsur intrinsik dan pesan dalam teks sastra dengan merujuk bukti dari bacaan.'],
+      ['TP-SD-0172','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','6','C','1','TP-6-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0173','300130000','IPAS','6','C','1','TP-6-IPA-G-01','Sistem Kehidupan','Menjelaskan keterkaitan fungsi sistem organ yang dipelajari dengan upaya menjaga kesehatan tubuh.'],
+      ['TP-SD-0174','300130000','IPAS','6','C','1','TP-6-IPA-G-02','Energi dan Teknologi','Menganalisis perubahan energi dalam teknologi sederhana serta dampaknya bagi kehidupan.'],
+      ['TP-SD-0175','300170000','Koding dan Kecerdasan Artifisial (opsional)','6','C','1','TP-6-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0176','300120000','Matematika','6','C','1','TP-6-MAT-G-01','Bilangan dan Operasi','Memecahkan masalah kontekstual yang melibatkan operasi bilangan dan pecahan dengan strategi yang.'],
+      ['TP-SD-0177','300120000','Matematika','6','C','1','TP-6-MAT-G-02','Rasio dan Perbandingan','Menggunakan konsep perbandingan atau rasio sederhana untuk menyelesaikan masalah sehari-hari.'],
+      ['TP-SD-0178','300150000','Muatan Lokal','6','C','1','TP-6-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0179','100010000','PAI dan Budi Pekerti','6','C','1','TP-6-PAI-G-01','Al-Qur\'an dan Hadis','Menafsirkan pesan pokok ayat atau hadis pilihan secara sederhana dan merancang penerapannya dalam.'],
+      ['TP-SD-0180','100010000','PAI dan Budi Pekerti','6','C','1','TP-6-PAI-G-02','Akidah','Menjelaskan makna keimanan serta mengaitkannya dengan tanggung jawab pribadi dan sosial.'],
+      ['TP-SD-0181','200020000','PJOK','6','C','1','TP-6-PJO-G-01','Permainan dan Olahraga','Menerapkan keterampilan dan taktik sederhana dalam permainan serta mengevaluasi pelaksanaan dengan.'],
+      ['TP-SD-0182','200020000','PJOK','6','C','1','TP-6-PJO-G-02','Aktivitas Senam dan Gerak Berirama','Menyusun dan mempraktikkan rangkaian gerak senam atau berirama dengan kontrol dan koordinasi tubuh.'],
+      ['TP-SD-0183','200010000','Pendidikan Pancasila','6','C','1','TP-6-PEN-G-01','Pancasila sebagai Ideologi','Menganalisis penerapan nilai Pancasila dalam menghadapi persoalan di lingkungan sekolah dan.'],
+      ['TP-SD-0184','200010000','Pendidikan Pancasila','6','C','1','TP-6-PEN-G-02','Konstitusi dan Demokrasi','Menjelaskan pentingnya aturan, hak, kewajiban, dan musyawarah dalam kehidupan bersama.'],
+      ['TP-SD-0185','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','6','C','1','TP-6-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0186','300140000','Seni Rupa','6','C','1','TP-6-SEN-G-01','Perancangan Karya','Merancang karya seni rupa berdasarkan gagasan pribadi dengan mempertimbangkan tujuan, media, dan.'],
+      ['TP-SD-0187','300110000','Bahasa Indonesia','6','C','2','TP-6-BAH-G-01','Diskusi dan Presentasi','Menyampaikan gagasan dalam diskusi dengan argumen logis serta menanggapi pendapat secara santun.'],
+      ['TP-SD-0188','300110000','Bahasa Indonesia','6','C','2','TP-6-BAH-G-02','Menulis Beragam Teks','Menulis dan menyunting teks sesuai tujuan, struktur, kaidah bahasa, dan kebutuhan pembaca.'],
+      ['TP-SD-0189','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','6','C','2','TP-6-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
+      ['TP-SD-0190','300130000','IPAS','6','C','2','TP-6-IPA-G-01','Bumi dan Lingkungan','Menjelaskan fenomena bumi dan antariksa yang dipelajari serta tindakan mitigasi risiko lingkungan.'],
+      ['TP-SD-0191','300130000','IPAS','6','C','2','TP-6-IPA-G-02','Sejarah dan Kegiatan Ekonomi','Menganalisis hubungan kondisi geografis, sejarah, dan kegiatan ekonomi dalam kehidupan masyarakat.'],
+      ['TP-SD-0192','300170000','Koding dan Kecerdasan Artifisial (opsional)','6','C','2','TP-6-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
+      ['TP-SD-0193','300120000','Matematika','6','C','2','TP-6-MAT-G-01','Geometri dan Pengukuran','Menyelesaikan masalah luas dan volume bangun dengan memilih rumus dan satuan yang tepat.'],
+      ['TP-SD-0194','300120000','Matematika','6','C','2','TP-6-MAT-G-02','Data dan Peluang','Menafsirkan data dan menjelaskan kemungkinan kejadian sederhana berdasarkan informasi yang tersedia.'],
+      ['TP-SD-0195','300150000','Muatan Lokal','6','C','2','TP-6-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
+      ['TP-SD-0196','100010000','PAI dan Budi Pekerti','6','C','2','TP-6-PAI-G-01','Fikih dan Akhlak','Mempraktikkan ibadah yang dipelajari dan menunjukkan akhlak terpuji dalam hubungan sosial.'],
+      ['TP-SD-0197','100010000','PAI dan Budi Pekerti','6','C','2','TP-6-PAI-G-02','Sejarah Islam','Menyimpulkan nilai keteladanan dari peristiwa sejarah Islam dan mengaitkannya dengan kehidupan masa.'],
+      ['TP-SD-0198','200020000','PJOK','6','C','2','TP-6-PJO-G-01','Kebugaran dan Aktivitas Fisik','Menyusun rencana aktivitas fisik yang aman dan sesuai kebutuhan untuk menjaga kebugaran diri.'],
+      ['TP-SD-0199','200020000','PJOK','6','C','2','TP-6-PJO-G-02','Kesehatan dan Keselamatan','Menganalisis perilaku berisiko dan menerapkan langkah menjaga kesehatan serta keselamatan diri.'],
+      ['TP-SD-0200','200010000','Pendidikan Pancasila','6','C','2','TP-6-PEN-G-01','Keberagaman Indonesia','Merancang tindakan sederhana untuk memperkuat toleransi dan persatuan dalam keberagaman.'],
+      ['TP-SD-0201','200010000','Pendidikan Pancasila','6','C','2','TP-6-PEN-G-02','Menjaga Keutuhan NKRI','Menunjukkan tanggung jawab sebagai warga sekolah dan masyarakat melalui gotong royong dan.'],
+      ['TP-SD-0202','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','6','C','2','TP-6-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
+      ['TP-SD-0203','300140000','Seni Rupa','6','C','2','TP-6-SEN-G-01','Pameran dan Apresiasi','Menyajikan karya dan memberikan apresiasi berdasarkan unsur rupa serta refleksi proses berkarya.']
+    ].map(r => ({
+      id: r[0], kodeMapel: r[1], mapelAsli: r[2], tingkat: r[3], fase: r[4], semester: r[5], kodeTP: r[6], materi: r[7], deskripsi: r[8]
+    }));
+
+    function getBankTPList() {
+      return (appState.bankTP && appState.bankTP.length > 0) ? appState.bankTP : RAW_BANK_TP;
+    }
 
     // Seed initial dummy grades so dashboard & tables look alive immediately
     function seedDummyGradesIfEmpty() {
@@ -1195,6 +1467,8 @@
 
       const uploadCard = document.getElementById('admin-upload-siswa-card');
       if (uploadCard) uploadCard.classList.toggle('hidden', !isAdmin);
+      const uploadTPCard = document.getElementById('admin-upload-tp-card');
+      if (uploadTPCard) uploadTPCard.classList.toggle('hidden', !isAdmin);
 
       if (isGasApiMode()) {
         setLoading(true, 'Memuat data dari Google Sheets...');
@@ -1206,6 +1480,7 @@
               if (data.mapel && data.mapel.length) appState.mapel = data.mapel;
               if (data.siswa && data.siswa.length) appState.siswa = data.siswa;
               if (data.tp) appState.tp = data.tp;
+              if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
               if (data.nilai) appState.nilai = data.nilai;
             }
             enterWorkspace();
@@ -1231,6 +1506,7 @@
               if (data.mapel && data.mapel.length) appState.mapel = data.mapel;
               if (data.siswa && data.siswa.length) appState.siswa = data.siswa;
               if (data.tp) appState.tp = data.tp;
+              if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
               if (data.nilai) appState.nilai = data.nilai;
             }
             enterWorkspace();
@@ -1245,6 +1521,21 @@
     }
 
     function enterWorkspace() {
+      // Pastikan PJOK tersedia di daftar mapel meskipun sheet lama belum memilikinya
+      if (!appState.mapel.some(m => m.kode === '200020000' || m.nama.toUpperCase() === 'PJOK')) {
+        appState.mapel.push({ kode: '200020000', nama: 'PJOK', singkat: 'PJOK', kktp: 70, jenjang: 'SD' });
+      }
+      // Set default tingkat/fase sesuai kelas guru yang login
+      const activeKelas = getActiveKelasLabel();
+      const mKelas = String(activeKelas || '').match(/[1-6]/);
+      if (mKelas) {
+        const tVal = mKelas[0];
+        const fVal = (tVal === '1' || tVal === '2') ? 'A' : (tVal === '3' || tVal === '4') ? 'B' : 'C';
+        const selT = document.getElementById('tp-input-tingkat');
+        const selF = document.getElementById('tp-input-fase');
+        if (selT) selT.value = tVal;
+        if (selF) selF.value = fVal;
+      }
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       populateMapelDropdowns();
@@ -1426,14 +1717,225 @@
         : 'text-[11px] font-bold text-slate-500 tabular-nums';
     }
 
+    function onTPTingkatChange() {
+      const tVal = document.getElementById('tp-input-tingkat').value;
+      const selF = document.getElementById('tp-input-fase');
+      if (selF) {
+        selF.value = (tVal === '1' || tVal === '2') ? 'A' : (tVal === '3' || tVal === '4') ? 'B' : 'C';
+      }
+      renderTPView();
+    }
+
+    function getTPListForMapelAndTingkat(kodeMapel, tingkat) {
+      return appState.tp.filter(t => t.kodeMapel === kodeMapel && (!tingkat || String(t.tingkat) === String(tingkat)));
+    }
+
+    function getFilteredBankTP() {
+      const kodeMapel = document.getElementById('tp-filter-mapel').value;
+      const tingkat = document.getElementById('tp-input-tingkat').value;
+      const semester = document.getElementById('tp-input-semester').value;
+      const scope = (document.getElementById('bank-tp-scope') || {}).value || 'exact';
+      const q = ((document.getElementById('bank-tp-search') || {}).value || '').trim().toLowerCase();
+
+      return getBankTPList().filter(b => {
+        if (b.kodeMapel !== kodeMapel) return false;
+        if (scope === 'exact') {
+          if (String(b.tingkat) !== String(tingkat) || String(b.semester) !== String(semester)) return false;
+        } else if (scope === 'kelas') {
+          if (String(b.tingkat) !== String(tingkat)) return false;
+        }
+        if (q) {
+          const hay = `${b.kodeTP} ${b.materi} ${b.deskripsi} ${b.mapelAsli}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderBankTPList() {
+      const kodeMapel = document.getElementById('tp-filter-mapel').value;
+      const tingkat = document.getElementById('tp-input-tingkat').value;
+      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
+      const titleEl = document.getElementById('bank-tp-mapel-title');
+      if (titleEl && mapelObj) titleEl.textContent = mapelObj.nama;
+
+      const container = document.getElementById('bank-tp-list');
+      if (!container) return;
+
+      const items = getFilteredBankTP();
+      const activeList = getTPListForMapelAndTingkat(kodeMapel, tingkat);
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">Tidak ada TP di Bank TP untuk filter ini. Coba ubah cakupan ke <strong>Semua Kelas (Mapel Ini)</strong> atau ketik langsung di tabel bawah.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(b => {
+        const isSelected = activeList.some(t => t.deskripsi.trim().toLowerCase() === b.deskripsi.trim().toLowerCase());
+        const semLabel = String(b.semester) === '1' ? 'Ganjil' : 'Genap';
+        return `
+          <div class="p-3.5 rounded-xl border ${isSelected ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'} flex items-start justify-between gap-3 transition">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${b.kodeTP}</span>
+                <span class="text-[10px] font-bold text-slate-400">Kls ${b.tingkat} • Fase ${b.fase} • ${semLabel}</span>
+                ${b.materi ? `<span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 truncate max-w-[180px]">• ${b.materi}</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${b.deskripsi}</p>
+            </div>
+            <button onclick="toggleBankTP('${b.id}')"
+              class="px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition ${isSelected ? 'bg-emerald-600 hover:bg-rose-600 text-white' : 'bg-[#5B63F6] hover:bg-indigo-600 text-white'}">
+              ${isSelected ? '✓ Terpilih' : '+ Pilih'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleBankTP(bankId) {
+      const b = getBankTPList().find(x => x.id === bankId);
+      if (!b) return;
+      const kodeMapel = document.getElementById('tp-filter-mapel').value;
+      const tingkat = document.getElementById('tp-input-tingkat').value;
+      const existing = appState.tp.find(t =>
+        t.kodeMapel === kodeMapel &&
+        String(t.tingkat) === String(tingkat) &&
+        t.deskripsi.trim().toLowerCase() === b.deskripsi.trim().toLowerCase()
+      );
+
+      if (existing) {
+        appState.tp = appState.tp.filter(t => t.id !== existing.id);
+        syncBackend('saveTPList', appState.tp, 'TP dihapus dari daftar aktif.');
+      } else {
+        appState.tp.push({
+          id: 'tp-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          kodeMapel,
+          tingkat: String(tingkat),
+          fase: String(b.fase || document.getElementById('tp-input-fase').value || 'C'),
+          semester: String(b.semester || document.getElementById('tp-input-semester').value || '1'),
+          kodeTP: b.kodeTP || `TP.${getTPListForMapelAndTingkat(kodeMapel, tingkat).length + 1}`,
+          deskripsi: String(b.deskripsi || '').substring(0, 100)
+        });
+        syncBackend('saveTPList', appState.tp, 'TP dimasukkan ke daftar aktif!');
+      }
+      renderTPView();
+    }
+
+    function selectAllMatchingBankTP() {
+      const kodeMapel = document.getElementById('tp-filter-mapel').value;
+      const tingkat = document.getElementById('tp-input-tingkat').value;
+      const items = getFilteredBankTP();
+      if (items.length === 0) {
+        showToast('Tidak ada TP yang cocok untuk dipilih.', 'warning');
+        return;
+      }
+      let added = 0;
+      items.forEach(b => {
+        const exists = appState.tp.some(t =>
+          t.kodeMapel === kodeMapel &&
+          String(t.tingkat) === String(tingkat) &&
+          t.deskripsi.trim().toLowerCase() === b.deskripsi.trim().toLowerCase()
+        );
+        if (!exists) {
+          appState.tp.push({
+            id: 'tp-' + Date.now() + '-' + Math.floor(Math.random() * 10000) + '-' + added,
+            kodeMapel,
+            tingkat: String(tingkat),
+            fase: String(b.fase || 'C'),
+            semester: String(b.semester || '1'),
+            kodeTP: b.kodeTP || `TP.${added + 1}`,
+            deskripsi: String(b.deskripsi || '').substring(0, 100)
+          });
+          added++;
+        }
+      });
+      if (added > 0) {
+        renderTPView();
+        syncBackend('saveTPList', appState.tp, `${added} TP berhasil dimasukkan ke daftar!`);
+      } else {
+        showToast('Semua TP yang tampil sudah terpilih.', 'info');
+      }
+    }
+
+    function importBankTPFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          let headerIdx = -1;
+          let colId = 0, colKelas = 4, colFase = 5, colSem = 6, colMapel = 7, colKode = 9, colMateri = 10, colDesc = 12;
+          for (let r = 0; r < Math.min(10, rows.length); r++) {
+            const row = rows[r].map(c => String(c).trim().toLowerCase());
+            if (row.includes('tujuan pembelajaran') && row.includes('mata pelajaran')) {
+              headerIdx = r;
+              colId = row.indexOf('id_tp') !== -1 ? row.indexOf('id_tp') : 0;
+              colKelas = row.indexOf('kelas') !== -1 ? row.indexOf('kelas') : 4;
+              colFase = row.indexOf('fase') !== -1 ? row.indexOf('fase') : 5;
+              colSem = row.indexOf('semester') !== -1 ? row.indexOf('semester') : 6;
+              colMapel = row.indexOf('mata pelajaran');
+              colKode = row.indexOf('kode tp') !== -1 ? row.indexOf('kode tp') : 9;
+              colMateri = row.findIndex(c => c.includes('materi')) !== -1 ? row.findIndex(c => c.includes('materi')) : 10;
+              colDesc = row.indexOf('tujuan pembelajaran');
+              break;
+            }
+          }
+          if (headerIdx === -1) {
+            showToast('Header CSV/Excel Bank TP (Mata Pelajaran, Tujuan Pembelajaran) tidak ditemukan.', 'warning');
+            event.target.value = '';
+            return;
+          }
+          const imported = [];
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            const id = String(row[colId] || '').trim();
+            const mapelAsli = String(row[colMapel] || '').trim();
+            const desc = String(row[colDesc] || '').trim().substring(0, 100);
+            const kodeMapel = mapCsvMapelToKode(mapelAsli);
+            if (!id.startsWith('TP-') && !desc) continue;
+            if (!kodeMapel || !desc) continue;
+            const semRaw = String(row[colSem] || '').toLowerCase();
+            const sem = semRaw.includes('genap') || semRaw === '2' ? '2' : '1';
+            imported.push({
+              id: id || `TP-CSV-${r}`,
+              kodeMapel,
+              mapelAsli,
+              tingkat: String(row[colKelas] || '').trim(),
+              fase: String(row[colFase] || '').trim().toUpperCase(),
+              semester: sem,
+              kodeTP: String(row[colKode] || '').trim(),
+              materi: String(row[colMateri] || '').trim(),
+              deskripsi: desc
+            });
+          }
+          if (imported.length > 0) {
+            appState.bankTP = imported;
+            renderTPView();
+            syncBackend('saveBankTP', appState.bankTP, `Berhasil mengimpor ${imported.length} TP ke Bank TP Sekolah!`);
+          } else {
+            showToast('Tidak ada baris TP yang valid ditemukan.', 'warning');
+          }
+        } catch (err) {
+          showToast('Gagal membaca file Bank TP: ' + err.message, 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
     function renderTPView() {
       const kodeMapel = document.getElementById('tp-filter-mapel').value;
-      const list = appState.tp.filter(t => t.kodeMapel === kodeMapel);
-      document.getElementById('tp-count-label').textContent = list.length;
-
       const defaultTingkat = document.getElementById('tp-input-tingkat').value || '6';
       const defaultFase = document.getElementById('tp-input-fase').value || 'C';
       const defaultSem = document.getElementById('tp-input-semester').value || '1';
+
+      renderBankTPList();
+
+      const list = getTPListForMapelAndTingkat(kodeMapel, defaultTingkat);
+      document.getElementById('tp-count-label').textContent = list.length;
 
       const tbody = document.getElementById('tp-table-body');
       const totalRows = Math.max(30, list.length);
@@ -1467,7 +1969,7 @@
               </select>
             </td>
             <td class="py-1.5 px-3">
-              <input type="text" maxlength="100" value="${deskripsi}" placeholder="Tulis Tujuan Pembelajaran (maks. 100 karakter)..."
+              <input type="text" maxlength="100" value="${deskripsi}" placeholder="Pilih dari Bank TP di atas atau ketik langsung (maks. 100 karakter)..."
                 onchange="saveTPRow(${i}, '${kodeMapel}', 'deskripsi', this.value)"
                 class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#5B63F6] outline-none" />
             </td>
@@ -1483,12 +1985,12 @@
     }
 
     function saveTPRow(rowIdx, kodeMapel, field, value) {
-      const list = appState.tp.filter(t => t.kodeMapel === kodeMapel);
+      const defaultTingkat = document.getElementById('tp-input-tingkat').value || '6';
+      const list = getTPListForMapelAndTingkat(kodeMapel, defaultTingkat);
       let item = list[rowIdx];
 
       if (!item) {
         if (field !== 'deskripsi' || !String(value).trim()) return;
-        const defaultTingkat = document.getElementById('tp-input-tingkat').value || '6';
         const defaultFase = document.getElementById('tp-input-fase').value || 'C';
         const defaultSem = document.getElementById('tp-input-semester').value || '1';
         item = {
@@ -1505,7 +2007,7 @@
         item[field] = field === 'deskripsi' ? String(value).trim().substring(0, 100) : value;
       }
 
-      document.getElementById('tp-count-label').textContent = appState.tp.filter(t => t.kodeMapel === kodeMapel).length;
+      document.getElementById('tp-count-label').textContent = getTPListForMapelAndTingkat(kodeMapel, defaultTingkat).length;
       syncBackend('saveTPList', appState.tp, 'Tujuan Pembelajaran disimpan!');
       renderTPView();
     }
@@ -1560,7 +2062,8 @@
         }
 
         const jenjang = (mapelObj.jenjang || 'SD').toUpperCase();
-        const list = appState.tp.filter(t => t.kodeMapel === kodeMapel);
+        const activeTingkat = document.getElementById('tp-input-tingkat').value;
+        const list = getTPListForMapelAndTingkat(kodeMapel, activeTingkat);
         const totalRows = Math.max(30, list.length);
 
         // Struktur baris persis template f_tp resmi e-Rapor
@@ -1872,9 +2375,19 @@
     }
 
     // ==================== VIEW 4: NILAI e-RAPOR ====================
+    function getERaporTPList(kodeMapel) {
+      const mKelas = String(getActiveKelasLabel() || '').match(/[1-6]/);
+      const tingkat = mKelas ? mKelas[0] : '';
+      if (tingkat) {
+        const byTingkat = appState.tp.filter(t => t.kodeMapel === kodeMapel && String(t.tingkat) === tingkat);
+        if (byTingkat.length > 0) return byTingkat;
+      }
+      return appState.tp.filter(t => t.kodeMapel === kodeMapel);
+    }
+
     function renderERaporView() {
       const kodeMapel = document.getElementById('erapor-filter-mapel').value;
-      const tpList = appState.tp.filter(t => t.kodeMapel === kodeMapel);
+      const tpList = getERaporTPList(kodeMapel);
 
       const thead = document.getElementById('erapor-table-head');
       thead.innerHTML = `
@@ -1943,7 +2456,7 @@
     function autoFillTPCapaian() {
       const kodeMapel = document.getElementById('erapor-filter-mapel').value;
       const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
-      const tpList = appState.tp.filter(t => t.kodeMapel === kodeMapel);
+      const tpList = getERaporTPList(kodeMapel);
       if (!mapelObj || tpList.length === 0) {
         showToast('Tambahkan minimal 1 TP di menu Tujuan Pembelajaran terlebih dahulu.', 'warning');
         return;
@@ -2009,7 +2522,7 @@
       const cfg = appState.config;
       const activeKelas = getActiveKelasLabel();
       const visibleSiswa = getVisibleSiswa();
-      const tpList = appState.tp.filter(t => t.kodeMapel === kodeMapel);
+      const tpList = getERaporTPList(kodeMapel);
       const totalCols = 7 + tpList.length + 3;
 
       const row0 = [`FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS ${activeKelas.toUpperCase()}`, totalCols];
