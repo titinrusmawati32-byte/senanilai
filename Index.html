@@ -2445,17 +2445,9 @@
       const mKelas = String(getActiveKelasLabel() || '').match(/[1-6]/);
       const tingkat = mKelas ? mKelas[0] : '';
       if (tingkat) {
-        const byTingkat = appState.tp.filter(t => t.kodeMapel === kodeMapel && String(t.tingkat) === tingkat);
-        if (byTingkat.length > 0) return byTingkat;
+        return appState.tp.filter(t => t.kodeMapel === kodeMapel && String(t.tingkat) === tingkat);
       }
-      const byMapel = appState.tp.filter(t => t.kodeMapel === kodeMapel);
-      if (byMapel.length > 0) return byMapel;
-
-      const specificMeta = appState.fnilaiMeta && appState.fnilaiMeta[getFNilaiMetaKey(kodeMapel)];
-      if (specificMeta && Array.isArray(specificMeta.tpHeaders) && specificMeta.tpHeaders.length > 0) {
-        return specificMeta.tpHeaders;
-      }
-      return [];
+      return appState.tp.filter(t => t.kodeMapel === kodeMapel);
     }
 
     function getERaporStudents(kodeMapel) {
