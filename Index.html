@@ -710,8 +710,29 @@
 
           <!-- Tab Siswa -->
           <div id="master-pane-siswa" class="master-pane space-y-4">
+            <!-- Upload Dapodik (Khusus Admin) -->
+            <div id="admin-upload-siswa-card" class="hidden bg-gradient-to-r from-indigo-50 to-white dark:from-slate-900 dark:to-indigo-950/30 rounded-2xl p-5 border border-indigo-200 dark:border-indigo-900/60 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
+                  <i data-lucide="upload-cloud" class="w-4 h-4 text-[#5B63F6]"></i>
+                  <span>Upload Data Siswa Dapodik (Khusus Admin)</span>
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unggah file CSV/Excel <strong>Daftar Peserta Didik</strong> Dapodik. Sistem otomatis memisahkan siswa per <em>Rombel Saat Ini</em>.</p>
+              </div>
+              <label class="px-4 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>Pilih File CSV / Excel</span>
+                <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importDapodikSiswa(event)" />
+              </label>
+            </div>
+
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <h3 class="text-sm font-bold mb-3">Tambah Siswa Baru</h3>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <h3 class="text-sm font-bold">Tambah Siswa Baru</h3>
+                <select id="master-filter-kelas" onchange="renderMasterView()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+                  <option value="ALL">Semua Kelas</option>
+                </select>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <input id="new-siswa-induk" type="text" placeholder="No. Induk" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
                 <input id="new-siswa-nisn" type="text" placeholder="NISN (10 digit)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
@@ -729,6 +750,7 @@
                       <th class="py-3 px-4">No Induk</th>
                       <th class="py-3 px-4">NISN</th>
                       <th class="py-3 px-4">Nama Siswa</th>
+                      <th class="py-3 px-4">Kelas</th>
                       <th class="py-3 px-4 w-24 text-center">Aksi</th>
                     </tr>
                   </thead>
@@ -1191,9 +1213,14 @@
 
     function completeLogin(user) {
       currentUser = user;
+      const isAdmin = user.role === 'Admin';
+      const kelasInfo = (!isAdmin && user.kelas && user.kelas !== 'ALL') ? ` • ${user.kelas}` : '';
       document.getElementById('user-display-name').textContent = user.nama;
-      document.getElementById('user-display-role').textContent = user.role;
+      document.getElementById('user-display-role').textContent = user.role + kelasInfo;
       document.getElementById('user-avatar').textContent = user.nama.substring(0, 2).toUpperCase();
+
+      const uploadCard = document.getElementById('admin-upload-siswa-card');
+      if (uploadCard) uploadCard.classList.toggle('hidden', !isAdmin);
 
       if (isGasApiMode()) {
         setLoading(true, 'Memuat data dari Google Sheets...');
@@ -1323,11 +1350,27 @@
       });
     }
 
+    function getVisibleSiswa() {
+      if (!currentUser || currentUser.role === 'Admin' || !currentUser.kelas || currentUser.kelas === 'ALL') {
+        return appState.siswa;
+      }
+      const targetKelas = currentUser.kelas.trim().toUpperCase();
+      return appState.siswa.filter(s => String(s.kelas || '').trim().toUpperCase() === targetKelas);
+    }
+
+    function getActiveKelasLabel() {
+      if (currentUser && currentUser.role !== 'Admin' && currentUser.kelas && currentUser.kelas !== 'ALL') {
+        return currentUser.kelas;
+      }
+      return appState.config.kelas;
+    }
+
     // ==================== VIEW 1: DASHBOARD ====================
     function renderDashboard() {
       const cfg = appState.config;
-      document.getElementById('hero-school-info').textContent = `${cfg.namaSekolah} • ${cfg.kelas} • ${cfg.tahunAjaran}`;
-      document.getElementById('kpi-siswa').textContent = appState.siswa.length;
+      const visibleSiswa = getVisibleSiswa();
+      document.getElementById('hero-school-info').textContent = `${cfg.namaSekolah} • ${getActiveKelasLabel()} • ${cfg.tahunAjaran}`;
+      document.getElementById('kpi-siswa').textContent = visibleSiswa.length;
       document.getElementById('kpi-mapel-tp').textContent = appState.mapel.length;
       document.getElementById('kpi-tp-sub').textContent = `${appState.tp.length} Tujuan Pembelajaran`;
 
@@ -1339,7 +1382,7 @@
 
       appState.mapel.forEach(m => {
         let mCount = 0, mSumM = 0, mSumA = 0;
-        appState.siswa.forEach(s => {
+        visibleSiswa.forEach(s => {
           const rec = appState.nilai[`${m.kode}_${s.nisn}`];
           if (rec && rec.nilaiMurni > 0) {
             totalFilled++;
@@ -1360,7 +1403,7 @@
         }
       });
 
-      const totalSlots = Math.max(1, appState.siswa.length * appState.mapel.length);
+      const totalSlots = Math.max(1, visibleSiswa.length * appState.mapel.length);
       const pct = Math.min(100, Math.round((totalFilled / totalSlots) * 100));
 
       document.getElementById('kpi-below-kktp').textContent = belowKKTP;
@@ -1633,8 +1676,9 @@
 
       document.getElementById('katrol-kktp-badge').textContent = mapelObj.kktp;
       const tbody = document.getElementById('katrol-table-body');
+      const visibleSiswa = getVisibleSiswa();
 
-      tbody.innerHTML = appState.siswa.map((s, idx) => {
+      tbody.innerHTML = visibleSiswa.map((s, idx) => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         return `
           <tr data-nisn="${s.nisn}" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
@@ -1693,8 +1737,9 @@
       const rounding = document.getElementById('katrol-rounding').value;
 
       // 1. Hitung Rata-rata Harian (60%) + ATS (20%) + ASA (20%) = Nilai Murni
+      const visibleSiswa = getVisibleSiswa();
       const murniList = [];
-      appState.siswa.forEach(s => {
+      visibleSiswa.forEach(s => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         const hArr = [rec.sum1, rec.sum2, rec.sum3].filter(v => Number(v) > 0);
         const rataH = hArr.length > 0 ? hArr.reduce((a, b) => a + Number(b), 0) / hArr.length : 0;
@@ -1709,7 +1754,7 @@
       document.getElementById('katrol-range-info').textContent = `${minClass.toFixed(1)} – ${maxClass.toFixed(1)}`;
 
       // 2. Hitung Nilai Akhir (Katrol)
-      appState.siswa.forEach(s => {
+      visibleSiswa.forEach(s => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         let akhir = rec.nilaiMurni;
 
@@ -1762,16 +1807,18 @@
       if (!mapelObj) return;
 
       const cfg = appState.config;
+      const activeKelas = getActiveKelasLabel();
+      const visibleSiswa = getVisibleSiswa();
       const rows = [
         [`REKAPITULASI NILAI & KATROL (60% HARIAN, 20% ATS, 20% ASA) TAHUN ${cfg.tahunAjaran}`],
         [],
         ['Sekolah', `: ${cfg.namaSekolah}`, '', 'Mata Pelajaran', `: ${mapelObj.nama}`],
-        ['Kelas', `: ${cfg.kelas}`, '', 'KKTP', `: ${mapelObj.kktp}`],
+        ['Kelas', `: ${activeKelas}`, '', 'KKTP', `: ${mapelObj.kktp}`],
         [],
         ['NO', 'NO INDUK', 'NISN', 'NAMA SISWA', 'SUM 1', 'SUM 2', 'SUM 3', 'RATA HARIAN (60%)', 'ATS (20%)', 'ASA (20%)', 'NILAI MURNI', 'NILAI AKHIR (KATROL)']
       ];
 
-      appState.siswa.forEach((s, idx) => {
+      visibleSiswa.forEach((s, idx) => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         rows.push([
           idx + 1, s.noInduk, s.nisn, s.nama,
@@ -1814,7 +1861,8 @@
       `;
 
       const tbody = document.getElementById('erapor-table-body');
-      tbody.innerHTML = appState.siswa.map((s, idx) => {
+      const visibleSiswa = getVisibleSiswa();
+      tbody.innerHTML = visibleSiswa.map((s, idx) => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         if (!rec.statusTP) rec.statusTP = {};
         let trCount = 0, opCount = 0;
@@ -1872,7 +1920,7 @@
         return;
       }
       const kktp = Number(mapelObj.kktp) || 70;
-      appState.siswa.forEach(s => {
+      getVisibleSiswa().forEach(s => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         rec.statusTP = {};
         tpList.forEach(t => {
@@ -1930,11 +1978,13 @@
       if (!mapelObj) return;
 
       const cfg = appState.config;
+      const activeKelas = getActiveKelasLabel();
+      const visibleSiswa = getVisibleSiswa();
       const tpList = appState.tp.filter(t => t.kodeMapel === kodeMapel);
       const totalCols = 7 + tpList.length + 3;
 
-      const row0 = [`FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS ${cfg.kelas.toUpperCase()}`, totalCols];
-      const row1 = ['', appState.siswa.length, 'cf3ececb-4b85-40c2-b481-6d63dc5d54d6', mapelObj.kode];
+      const row0 = [`FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS ${activeKelas.toUpperCase()}`, totalCols];
+      const row1 = ['', visibleSiswa.length, 'cf3ececb-4b85-40c2-b481-6d63dc5d54d6', mapelObj.kode];
       const row2 = ['NO', 'NILRPT', 'NILRPT', 'NILRPT', 'NISN', 'NAMA SISWA', 'NILAI RAPOR', 'TINGKAT KETERCAPAIAN TP'];
       for (let i = 1; i < tpList.length; i++) row2.push('');
       row2.push('VALIDASI', '', '');
@@ -1945,7 +1995,7 @@
 
       const rows = [row0, row1, row2, row3, row4, row5];
 
-      appState.siswa.forEach((s, idx) => {
+      visibleSiswa.forEach((s, idx) => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         let tr = 0, op = 0;
         const tpVals = tpList.map(t => {
@@ -1998,13 +2048,32 @@
     }
 
     function renderMasterView() {
+      const isAdmin = !currentUser || currentUser.role === 'Admin';
+      const filterEl = document.getElementById('master-filter-kelas');
+      let listSiswa = getVisibleSiswa();
+
+      if (filterEl) {
+        filterEl.classList.toggle('hidden', !isAdmin);
+        if (isAdmin) {
+          const prevVal = filterEl.value || 'ALL';
+          const kelasSet = [...new Set(appState.siswa.map(s => s.kelas).filter(Boolean))].sort();
+          filterEl.innerHTML = `<option value="ALL">Semua Kelas (${appState.siswa.length})</option>` +
+            kelasSet.map(k => `<option value="${k}">${k}</option>`).join('');
+          filterEl.value = kelasSet.includes(prevVal) ? prevVal : 'ALL';
+          if (filterEl.value !== 'ALL') {
+            listSiswa = listSiswa.filter(s => s.kelas === filterEl.value);
+          }
+        }
+      }
+
       // Siswa table
-      document.getElementById('master-siswa-body').innerHTML = appState.siswa.map((s, i) => `
+      document.getElementById('master-siswa-body').innerHTML = listSiswa.map((s, i) => `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
           <td class="py-3 px-4 text-center font-bold text-slate-400 tabular-nums">${i + 1}</td>
           <td class="py-3 px-4 font-mono text-xs">${s.noInduk}</td>
           <td class="py-3 px-4 font-mono text-xs">${s.nisn}</td>
           <td class="py-3 px-4 font-semibold">${s.nama}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${s.kelas || '-'}</span></td>
           <td class="py-3 px-4 text-center">
             <button onclick="deleteSiswa('${s.nisn}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -2039,6 +2108,73 @@
       document.getElementById('cfg-wali').value = appState.config.waliKelas;
 
       lucide.createIcons();
+    }
+
+    function importDapodikSiswa(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+          // Cari baris header Dapodik (mengandung "Nama", "NISN", "Rombel Saat Ini")
+          let headerIdx = -1;
+          let colNama = 1, colNipd = 2, colNisn = 4, colRombel = 42;
+          for (let r = 0; r < Math.min(15, rows.length); r++) {
+            const row = rows[r].map(c => String(c).trim().toLowerCase());
+            if (row.includes('nama') && row.includes('nisn')) {
+              headerIdx = r;
+              colNama = row.indexOf('nama');
+              colNipd = row.indexOf('nipd') !== -1 ? row.indexOf('nipd') : 2;
+              colNisn = row.indexOf('nisn');
+              const rombelIdx = row.findIndex(c => c.includes('rombel'));
+              if (rombelIdx !== -1) colRombel = rombelIdx;
+              break;
+            }
+          }
+
+          if (headerIdx === -1) {
+            showToast('Header Dapodik (Nama, NISN, Rombel) tidak ditemukan.', 'warning');
+            event.target.value = '';
+            return;
+          }
+
+          const imported = [];
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            const nama = String(row[colNama] || '').trim();
+            const nisn = String(row[colNisn] || '').trim();
+            const kelas = String(row[colRombel] || '').trim();
+            const noInduk = String(row[colNipd] || '').trim() || String(imported.length + 1);
+            if (nama && nisn && kelas) {
+              imported.push({
+                no: imported.length + 1,
+                noInduk,
+                nisn,
+                nama,
+                kelas,
+                uuid1: '',
+                uuid2: ''
+              });
+            }
+          }
+
+          if (imported.length > 0) {
+            appState.siswa = imported;
+            renderMasterView();
+            syncBackend('saveSiswaList', appState.siswa, `Berhasil mengimpor ${imported.length} siswa dari Dapodik!`);
+          } else {
+            showToast('Tidak ada baris siswa yang valid di file tersebut.', 'warning');
+          }
+        } catch (err) {
+          showToast('Gagal membaca file Dapodik: ' + err.message, 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function addNewSiswa() {
