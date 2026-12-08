@@ -226,11 +226,11 @@
               <i data-lucide="target" class="w-4 h-4"></i>
               <span>Tujuan Pembelajaran</span>
             </button>
-            <button data-nav="katrol" onclick="navigateTo('katrol')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button data-nav="katrol" onclick="navigateTo('katrol')" class="nav-item guru-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="sliders" class="w-4 h-4"></i>
               <span>Katrol Nilai (60/20/20)</span>
             </button>
-            <button data-nav="erapor" onclick="navigateTo('erapor')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <button data-nav="erapor" onclick="navigateTo('erapor')" class="nav-item guru-only-nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
               <span>Nilai e-Rapor</span>
             </button>
@@ -295,7 +295,7 @@
               <span class="hidden sm:inline">Theme</span>
             </button>
             <!-- Quick Action -->
-            <button onclick="navigateTo('katrol')" class="px-3.5 py-2 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-500/25 transition">
+            <button id="header-input-nilai-btn" onclick="navigateTo('katrol')" class="guru-only-nav px-3.5 py-2 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-500/25 transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span class="hidden sm:inline">Input Nilai</span>
             </button>
@@ -534,8 +534,14 @@
             </label>
           </div>
 
+          <!-- Info Admin di Menu TP -->
+          <div id="admin-tp-info" class="hidden p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-3">
+            <i data-lucide="shield" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <div>Akun <strong>Admin</strong> hanya bertugas mengunggah <strong>Database Bank TP</strong> yang berlaku untuk semua kelas. Pemilihan TP per kelas dilakukan oleh masing-masing <strong>Guru</strong>.</div>
+          </div>
+
           <!-- Tabel Daftar TP (30 Baris Langsung) -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div id="tp-table-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span class="text-sm font-bold text-slate-800 dark:text-slate-100">Daftar TP Terdaftar (<span id="tp-count-label">0</span>)</span>
               <span class="text-xs text-slate-400">Format: f_tp_[Nama Mapel].xlsx</span>
@@ -738,7 +744,9 @@
           <!-- Sub Tabs -->
           <div class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 w-fit">
             <button onclick="switchMasterTab('siswa')" id="mtab-siswa" class="master-tab px-4 py-2 rounded-xl text-xs font-bold transition">Data Siswa</button>
-            <button onclick="switchMasterTab('mapel')" id="mtab-mapel" class="master-tab px-4 py-2 rounded-xl text-xs font-bold transition">Mata Pelajaran & KKTP</button>
+            <button onclick="switchMasterTab('mapel')" id="mtab-mapel" class="master-tab px-4 py-2 rounded-xl text-xs font-bold transition">Mata Pelajaran &amp; KKTP</button>
+            <button onclick="switchMasterTab('template')" id="mtab-template" class="master-tab admin-only-tab hidden px-4 py-2 rounded-xl text-xs font-bold transition">Template Nilai (f_nilai)</button>
+            <button onclick="switchMasterTab('users')" id="mtab-users" class="master-tab admin-only-tab hidden px-4 py-2 rounded-xl text-xs font-bold transition">Kelola Pengguna</button>
             <button onclick="switchMasterTab('sekolah')" id="mtab-sekolah" class="master-tab px-4 py-2 rounded-xl text-xs font-bold transition">Identitas Sekolah</button>
           </div>
 
@@ -824,6 +832,71 @@
             </div>
           </div>
 
+          <!-- Tab Template Nilai (Khusus Admin) -->
+          <div id="master-pane-template" class="master-pane hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="file-up" class="w-5 h-5 text-[#5B63F6]"></i>
+                    <span>Upload Template Nilai e-Rapor (f_nilai)</span>
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">Cukup unggah <strong>1 file</strong> format nilai yang diunduh dari aplikasi e-Rapor. Template ini otomatis berlaku untuk <strong>semua mata pelajaran &amp; semua kelas</strong>. Daftar siswa &amp; TP saat export tetap menyesuaikan kelas dan mapel guru.</p>
+                </div>
+                <label class="px-4 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  <span>Pilih File f_nilai (.xlsx/.xls)</span>
+                  <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTemplateFNilai(event)" />
+                </label>
+              </div>
+              <div id="admin-template-status" class="mt-4"></div>
+            </div>
+          </div>
+
+          <!-- Tab Kelola Pengguna (Khusus Admin) -->
+          <div id="master-pane-users" class="master-pane hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 class="text-sm font-bold mb-3">Tambah Pengguna Baru</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                <input id="new-user-username" type="text" placeholder="Username" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
+                <input id="new-user-password" type="text" placeholder="Password" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
+                <input id="new-user-nama" type="text" placeholder="Nama Lengkap" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
+                <select id="new-user-role" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                  <option value="Guru">Guru</option>
+                  <option value="Admin">Admin</option>
+                </select>
+                <input id="new-user-kelas" type="text" list="kelas-datalist" placeholder="Kelas (cth: KELAS 6 A)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
+                <button onclick="addNewUser()" class="py-2.5 px-4 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-sm transition">+ Tambah</button>
+              </div>
+              <datalist id="kelas-datalist"></datalist>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <span class="text-sm font-bold">Daftar Pengguna (<span id="users-count-label">0</span>)</span>
+                <button onclick="saveUsersToBackend()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                  <i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan</span>
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/70 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                      <th class="py-3 px-4 w-12 text-center">No</th>
+                      <th class="py-3 px-3">Username</th>
+                      <th class="py-3 px-3">Password</th>
+                      <th class="py-3 px-3">Nama</th>
+                      <th class="py-3 px-3 w-28">Role</th>
+                      <th class="py-3 px-3">Kelas</th>
+                      <th class="py-3 px-3 w-16 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <!-- Tab Sekolah -->
           <div id="master-pane-sekolah" class="master-pane hidden">
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm max-w-2xl">
@@ -871,10 +944,10 @@
       <button data-nav="tp" onclick="navigateTo('tp')" class="mobile-nav-item flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-bold">
         <i data-lucide="target" class="w-5 h-5"></i><span>TP</span>
       </button>
-      <button data-nav="katrol" onclick="navigateTo('katrol')" class="mobile-nav-item flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-bold">
+      <button data-nav="katrol" onclick="navigateTo('katrol')" class="mobile-nav-item guru-only-nav flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-bold">
         <i data-lucide="sliders" class="w-5 h-5"></i><span>Katrol</span>
       </button>
-      <button data-nav="erapor" onclick="navigateTo('erapor')" class="mobile-nav-item flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-bold">
+      <button data-nav="erapor" onclick="navigateTo('erapor')" class="mobile-nav-item guru-only-nav flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-bold">
         <i data-lucide="file-spreadsheet" class="w-5 h-5"></i><span>e-Rapor</span>
       </button>
       <button data-nav="master" onclick="navigateTo('master')" class="mobile-nav-item flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-bold">
@@ -1509,6 +1582,7 @@
                 if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
                 if (data.nilai) appState.nilai = data.nilai;
                 if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
+                if (data.users) appState.users = data.users;
                 saveLocalState();
                 populateMapelDropdowns();
                 navigateTo(activePage);
@@ -1614,7 +1688,28 @@
       master: { title: 'Master Data', sub: 'Kelola daftar siswa, mata pelajaran, KKTP & identitas sekolah' }
     };
 
+    function isAdminUser() {
+      return !!(currentUser && currentUser.role === 'Admin');
+    }
+
+    // Atur menu yang boleh diakses sesuai peran (Admin vs Guru)
+    function applyRoleVisibility() {
+      const isAdmin = isAdminUser();
+      document.querySelectorAll('[data-nav="katrol"], [data-nav="erapor"], #header-input-nilai-btn').forEach(el => {
+        el.classList.toggle('hidden', isAdmin);
+      });
+      document.querySelectorAll('.admin-only-tab').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      const tpTable = document.getElementById('tp-table-card');
+      if (tpTable) tpTable.classList.toggle('hidden', isAdmin);
+      const tpInfo = document.getElementById('admin-tp-info');
+      if (tpInfo) tpInfo.classList.toggle('hidden', !isAdmin);
+    }
+
     function navigateTo(page) {
+      // Admin tidak boleh mengakses menu input nilai rapor
+      if (isAdminUser() && (page === 'katrol' || page === 'erapor')) {
+        page = 'master';
+      }
       activePage = page;
       try { localStorage.setItem('tw_active_page_v1', page); } catch (e) {}
       toggleMobileDrawer(false);
@@ -1651,6 +1746,7 @@
         switchMasterTab('siswa');
         renderMasterView();
       }
+      applyRoleVisibility();
       lucide.createIcons();
     }
 
@@ -3049,15 +3145,133 @@
 
     // ==================== VIEW 5: MASTER DATA ====================
     function switchMasterTab(tab) {
+      if (!isAdminUser() && (tab === 'users' || tab === 'template')) tab = 'siswa';
       document.querySelectorAll('.master-pane').forEach(p => p.classList.add('hidden'));
       document.getElementById(`master-pane-${tab}`).classList.remove('hidden');
 
+      const isAdmin = isAdminUser();
       document.querySelectorAll('.master-tab').forEach(btn => {
         const active = btn.id === `mtab-${tab}`;
-        btn.className = active
+        const adminOnly = btn.classList.contains('admin-only-tab');
+        const base = active
           ? 'master-tab px-4 py-2 rounded-xl text-xs font-bold bg-[#5B63F6] text-white shadow-sm transition'
           : 'master-tab px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition';
+        btn.className = base + (adminOnly ? ' admin-only-tab' : '') + (adminOnly && !isAdmin ? ' hidden' : '');
       });
+
+      if (tab === 'users') renderUsersView();
+      if (tab === 'template') renderAdminTemplateStatus();
+      lucide.createIcons();
+    }
+
+    // ==================== KELOLA PENGGUNA (ADMIN) ====================
+    function renderUsersView() {
+      if (!appState.users) appState.users = [];
+      const kelasSet = [...new Set(appState.siswa.map(s => s.kelas).filter(Boolean))].sort();
+      const dl = document.getElementById('kelas-datalist');
+      if (dl) dl.innerHTML = ['ALL', ...kelasSet].map(k => `<option value="${k}"></option>`).join('');
+
+      document.getElementById('users-count-label').textContent = appState.users.length;
+      const tbody = document.getElementById('users-table-body');
+      if (appState.users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Belum ada data pengguna dimuat dari database.</td></tr>`;
+        return;
+      }
+      const inputCls = 'w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-[#5B63F6]';
+      const esc = (v) => String(v || '').replace(/"/g, '&quot;');
+      tbody.innerHTML = appState.users.map((u, i) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-2 px-4 text-center font-bold text-slate-400 tabular-nums">${i + 1}</td>
+          <td class="py-2 px-3"><input value="${esc(u.username)}" onchange="updateUserField(${i},'username',this.value)" class="${inputCls}" /></td>
+          <td class="py-2 px-3"><input value="${esc(u.password)}" onchange="updateUserField(${i},'password',this.value)" class="${inputCls}" /></td>
+          <td class="py-2 px-3"><input value="${esc(u.nama)}" onchange="updateUserField(${i},'nama',this.value)" class="${inputCls}" /></td>
+          <td class="py-2 px-3">
+            <select onchange="updateUserField(${i},'role',this.value)" class="${inputCls}">
+              <option value="Guru" ${u.role !== 'Admin' ? 'selected' : ''}>Guru</option>
+              <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+            </select>
+          </td>
+          <td class="py-2 px-3"><input list="kelas-datalist" value="${esc(u.kelas)}" onchange="updateUserField(${i},'kelas',this.value)" class="${inputCls}" /></td>
+          <td class="py-2 px-3 text-center">
+            <button onclick="deleteUser(${i})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function updateUserField(idx, field, value) {
+      if (!appState.users || !appState.users[idx]) return;
+      appState.users[idx][field] = String(value).trim();
+      saveLocalState();
+    }
+
+    function addNewUser() {
+      const username = document.getElementById('new-user-username').value.trim();
+      const password = document.getElementById('new-user-password').value.trim();
+      const nama = document.getElementById('new-user-nama').value.trim();
+      const role = document.getElementById('new-user-role').value;
+      const kelas = document.getElementById('new-user-kelas').value.trim().toUpperCase() || (role === 'Admin' ? 'ALL' : '');
+      if (!username || !password || !nama) {
+        showToast('Username, Password, dan Nama wajib diisi!', 'warning');
+        return;
+      }
+      if (!appState.users) appState.users = [];
+      if (appState.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showToast('Username sudah digunakan!', 'error');
+        return;
+      }
+      appState.users.push({ username, password, nama, role, kelas });
+      ['new-user-username', 'new-user-password', 'new-user-nama', 'new-user-kelas'].forEach(id => document.getElementById(id).value = '');
+      renderUsersView();
+      syncBackend('saveUsersList', appState.users, `Pengguna ${nama} berhasil ditambahkan!`);
+    }
+
+    function deleteUser(idx) {
+      const u = appState.users[idx];
+      if (!u) return;
+      if (currentUser && u.username === currentUser.username) {
+        showToast('Tidak dapat menghapus akun yang sedang digunakan.', 'warning');
+        return;
+      }
+      showConfirm('Hapus Pengguna', `Hapus akun "${u.username}" (${u.nama})?`, () => {
+        appState.users.splice(idx, 1);
+        renderUsersView();
+        syncBackend('saveUsersList', appState.users, 'Pengguna dihapus.');
+      });
+    }
+
+    function saveUsersToBackend() {
+      const invalid = (appState.users || []).some(u => !u.username || !u.password);
+      if (invalid) {
+        showToast('Username dan Password tidak boleh kosong!', 'warning');
+        return;
+      }
+      syncBackend('saveUsersList', appState.users, 'Daftar pengguna berhasil disimpan ke database!');
+    }
+
+    function renderAdminTemplateStatus() {
+      const el = document.getElementById('admin-template-status');
+      if (!el) return;
+      const g = appState.fnilaiMeta && appState.fnilaiMeta['_GLOBAL'];
+      if (g && g.rombelUuid) {
+        el.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-extrabold text-sm">Template f_nilai aktif &amp; berlaku untuk semua mapel</div>
+              <div class="mt-1">Sumber: <strong>${g.title || '-'}</strong></div>
+              <div>UUID Rombel: <code>${g.rombelUuid}</code></div>
+            </div>
+          </div>`;
+      } else {
+        el.innerHTML = `
+          <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <div><strong>Belum ada template f_nilai.</strong> Silakan unggah 1 file format nilai dari aplikasi e-Rapor.</div>
+          </div>`;
+      }
+      lucide.createIcons();
     }
 
     function renderMasterView() {
