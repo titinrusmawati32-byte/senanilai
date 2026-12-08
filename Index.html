@@ -651,17 +651,34 @@
             </div>
           </div>
 
+          <!-- Panel Pilih Bab Aktif (Bab 1 - Bab 10) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-[#5B63F6] dark:text-indigo-400 flex items-center justify-center">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Pilih Bab Aktif</h4>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Klik Bab 1 s.d. Bab 10 untuk menampilkan atau menyembunyikan kolom penilaian harian</p>
+                </div>
+              </div>
+              <span id="katrol-bab-count-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">3 Bab Aktif</span>
+            </div>
+            <div id="katrol-bab-selector" class="flex flex-wrap gap-2"></div>
+          </div>
+
           <!-- Tabel Input Nilai 60/20/20 -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse min-w-[820px]">
-                <thead>
+                <thead id="katrol-table-head">
                   <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                     <th class="py-3 px-3 w-12 text-center sticky-col-1 bg-slate-50 dark:bg-slate-800">No</th>
                     <th class="py-3 px-3 min-w-[190px] sticky-col-2 bg-slate-50 dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700">Nama Siswa</th>
-                    <th class="py-3 px-2 text-center w-20">Sum 1</th>
-                    <th class="py-3 px-2 text-center w-20">Sum 2</th>
-                    <th class="py-3 px-2 text-center w-20">Sum 3</th>
+                    <th class="py-3 px-2 text-center w-20">Bab 1</th>
+                    <th class="py-3 px-2 text-center w-20">Bab 2</th>
+                    <th class="py-3 px-2 text-center w-20">Bab 3</th>
                     <th class="py-3 px-2 text-center w-24 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300">Harian (60%)</th>
                     <th class="py-3 px-2 text-center w-20">ATS (20%)</th>
                     <th class="py-3 px-2 text-center w-20">ASA (20%)</th>
@@ -672,6 +689,38 @@
                 <tbody id="katrol-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
               </table>
             </div>
+          </div>
+
+          <!-- Grafik Peringkat Siswa (Ranking) Interaktif -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20">
+                  <i data-lucide="trophy" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Grafik Peringkat Siswa (Ranking)</h3>
+                  <p id="katrol-ranking-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Urutan peringkat real-time berdasarkan Nilai Akhir (Katrol) • Arahkan kursor untuk detail</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/70 dark:border-slate-700 text-xs font-bold">
+                  <button id="rank-filter-top10" type="button" onclick="setKatrolRankingLimit(10)" class="px-3 py-1 rounded-lg bg-[#5B63F6] text-white transition">Top 10</button>
+                  <button id="rank-filter-all" type="button" onclick="setKatrolRankingLimit(0)" class="px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Semua Siswa</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Baris Info Detail Interaktif saat Hover/Klik -->
+            <div id="katrol-ranking-inspector" class="mb-4 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-[#5B63F6]"></i>
+                <span>Arahkan kursor ke batang grafik untuk melihat perbandingan <strong>Nilai Murni vs Nilai Akhir</strong>, atau klik untuk menyorot siswa di tabel.</span>
+              </div>
+            </div>
+
+            <!-- Container Batang Grafik -->
+            <div id="katrol-ranking-chart" class="space-y-2.5"></div>
           </div>
         </section>
 
@@ -2486,6 +2535,206 @@
     }
 
     // ==================== VIEW 3: KATROL NILAI (60/20/20) ====================
+    let katrolRankingLimit = 10;
+
+    function getActiveBabs(kodeMapel) {
+      if (!appState.activeBabs || typeof appState.activeBabs !== 'object') {
+        appState.activeBabs = {};
+      }
+      const list = appState.activeBabs[kodeMapel];
+      if (!Array.isArray(list) || !list.length) {
+        appState.activeBabs[kodeMapel] = [1, 2, 3];
+      }
+      return appState.activeBabs[kodeMapel]
+        .map(Number)
+        .filter(n => n >= 1 && n <= 10)
+        .sort((a, b) => a - b);
+    }
+
+    function toggleActiveBab(babNum) {
+      const kodeMapel = document.getElementById('katrol-filter-mapel').value;
+      if (!kodeMapel) return;
+      const current = getActiveBabs(kodeMapel);
+      const exists = current.includes(babNum);
+      if (exists) {
+        if (current.length <= 1) {
+          showToast('Minimal 1 Bab harus aktif untuk penilaian harian.', 'warning');
+          return;
+        }
+        appState.activeBabs[kodeMapel] = current.filter(n => n !== babNum);
+      } else {
+        appState.activeBabs[kodeMapel] = [...current, babNum].sort((a, b) => a - b);
+      }
+      saveLocalState();
+      renderKatrolView();
+    }
+
+    function renderKatrolBabSelector(kodeMapel) {
+      const container = document.getElementById('katrol-bab-selector');
+      const badge = document.getElementById('katrol-bab-count-badge');
+      if (!container) return;
+      const activeBabs = getActiveBabs(kodeMapel);
+      if (badge) badge.textContent = `${activeBabs.length} Bab Aktif`;
+
+      container.innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).map(num => {
+        const isOn = activeBabs.includes(num);
+        return `
+          <button type="button" onclick="toggleActiveBab(${num})"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 select-none ${
+              isOn
+                ? 'bg-[#5B63F6] text-white border-[#5B63F6] shadow-sm shadow-indigo-500/25'
+                : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300'
+            }">
+            <span class="w-3.5 h-3.5 rounded-md flex items-center justify-center text-[10px] ${
+              isOn ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+            }">${isOn ? '✓' : '+'}</span>
+            <span>Bab ${num}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setKatrolRankingLimit(limit) {
+      katrolRankingLimit = limit;
+      const btnTop = document.getElementById('rank-filter-top10');
+      const btnAll = document.getElementById('rank-filter-all');
+      if (btnTop && btnAll) {
+        if (limit === 10) {
+          btnTop.className = 'px-3 py-1 rounded-lg bg-[#5B63F6] text-white transition';
+          btnAll.className = 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        } else {
+          btnAll.className = 'px-3 py-1 rounded-lg bg-[#5B63F6] text-white transition';
+          btnTop.className = 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        }
+      }
+      renderKatrolRankingChart();
+    }
+
+    function inspectKatrolRank(nisn) {
+      const kodeMapel = document.getElementById('katrol-filter-mapel')?.value;
+      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
+      const siswa = getVisibleSiswa().find(s => String(s.nisn) === String(nisn));
+      const inspector = document.getElementById('katrol-ranking-inspector');
+      if (!inspector || !siswa || !mapelObj) return;
+
+      const rec = getOrInitNilai(kodeMapel, siswa.nisn);
+      const kktp = Number(mapelObj.kktp) || 70;
+      const diff = Number((Number(rec.nilaiAkhir || 0) - Number(rec.nilaiMurni || 0)).toFixed(1));
+      const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+      const isTuntas = Number(rec.nilaiAkhir || 0) >= kktp;
+
+      inspector.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="font-extrabold text-slate-900 dark:text-white">${siswa.nama}</div>
+          <span class="text-[11px] font-mono text-slate-400">${siswa.nisn}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+            isTuntas
+              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+              : 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+          }">${isTuntas ? 'Tuntas KKTP' : 'Di Bawah KKTP'}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 tabular-nums">
+          <div><span class="text-slate-400">Harian:</span> <strong class="text-indigo-600 dark:text-indigo-400">${Number(rec.rataHarian || 0).toFixed(1)}</strong></div>
+          <div><span class="text-slate-400">Murni:</span> <strong class="text-amber-600 dark:text-amber-400">${Number(rec.nilaiMurni || 0).toFixed(1)}</strong></div>
+          <div><span class="text-slate-400">Nilai Akhir:</span> <strong class="text-emerald-600 dark:text-emerald-400 text-sm">${rec.nilaiAkhir || 0}</strong></div>
+          <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${
+            diff > 0 ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+          }">Katrol ${diffStr}</span>
+        </div>
+      `;
+    }
+
+    function focusSiswaRowInKatrol(nisn) {
+      inspectKatrolRank(nisn);
+      const row = document.querySelector(`#katrol-table-body tr[data-nisn="${nisn}"]`);
+      if (!row) return;
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('ring-2', 'ring-[#5B63F6]', 'bg-indigo-50/70', 'dark:bg-indigo-950/40');
+      setTimeout(() => {
+        row.classList.remove('ring-2', 'ring-[#5B63F6]', 'bg-indigo-50/70', 'dark:bg-indigo-950/40');
+      }, 1800);
+    }
+
+    function renderKatrolRankingChart() {
+      const container = document.getElementById('katrol-ranking-chart');
+      const subtitle = document.getElementById('katrol-ranking-subtitle');
+      const kodeMapel = document.getElementById('katrol-filter-mapel')?.value;
+      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
+      if (!container || !mapelObj) return;
+
+      const kktp = Number(mapelObj.kktp) || 70;
+      const visibleSiswa = getVisibleSiswa();
+      const ranked = visibleSiswa.map(s => {
+        const rec = getOrInitNilai(kodeMapel, s.nisn);
+        return {
+          nisn: s.nisn,
+          nama: s.nama,
+          murni: Number(rec.nilaiMurni || 0),
+          akhir: Number(rec.nilaiAkhir || 0)
+        };
+      }).sort((a, b) => (b.akhir - a.akhir) || (b.murni - a.murni) || a.nama.localeCompare(b.nama));
+
+      if (subtitle) {
+        subtitle.textContent = `${mapelObj.nama} • KKTP ${kktp} • Menampilkan ${katrolRankingLimit > 0 ? Math.min(katrolRankingLimit, ranked.length) : ranked.length} dari ${ranked.length} siswa`;
+      }
+
+      const hasScores = ranked.some(r => r.akhir > 0 || r.murni > 0);
+      if (!ranked.length || !hasScores) {
+        container.innerHTML = `
+          <div class="text-center py-8 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-xs text-slate-400">
+            Belum ada nilai yang diinput untuk <strong>${mapelObj.nama}</strong>. Masukkan nilai Bab, ATS, atau ASA pada tabel di atas agar grafik ranking tampil otomatis.
+          </div>`;
+        return;
+      }
+
+      const listToShow = katrolRankingLimit > 0 ? ranked.slice(0, katrolRankingLimit) : ranked;
+
+      container.innerHTML = listToShow.map((item, idx) => {
+        const rank = idx + 1;
+        const pctAkhir = Math.min(100, Math.max(2, item.akhir));
+        const pctMurni = Math.min(100, Math.max(0, item.murni));
+        const isBelow = item.akhir > 0 && item.akhir < kktp;
+
+        let badgeHtml = `<span class="w-8 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-extrabold text-xs flex items-center justify-center shrink-0 tabular-nums">#${rank}</span>`;
+        let barGradient = isBelow
+          ? 'from-rose-500 to-pink-500'
+          : 'from-[#5B63F6] to-emerald-500';
+
+        if (rank === 1) {
+          badgeHtml = `<span class="w-8 h-7 rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950 font-black text-xs flex items-center justify-center shrink-0 shadow-sm">🥇</span>`;
+          barGradient = 'from-amber-400 via-yellow-400 to-orange-500';
+        } else if (rank === 2) {
+          badgeHtml = `<span class="w-8 h-7 rounded-lg bg-gradient-to-br from-slate-200 to-slate-400 text-slate-900 font-black text-xs flex items-center justify-center shrink-0 shadow-sm">🥈</span>`;
+          barGradient = 'from-sky-400 via-cyan-400 to-indigo-500';
+        } else if (rank === 3) {
+          badgeHtml = `<span class="w-8 h-7 rounded-lg bg-gradient-to-br from-orange-300 to-orange-500 text-orange-950 font-black text-xs flex items-center justify-center shrink-0 shadow-sm">🥉</span>`;
+          barGradient = 'from-orange-400 via-amber-500 to-rose-500';
+        }
+
+        return `
+          <div onmouseenter="inspectKatrolRank('${item.nisn}')" onclick="focusSiswaRowInKatrol('${item.nisn}')"
+            class="group cursor-pointer p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/90 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/40 dark:hover:bg-slate-800/60 transition flex items-center gap-3">
+            ${badgeHtml}
+            <div class="w-36 sm:w-48 shrink-0 min-w-0">
+              <div class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate group-hover:text-[#5B63F6] dark:group-hover:text-indigo-300 transition" title="${item.nama}">${item.nama}</div>
+              <div class="text-[10px] text-slate-400 tabular-nums">Murni: ${item.murni.toFixed(1)}</div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="relative h-6 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div style="width: ${pctAkhir}%" class="h-full rounded-full bg-gradient-to-r ${barGradient} transition-all duration-500 ease-out flex items-center justify-end pr-2.5">
+                  <span class="text-[11px] font-black text-white drop-shadow-sm tabular-nums">${item.akhir}</span>
+                </div>
+                ${pctMurni > 0 ? `<div title="Nilai Murni: ${item.murni.toFixed(1)}" style="left: ${pctMurni}%" class="absolute top-0 bottom-0 w-0.5 bg-slate-900/40 dark:bg-white/60"></div>` : ''}
+              </div>
+            </div>
+            <div class="w-12 text-right shrink-0">
+              <span class="text-xs font-black tabular-nums ${isBelow ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${item.akhir}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function onKatrolMethodChange() {
       const method = document.getElementById('katrol-method').value;
       document.getElementById('ctrl-target-min').classList.toggle('hidden', method === 'boost');
@@ -2497,7 +2746,11 @@
     function getOrInitNilai(kodeMapel, nisn) {
       const key = `${kodeMapel}_${nisn}`;
       if (!appState.nilai[key]) {
-        appState.nilai[key] = { sum1: 0, sum2: 0, sum3: 0, rataHarian: 0, ats: 0, asa: 0, nilaiMurni: 0, nilaiAkhir: 0, statusTP: {} };
+        appState.nilai[key] = {
+          sum1: 0, sum2: 0, sum3: 0, sum4: 0, sum5: 0,
+          sum6: 0, sum7: 0, sum8: 0, sum9: 0, sum10: 0,
+          rataHarian: 0, ats: 0, asa: 0, nilaiMurni: 0, nilaiAkhir: 0, statusTP: {}
+        };
       }
       return appState.nilai[key];
     }
@@ -2508,6 +2761,25 @@
       if (!mapelObj) return;
 
       document.getElementById('katrol-kktp-badge').textContent = mapelObj.kktp;
+      const activeBabs = getActiveBabs(kodeMapel);
+      renderKatrolBabSelector(kodeMapel);
+
+      const thead = document.getElementById('katrol-table-head');
+      if (thead) {
+        thead.innerHTML = `
+          <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <th class="py-3 px-3 w-12 text-center sticky-col-1 bg-slate-50 dark:bg-slate-800">No</th>
+            <th class="py-3 px-3 min-w-[190px] sticky-col-2 bg-slate-50 dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700">Nama Siswa</th>
+            ${activeBabs.map(b => `<th class="py-3 px-2 text-center w-20">Bab ${b}</th>`).join('')}
+            <th class="py-3 px-2 text-center w-24 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300">Harian (60%)</th>
+            <th class="py-3 px-2 text-center w-20">ATS (20%)</th>
+            <th class="py-3 px-2 text-center w-20">ASA (20%)</th>
+            <th class="py-3 px-3 text-center w-24 bg-amber-50/70 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300">Murni</th>
+            <th class="py-3 px-3 text-center w-28 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">Nilai Akhir</th>
+          </tr>
+        `;
+      }
+
       const tbody = document.getElementById('katrol-table-body');
       const visibleSiswa = getVisibleSiswa();
 
@@ -2520,13 +2792,16 @@
               <div class="truncate max-w-[180px]" title="${s.nama}">${s.nama}</div>
               <div class="text-[10px] text-slate-400 tabular-nums">${s.nisn}</div>
             </td>
-            ${['sum1', 'sum2', 'sum3'].map(field => `
+            ${activeBabs.map(b => {
+              const field = `sum${b}`;
+              return `
               <td class="py-2 px-1.5 text-center">
                 <input type="number" min="0" max="100" value="${rec[field] || ''}" placeholder="0"
                   oninput="onGradeInput('${kodeMapel}','${s.nisn}','${field}', this.value)"
                   class="w-16 text-center py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums focus:ring-2 focus:ring-[#5B63F6] outline-none" />
               </td>
-            `).join('')}
+            `;
+            }).join('')}
             <td id="cell-harian-${s.nisn}" class="py-2.5 px-2 text-center font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50/30 dark:bg-indigo-950/20 tabular-nums">0</td>
             <td class="py-2 px-1.5 text-center">
               <input type="number" min="0" max="100" value="${rec.ats || ''}" placeholder="0"
@@ -2545,6 +2820,7 @@
       }).join('');
 
       recalculateKatrolTable();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function onGradeInput(kodeMapel, nisn, field, rawVal) {
@@ -2568,13 +2844,14 @@
       const targetMax = parseFloat(document.getElementById('katrol-target-max').value) || 96;
       const boostVal = parseFloat(document.getElementById('katrol-boost-val').value) || 0;
       const rounding = document.getElementById('katrol-rounding').value;
+      const activeBabs = getActiveBabs(kodeMapel);
 
       // 1. Hitung Rata-rata Harian (60%) + ATS (20%) + ASA (20%) = Nilai Murni
       const visibleSiswa = getVisibleSiswa();
       const murniList = [];
       visibleSiswa.forEach(s => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
-        const hArr = [rec.sum1, rec.sum2, rec.sum3].filter(v => Number(v) > 0);
+        const hArr = activeBabs.map(b => rec[`sum${b}`]).filter(v => Number(v) > 0);
         const rataH = hArr.length > 0 ? hArr.reduce((a, b) => a + Number(b), 0) / hArr.length : 0;
         const murni = (rataH * 0.60) + (Number(rec.ats || 0) * 0.20) + (Number(rec.asa || 0) * 0.20);
         rec.rataHarian = Number(rataH.toFixed(1));
@@ -2627,6 +2904,7 @@
       });
 
       saveLocalState();
+      renderKatrolRankingChart();
     }
 
     function saveAllNilaiToBackend() {
@@ -2642,20 +2920,23 @@
       const cfg = appState.config;
       const activeKelas = getActiveKelasLabel();
       const visibleSiswa = getVisibleSiswa();
+      const activeBabs = getActiveBabs(kodeMapel);
+      const babHeaders = activeBabs.map(b => `BAB ${b}`);
       const rows = [
         [`REKAPITULASI NILAI & KATROL (60% HARIAN, 20% ATS, 20% ASA) TAHUN ${cfg.tahunAjaran}`],
         [],
         ['Sekolah', `: ${cfg.namaSekolah}`, '', 'Mata Pelajaran', `: ${mapelObj.nama}`],
         ['Kelas', `: ${activeKelas}`, '', 'KKTP', `: ${mapelObj.kktp}`],
         [],
-        ['NO', 'NO INDUK', 'NISN', 'NAMA SISWA', 'SUM 1', 'SUM 2', 'SUM 3', 'RATA HARIAN (60%)', 'ATS (20%)', 'ASA (20%)', 'NILAI MURNI', 'NILAI AKHIR (KATROL)']
+        ['NO', 'NO INDUK', 'NISN', 'NAMA SISWA', ...babHeaders, 'RATA HARIAN (60%)', 'ATS (20%)', 'ASA (20%)', 'NILAI MURNI', 'NILAI AKHIR (KATROL)']
       ];
 
       visibleSiswa.forEach((s, idx) => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
+        const babVals = activeBabs.map(b => rec[`sum${b}`] || 0);
         rows.push([
           idx + 1, s.noInduk, s.nisn, s.nama,
-          rec.sum1 || 0, rec.sum2 || 0, rec.sum3 || 0,
+          ...babVals,
           rec.rataHarian || 0, rec.ats || 0, rec.asa || 0,
           rec.nilaiMurni || 0, rec.nilaiAkhir || 0
         ]);
@@ -2664,10 +2945,10 @@
       const ws = XLSX.utils.aoa_to_sheet(rows);
       ws['!cols'] = [
         { wch: 5 }, { wch: 11 }, { wch: 14 }, { wch: 28 },
-        { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 16 },
-        { wch: 10 }, { wch: 10 }, { wch: 13 }, { wch: 18 }
+        ...activeBabs.map(() => ({ wch: 8 })),
+        { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 13 }, { wch: 18 }
       ];
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 11 } }];
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 8 + activeBabs.length } }];
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'ASLI');
@@ -2875,9 +3156,9 @@
           return;
         }
 
-        // Gunakan variasi Sumatif 1-3 bila ada untuk menentukan TP terkuat (T) dan terlemah (R)
-        const candidates = [rec.sum1, rec.sum2, rec.sum3]
-          .map((v, i) => ({ idx: i, val: Number(v) || 0 }))
+        // Gunakan variasi nilai Bab aktif bila ada untuk menentukan TP terkuat (T) dan terlemah (R)
+        const candidates = getActiveBabs(kodeMapel)
+          .map((b, i) => ({ idx: i, val: Number(rec[`sum${b}`]) || 0 }))
           .filter(x => x.idx < tpList.length && x.val > 0);
 
         let bestIdx = 0;
