@@ -1390,19 +1390,20 @@
       seedDummyGradesIfEmpty();
     }
 
+    const syncTimers = {};
     function syncBackend(fnName, payload, successMsg) {
       saveLocalState();
       if (isGasApiMode()) {
-        setLoading(true, 'Menyimpan ke Google Sheets...');
-        callGasApi(fnName, payload)
-          .then(() => {
-            setLoading(false);
-            if (successMsg) showToast(successMsg, 'success');
-          })
-          .catch((err) => {
-            setLoading(false);
-            showToast('Gagal menyimpan ke server: ' + err.message, 'error');
-          });
+        if (syncTimers[fnName]) clearTimeout(syncTimers[fnName]);
+        syncTimers[fnName] = setTimeout(() => {
+          callGasApi(fnName, payload)
+            .then(() => {
+              if (successMsg) showToast(successMsg, 'success');
+            })
+            .catch((err) => {
+              showToast('Gagal sinkron ke server: ' + err.message, 'error');
+            });
+        }, 450);
         return;
       }
       if (IS_PREVIEW) {
@@ -1473,8 +1474,11 @@
         .verifyLogin(username, password);
     }
 
-    function completeLogin(user) {
+    const SESSION_KEY = 'tw_session_user_v1';
+
+    function completeLogin(user, isAutoRestore = false) {
       currentUser = user;
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch (e) {}
       const isAdmin = user.role === 'Admin';
       const kelasInfo = (!isAdmin && user.kelas && user.kelas !== 'ALL') ? ` • ${user.kelas}` : '';
       document.getElementById('user-display-name').textContent = user.nama;
@@ -1489,6 +1493,27 @@
       if (importFNilaiBtn) importFNilaiBtn.classList.toggle('hidden', !isAdmin);
 
       if (isGasApiMode()) {
+        if (isAutoRestore) {
+          loadLocalState();
+          enterWorkspace(true);
+          callGasApi('getInitialData')
+            .then((data) => {
+              if (data) {
+                if (data.config) appState.config = data.config;
+                if (data.mapel && data.mapel.length) appState.mapel = data.mapel;
+                if (data.siswa && data.siswa.length) appState.siswa = data.siswa;
+                if (data.tp) appState.tp = data.tp;
+                if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
+                if (data.nilai) appState.nilai = data.nilai;
+                if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
+                saveLocalState();
+                populateMapelDropdowns();
+                navigateTo(activePage);
+              }
+            })
+            .catch(() => {});
+          return;
+        }
         setLoading(true, 'Memuat data dari Google Sheets...');
         callGasApi('getInitialData')
           .then((data) => {
@@ -1540,7 +1565,7 @@
       }
     }
 
-    function enterWorkspace() {
+    function enterWorkspace(silent = false) {
       // Pastikan PJOK tersedia di daftar mapel meskipun sheet lama belum memilikinya
       if (!appState.mapel.some(m => m.kode === '200020000' || m.nama.toUpperCase() === 'PJOK')) {
         appState.mapel.push({ kode: '200020000', nama: 'PJOK', singkat: 'PJOK', kktp: 70, jenjang: 'SD' });
@@ -1560,12 +1585,13 @@
       document.getElementById('app-shell').classList.remove('hidden');
       populateMapelDropdowns();
       navigateTo('dashboard');
-      showToast(`Selamat datang, ${currentUser.nama}!`, 'success');
+      if (!silent) showToast(`Selamat datang, ${currentUser.nama}!`, 'success');
     }
 
     function logoutApp() {
       showConfirm('Keluar Aplikasi', 'Anda akan keluar dari sesi Teacher Workspace. Lanjutkan?', () => {
         currentUser = null;
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
         document.getElementById('app-shell').classList.add('hidden');
         document.getElementById('login-view').classList.remove('hidden');
         document.getElementById('login-password').value = '';
@@ -3283,6 +3309,17 @@
 
       initPWA();
       lucide.createIcons();
+
+      // Pulihkan sesi login otomatis saat halaman di-refresh
+      try {
+        const savedUser = localStorage.getItem(SESSION_KEY);
+        if (savedUser) {
+          const parsedUser = JSON.parse(savedUser);
+          if (parsedUser && parsedUser.username) {
+            completeLogin(parsedUser, true);
+          }
+        }
+      } catch (e) {}
     });
   </script>
 </body>
