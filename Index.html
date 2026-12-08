@@ -1584,14 +1584,18 @@
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       populateMapelDropdowns();
-      navigateTo('dashboard');
+      const savedPage = (silent && localStorage.getItem('tw_active_page_v1')) || 'dashboard';
+      navigateTo(pageMeta[savedPage] ? savedPage : 'dashboard');
       if (!silent) showToast(`Selamat datang, ${currentUser.nama}!`, 'success');
     }
 
     function logoutApp() {
       showConfirm('Keluar Aplikasi', 'Anda akan keluar dari sesi Teacher Workspace. Lanjutkan?', () => {
         currentUser = null;
-        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        try {
+          localStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem('tw_active_page_v1');
+        } catch (e) {}
         document.getElementById('app-shell').classList.add('hidden');
         document.getElementById('login-view').classList.remove('hidden');
         document.getElementById('login-password').value = '';
@@ -1609,6 +1613,7 @@
 
     function navigateTo(page) {
       activePage = page;
+      try { localStorage.setItem('tw_active_page_v1', page); } catch (e) {}
       toggleMobileDrawer(false);
 
       document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
