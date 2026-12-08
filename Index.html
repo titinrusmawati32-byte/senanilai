@@ -341,57 +341,240 @@
     </div>
   </div>
 
-  <!-- ==================== LOGIN SCREEN ==================== -->
-  <section id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#1E1B4B] via-[#2E2A6E] to-[#4C49B6]">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-8 border border-white/10 animate-fade">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-12 h-12 rounded-2xl bg-[#FDE68A] text-[#1E1B4B] flex items-center justify-center shadow-md">
-          <i data-lucide="graduation-cap" class="w-7 h-7"></i>
-        </div>
-        <div>
-          <h1 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Teacher Workspace</h1>
-          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">e-Rapor, TP & Sistem Katrol Nilai</p>
-        </div>
-      </div>
+  <!-- ==================== LOGIN SCREEN (CURVED BLUE WAVE + WORKSPACE ILLUSTRATION) ==================== -->
+  <section id="login-view" class="min-h-screen w-full bg-white text-slate-800 overflow-x-hidden select-none">
+    <div class="min-h-screen w-full flex flex-col md:grid md:grid-cols-12">
 
-      <div id="preview-badge-login" class="hidden mb-5 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300">
-        <div class="font-bold flex items-center gap-1.5 mb-1">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Mode Preview Aktif (Data Dummy)
-        </div>
-        <div>Admin: <code class="font-bold">admin</code> / <code class="font-bold">edudigital</code></div>
-        <div>Guru: <code class="font-bold">peserta</code> / <code class="font-bold">edudigital</code></div>
-      </div>
+    <!-- LEFT / TOP ILLUSTRATION & CURVED BLUE WAVE -->
+    <div class="relative md:col-span-6 lg:col-span-7 flex items-center justify-center pt-6 pb-2 md:py-12 overflow-hidden">
+      <!-- Desktop Sweeping Quarter-Arc Blue Wave -->
+      <svg class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 700 800" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="loginWaveDesktop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0A5ECA" />
+            <stop offset="60%" stop-color="#0D68D8" />
+            <stop offset="100%" stop-color="#1E7AE8" />
+          </linearGradient>
+          <filter id="waveShadow" x="-10%" y="-10%" width="130%" height="130%">
+            <feDropShadow dx="4" dy="10" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.14" />
+          </filter>
+        </defs>
+        <path d="M 0,0 L 585,0 C 565,320 350,565 0,715 Z" fill="url(#loginWaveDesktop)" filter="url(#waveShadow)" />
+      </svg>
 
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Username</label>
-          <div class="relative">
-            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="login-username" type="text" required placeholder="Masukkan username"
-              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B63F6] transition" />
+      <!-- Mobile Sweeping Diagonal Curved Blue Wave -->
+      <svg class="md:hidden absolute inset-x-0 top-0 w-full h-[235px] sm:h-[265px] pointer-events-none" viewBox="0 0 420 270" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="loginWaveMobile" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0A5ECA" />
+            <stop offset="100%" stop-color="#1E7AE8" />
+          </linearGradient>
+        </defs>
+        <path d="M 0,0 L 420,0 L 420,48 C 355,152 185,215 0,258 Z" fill="url(#loginWaveMobile)" />
+      </svg>
+
+      <!-- Flat Vector Illustration: Teacher at Desk with Monitor, Red Mug & Plants -->
+      <div class="relative z-10 w-[275px] sm:w-[330px] md:w-[460px] lg:w-[520px] mx-auto md:translate-x-2 animate-fade">
+        <svg viewBox="0 0 540 415" class="w-full h-auto drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+          <!-- Soft Floor Shadow -->
+          <ellipse cx="275" cy="384" rx="205" ry="11" fill="#0F172A" opacity="0.08" />
+
+          <!-- LEFT POTTED PLANT -->
+          <g>
+            <!-- Leaves -->
+            <path d="M112 322 C82 292 72 248 92 232 C112 218 126 268 118 322 Z" fill="#4ADE80" />
+            <path d="M118 322 C110 272 118 220 138 216 C158 214 148 274 126 322 Z" fill="#22C55E" />
+            <path d="M108 325 C72 312 56 284 68 270 C82 256 104 286 114 324 Z" fill="#22C55E" />
+            <path d="M124 324 C144 288 168 268 176 282 C184 296 154 318 126 326 Z" fill="#4ADE80" />
+            <!-- Stems -->
+            <path d="M94 242 Q108 282 115 322" stroke="#15803D" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M136 226 Q128 274 120 322" stroke="#14532D" stroke-width="2" fill="none" stroke-linecap="round" />
+            <!-- Planter Pot -->
+            <polygon points="94,324 146,324 138,382 102,382" fill="#475569" />
+            <rect x="90" y="317" width="60" height="9" rx="3" fill="#334155" />
+          </g>
+
+          <!-- ERGONOMIC OFFICE CHAIR (BACK & BASE) -->
+          <g>
+            <!-- Chair Stem & Base -->
+            <rect x="206" y="295" width="8" height="68" fill="#64748B" />
+            <path d="M174 376 L210 360 L246 376" stroke="#475569" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            <circle cx="174" cy="380" r="4.5" fill="#1E293B" />
+            <circle cx="210" cy="380" r="4.5" fill="#1E293B" />
+            <circle cx="246" cy="380" r="4.5" fill="#1E293B" />
+            <!-- Chair Backrest & Seat -->
+            <rect x="164" y="164" width="56" height="114" rx="18" fill="#27272A" />
+            <rect x="172" y="280" width="82" height="16" rx="8" fill="#1E293B" />
+          </g>
+
+          <!-- TEACHER CHARACTER -->
+          <g>
+            <!-- Back Leg (Extended Slightly Forward) -->
+            <path d="M232 276 L282 356 L266 364 L212 284 Z" fill="#0A54B5" />
+            <!-- Back Ankle & Shoe -->
+            <polygon points="274,354 284,366 274,370 266,358" fill="#E2E8F0" />
+            <path d="M272 365 L304 354 C310 353 314 360 308 365 L277 377 C272 378 269 371 272 365 Z" fill="#3F3F46" />
+
+            <!-- Front Leg (Seated Bent) -->
+            <path d="M204 276 L254 294 C262 297 265 305 262 314 L250 366 L232 364 L240 310 L196 292 Z" fill="#1267D6" />
+            <!-- Front Ankle & Shoe -->
+            <rect x="234" y="362" width="13" height="10" fill="#E2E8F0" />
+            <path d="M231 370 L264 372 C271 373 272 382 264 383 L231 383 C227 383 227 373 231 370 Z" fill="#52525B" />
+
+            <!-- Shirt Torso -->
+            <path d="M192 162 C192 150 242 150 248 164 L256 244 L190 244 Z" fill="#F8FAFC" />
+            <!-- Subtle Shirt Shading -->
+            <path d="M192 182 L204 244 L190 244 Z" fill="#E2E8F0" />
+
+            <!-- Green Necktie & Collar -->
+            <polygon points="224,158 232,158 235,214 228,224 221,214" fill="#4ADE80" />
+            <polygon points="216,153 227,164 220,169" fill="#E2E8F0" />
+            <polygon points="237,153 228,164 235,169" fill="#E2E8F0" />
+
+            <!-- Right Arm Reaching Toward Desk -->
+            <path d="M244 166 L278 214 L266 222 L236 178 Z" fill="#E2E8F0" />
+
+            <!-- Left Arm & Hand Holding Red Coffee Mug -->
+            <path d="M194 166 L182 218 C180 226 186 232 195 231 L228 225 L226 211 L198 214 L206 172 Z" fill="#FFFFFF" />
+            <circle cx="231" cy="218" r="7" fill="#FDE2D2" />
+
+            <!-- Red Coffee Mug -->
+            <rect x="233" y="206" width="16" height="19" rx="3" fill="#DC2626" />
+            <path d="M249 210 C255 210 255 221 249 221" stroke="#DC2626" stroke-width="3" fill="none" />
+            <rect x="235" y="208" width="4" height="15" rx="1.5" fill="#EF4444" opacity="0.65" />
+
+            <!-- Neck & Head -->
+            <rect x="219" y="138" width="14" height="18" rx="6" fill="#FCD5C0" />
+            <path d="M210 112 C210 98 242 98 242 116 L241 132 C241 142 214 144 211 131 Z" fill="#FDE2D2" />
+            <!-- Sleek Dark Hair -->
+            <path d="M208 118 C205 103 214 91 230 92 C243 93 248 103 244 114 C239 109 230 108 221 112 L217 124 L211 124 Z" fill="#18181B" />
+          </g>
+
+          <!-- WOODEN OFFICE DESK & DESKTOP MONITOR -->
+          <g>
+            <!-- Desktop Monitor -->
+            <rect x="336" y="220" width="14" height="24" fill="#475569" />
+            <rect x="320" y="241" width="46" height="5" rx="2.5" fill="#334155" />
+            <rect x="296" y="158" width="96" height="64" rx="7" fill="#1E293B" />
+            <rect x="302" y="164" width="84" height="50" rx="4" fill="#334155" />
+            <!-- Subtle Screen Content Bars -->
+            <rect x="310" y="173" width="34" height="5" rx="2.5" fill="#60A5FA" opacity="0.7" />
+            <rect x="310" y="183" width="58" height="4" rx="2" fill="#94A3B8" opacity="0.45" />
+            <rect x="310" y="192" width="48" height="4" rx="2" fill="#4ADE80" opacity="0.65" />
+            <rect x="310" y="201" width="64" height="4" rx="2" fill="#94A3B8" opacity="0.35" />
+
+            <!-- Desk Tabletop -->
+            <rect x="164" y="245" width="268" height="10" rx="3" fill="#5C4B45" />
+            <!-- Desk Left Leg -->
+            <rect x="182" y="255" width="8" height="128" fill="#4A3B36" />
+            <!-- Desk Right Drawer Unit & Leg -->
+            <rect x="348" y="255" width="64" height="92" rx="2" fill="#5C4B45" />
+            <rect x="354" y="262" width="52" height="36" rx="2" fill="#4A3B36" />
+            <rect x="354" y="304" width="52" height="36" rx="2" fill="#4A3B36" />
+            <rect x="404" y="255" width="8" height="128" fill="#3E312D" />
+          </g>
+
+          <!-- RIGHT DECORATIVE BOTANICAL LEAVES -->
+          <g>
+            <!-- Cobalt Blue Wavy Leaf -->
+            <path d="M448 382 C446 340 462 292 486 280 C498 294 486 348 456 382 Z" fill="#0D68D8" />
+            <path d="M482 288 Q466 334 452 380" stroke="#60A5FA" stroke-width="2" fill="none" stroke-linecap="round" />
+            <!-- Two-Tone Mint/Emerald Leaf -->
+            <path d="M438 382 C422 350 426 308 444 300 C460 308 462 352 444 382 Z" fill="#4ADE80" />
+            <path d="M444 300 C460 308 462 352 444 382 L441 382 Z" fill="#22C55E" />
+            <line x1="443" y1="306" x2="441" y2="381" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Small Left Sprout -->
+            <path d="M430 382 C412 368 408 346 418 340 C428 344 434 364 434 382 Z" fill="#86EFAC" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- RIGHT / BOTTOM LOGIN FORM -->
+    <div class="md:col-span-6 lg:col-span-5 flex items-center justify-center px-6 sm:px-10 pb-10 pt-2 md:py-12 bg-white">
+      <div class="w-full max-w-[360px] animate-fade">
+
+        <!-- Brand Logo Lockup (Matching Reference Geometric Style) -->
+        <div class="flex flex-col items-center text-center mb-7">
+          <div class="flex items-center gap-2.5">
+            <!-- Two-Tone Geometric Emblem -->
+            <div class="relative w-10 h-11 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 44 48" class="w-10 h-11" xmlns="http://www.w3.org/2000/svg">
+                <!-- Left Dark Navy Semicircle 'C/T' -->
+                <path d="M20 14 A13 13 0 1 0 20 40 L20 32 A5 5 0 1 1 20 22 Z" fill="#1E293B" />
+                <!-- Right Royal Blue Stem & Curve -->
+                <path d="M23 4 L32 4 L32 28 A12 12 0 0 1 20 40 L20 32 A4 4 0 0 0 23 28 Z" fill="#0D68D8" />
+              </svg>
+            </div>
+            <div class="text-left">
+              <h1 class="text-2xl sm:text-[28px] font-black tracking-tight leading-none">
+                <span class="text-[#1E293B]">sena</span><span class="text-[#0D68D8]">nilai</span>
+              </h1>
+            </div>
           </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-500 mt-1.5">Akses akun Teacher Workspace Anda</p>
         </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Password</label>
-          <div class="relative">
-            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="login-password" type="password" required placeholder="Masukkan password"
-              class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B63F6] transition" />
-            <button type="button" id="toggle-pw-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+
+        <!-- Mode Preview Info (auto-shown only when dummy preview mode is active) -->
+        <div id="preview-badge-login" class="hidden mb-5 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+          <div class="font-bold flex items-center gap-1.5 mb-1 text-[#0D68D8]">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Mode Preview Aktif (Data Dummy)
+          </div>
+          <div>Admin: <code class="font-bold">admin</code> / <code class="font-bold">edudigital</code></div>
+          <div>Guru: <code class="font-bold">peserta</code> / <code class="font-bold">edudigital</code></div>
+        </div>
+
+        <!-- Minimalist Underline Login Form -->
+        <form id="login-form" class="space-y-5">
+          <!-- Username Field -->
+          <div class="relative flex items-center border-b-[1.5px] border-slate-300 focus-within:border-[#0D68D8] pb-2 transition-colors">
+            <i data-lucide="mail" class="w-4 h-4 text-slate-400 mr-3 shrink-0"></i>
+            <input id="login-username" type="text" required placeholder="Username"
+              class="w-full bg-transparent text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none" />
+          </div>
+
+          <!-- Password Field -->
+          <div class="relative flex items-center border-b-[1.5px] border-slate-300 focus-within:border-[#0D68D8] pb-2 transition-colors">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 mr-3 shrink-0"></i>
+            <input id="login-password" type="password" required placeholder="Password"
+              class="w-full bg-transparent text-sm font-semibold text-slate-800 placeholder-slate-400 pr-8 focus:outline-none" />
+            <button type="button" id="toggle-pw-btn" class="text-slate-400 hover:text-[#0D68D8] transition p-1">
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
           </div>
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 transition flex items-center justify-center gap-2">
-          <span>Masuk ke Workspace</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </button>
-      </form>
 
-      <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
-        <span>All-in-One Teacher Tool</span>
-        <span id="app-mode-label" class="font-semibold text-indigo-500">GAS + PWA Ready</span>
+          <!-- Remember Me & Forgot Password Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 font-medium">
+              <input type="checkbox" checked class="w-3.5 h-3.5 rounded border-slate-300 accent-[#0D68D8]" />
+              <span>Tetap masuk</span>
+            </label>
+            <button type="button" onclick="showToast('Silakan hubungi Administrator Sekolah untuk reset password akun Guru.', 'info')"
+              class="text-[#0D68D8] hover:underline font-semibold">
+              Lupa password?
+            </button>
+          </div>
+
+          <!-- Signature Green-Circle + Royal-Blue Pill Button -->
+          <div class="pt-3 flex flex-col items-center">
+            <button type="submit"
+              class="group relative w-full sm:w-60 h-12 rounded-full bg-[#0D68D8] hover:bg-[#0956B8] active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm tracking-widest uppercase shadow-lg shadow-blue-600/25 flex items-center justify-center transition-all">
+              <span class="absolute left-0 top-0 bottom-0 w-12 h-12 rounded-full bg-[#58C964] group-hover:bg-[#49B955] text-white flex items-center justify-center shadow-md transition-transform group-hover:scale-105">
+                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              </span>
+              <span class="pl-6">MASUK</span>
+            </button>
+
+            <div class="mt-4 text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
+              <span>e-Rapor &amp; Katrol Nilai</span>
+              <span>•</span>
+              <span id="app-mode-label" class="text-[#0D68D8] underline decoration-blue-300 underline-offset-2">GAS + PWA Ready</span>
+            </div>
+          </div>
+        </form>
+
       </div>
+    </div>
     </div>
   </section>
 
