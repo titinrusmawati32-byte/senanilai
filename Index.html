@@ -81,6 +81,33 @@
   <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
+  <!-- ==================== TP CELL PICKER MODAL ==================== -->
+  <div id="tp-picker-modal" class="fixed inset-0 z-[88] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" onclick="if(event.target===this) closeTPCellPicker()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2 truncate">
+            <i data-lucide="list-checks" class="w-4 h-4 text-[#5B63F6] shrink-0"></i>
+            <span id="tp-picker-title">Pilih Tujuan Pembelajaran</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Klik salah satu TP di bawah untuk langsung dimasukkan ke baris yang dipilih</p>
+        </div>
+        <button onclick="closeTPCellPicker()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+        <input id="tp-picker-search" type="text" oninput="renderTPCellPickerList()" placeholder="Cari materi atau kalimat TP..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:ring-2 focus:ring-[#5B63F6]" />
+        <select id="tp-picker-scope" onchange="renderTPCellPickerList()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none">
+          <option value="exact">Kelas &amp; Semester Baris Ini</option>
+          <option value="kelas">Semua Semester (Kelas Ini)</option>
+          <option value="all">Semua Kelas (Mapel Ini)</option>
+        </select>
+      </div>
+      <div id="tp-picker-list" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
   <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
   <div id="confirm-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade">
@@ -505,32 +532,6 @@
               <span>Upload CSV / Excel TP</span>
               <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importBankTPFile(event)" />
             </label>
-          </div>
-
-          <!-- Panel Pilih TP dari Bank TP Sekolah -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div>
-                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                  <i data-lucide="list-checks" class="w-4 h-4 text-[#5B63F6]"></i>
-                  <span>Pilih TP dari Database Sekolah — <span id="bank-tp-mapel-title" class="text-[#5B63F6]"></span></span>
-                </h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Klik tombol <strong>+ Pilih</strong> untuk memasukkan TP ke daftar TP aktif di bawah (siap export <code>f_tp</code> &amp; e-Rapor).</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <input id="bank-tp-search" type="text" oninput="renderBankTPList()" placeholder="Cari materi / TP..." class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-[#5B63F6]" />
-                <select id="bank-tp-scope" onchange="renderBankTPList()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
-                  <option value="exact">Kelas &amp; Semester Ini</option>
-                  <option value="kelas">Semua Semester (Kelas Ini)</option>
-                  <option value="all">Semua Kelas (Mapel Ini)</option>
-                </select>
-                <button onclick="selectAllMatchingBankTP()" class="px-3.5 py-1.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                  <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
-                  <span>Pilih Semua</span>
-                </button>
-              </div>
-            </div>
-            <div id="bank-tp-list" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto bg-slate-50/50 dark:bg-slate-950/30"></div>
           </div>
 
           <!-- Tabel Daftar TP (30 Baris Langsung) -->
@@ -1730,19 +1731,54 @@
       return appState.tp.filter(t => t.kodeMapel === kodeMapel && (!tingkat || String(t.tingkat) === String(tingkat)));
     }
 
-    function getFilteredBankTP() {
-      const kodeMapel = document.getElementById('tp-filter-mapel').value;
-      const tingkat = document.getElementById('tp-input-tingkat').value;
-      const semester = document.getElementById('tp-input-semester').value;
-      const scope = (document.getElementById('bank-tp-scope') || {}).value || 'exact';
-      const q = ((document.getElementById('bank-tp-search') || {}).value || '').trim().toLowerCase();
+    let pickerTargetRowIdx = 0;
+    let pickerTargetMapel = '';
 
-      return getBankTPList().filter(b => {
+    function openTPCellPicker(rowIdx, kodeMapel) {
+      pickerTargetRowIdx = rowIdx;
+      pickerTargetMapel = kodeMapel;
+      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
+      const titleEl = document.getElementById('tp-picker-title');
+      if (titleEl) {
+        titleEl.textContent = `Pilih TP Baris #${rowIdx + 1} — ${mapelObj ? mapelObj.nama : ''}`;
+      }
+      const searchEl = document.getElementById('tp-picker-search');
+      if (searchEl) searchEl.value = '';
+      const scopeEl = document.getElementById('tp-picker-scope');
+      if (scopeEl) scopeEl.value = 'exact';
+
+      const modal = document.getElementById('tp-picker-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderTPCellPickerList();
+      lucide.createIcons();
+    }
+
+    function closeTPCellPicker() {
+      const modal = document.getElementById('tp-picker-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderTPCellPickerList() {
+      const kodeMapel = pickerTargetMapel || document.getElementById('tp-filter-mapel').value;
+      const activeTingkat = document.getElementById('tp-input-tingkat').value;
+      const list = getTPListForMapelAndTingkat(kodeMapel, activeTingkat);
+      const rowItem = list[pickerTargetRowIdx];
+      const rowTingkat = rowItem ? String(rowItem.tingkat || activeTingkat) : activeTingkat;
+      const rowSem = rowItem ? String(rowItem.semester || document.getElementById('tp-input-semester').value) : document.getElementById('tp-input-semester').value;
+
+      const scope = (document.getElementById('tp-picker-scope') || {}).value || 'exact';
+      const q = ((document.getElementById('tp-picker-search') || {}).value || '').trim().toLowerCase();
+
+      const items = getBankTPList().filter(b => {
         if (b.kodeMapel !== kodeMapel) return false;
         if (scope === 'exact') {
-          if (String(b.tingkat) !== String(tingkat) || String(b.semester) !== String(semester)) return false;
+          if (String(b.tingkat) !== String(rowTingkat) || String(b.semester) !== String(rowSem)) return false;
         } else if (scope === 'kelas') {
-          if (String(b.tingkat) !== String(tingkat)) return false;
+          if (String(b.tingkat) !== String(rowTingkat)) return false;
         }
         if (q) {
           const hay = `${b.kodeTP} ${b.materi} ${b.deskripsi} ${b.mapelAsli}`.toLowerCase();
@@ -1750,111 +1786,66 @@
         }
         return true;
       });
-    }
 
-    function renderBankTPList() {
-      const kodeMapel = document.getElementById('tp-filter-mapel').value;
-      const tingkat = document.getElementById('tp-input-tingkat').value;
-      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
-      const titleEl = document.getElementById('bank-tp-mapel-title');
-      if (titleEl && mapelObj) titleEl.textContent = mapelObj.nama;
-
-      const container = document.getElementById('bank-tp-list');
+      const container = document.getElementById('tp-picker-list');
       if (!container) return;
 
-      const items = getFilteredBankTP();
-      const activeList = getTPListForMapelAndTingkat(kodeMapel, tingkat);
-
       if (items.length === 0) {
-        container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">Tidak ada TP di Bank TP untuk filter ini. Coba ubah cakupan ke <strong>Semua Kelas (Mapel Ini)</strong> atau ketik langsung di tabel bawah.</div>`;
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Tidak ada TP di database untuk filter ini. Coba ganti ke <strong>Semua Kelas (Mapel Ini)</strong> atau tutup jendela ini untuk mengetik manual.</div>`;
         return;
       }
 
       container.innerHTML = items.map(b => {
-        const isSelected = activeList.some(t => t.deskripsi.trim().toLowerCase() === b.deskripsi.trim().toLowerCase());
+        const isUsed = list.some(t => t.deskripsi.trim().toLowerCase() === b.deskripsi.trim().toLowerCase());
         const semLabel = String(b.semester) === '1' ? 'Ganjil' : 'Genap';
         return `
-          <div class="p-3.5 rounded-xl border ${isSelected ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'} flex items-start justify-between gap-3 transition">
+          <button type="button" onclick="applyBankTPToRow('${b.id}')"
+            class="w-full text-left p-3.5 rounded-xl border ${isUsed ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-[#5B63F6] hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30'} flex items-start justify-between gap-3 transition">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
                 <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${b.kodeTP}</span>
                 <span class="text-[10px] font-bold text-slate-400">Kls ${b.tingkat} • Fase ${b.fase} • ${semLabel}</span>
-                ${b.materi ? `<span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400 truncate max-w-[180px]">• ${b.materi}</span>` : ''}
+                ${b.materi ? `<span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">• ${b.materi}</span>` : ''}
               </div>
               <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${b.deskripsi}</p>
             </div>
-            <button onclick="toggleBankTP('${b.id}')"
-              class="px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition ${isSelected ? 'bg-emerald-600 hover:bg-rose-600 text-white' : 'bg-[#5B63F6] hover:bg-indigo-600 text-white'}">
-              ${isSelected ? '✓ Terpilih' : '+ Pilih'}
-            </button>
-          </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isUsed ? 'bg-emerald-600 text-white' : 'bg-[#5B63F6] text-white'}">
+              ${isUsed ? '✓ Dipakai' : 'Pilih'}
+            </span>
+          </button>
         `;
       }).join('');
     }
 
-    function toggleBankTP(bankId) {
+    function applyBankTPToRow(bankId) {
       const b = getBankTPList().find(x => x.id === bankId);
       if (!b) return;
-      const kodeMapel = document.getElementById('tp-filter-mapel').value;
-      const tingkat = document.getElementById('tp-input-tingkat').value;
-      const existing = appState.tp.find(t =>
-        t.kodeMapel === kodeMapel &&
-        String(t.tingkat) === String(tingkat) &&
-        t.deskripsi.trim().toLowerCase() === b.deskripsi.trim().toLowerCase()
-      );
+      const kodeMapel = pickerTargetMapel || document.getElementById('tp-filter-mapel').value;
+      const activeTingkat = document.getElementById('tp-input-tingkat').value || '6';
+      const list = getTPListForMapelAndTingkat(kodeMapel, activeTingkat);
+      let item = list[pickerTargetRowIdx];
 
-      if (existing) {
-        appState.tp = appState.tp.filter(t => t.id !== existing.id);
-        syncBackend('saveTPList', appState.tp, 'TP dihapus dari daftar aktif.');
-      } else {
-        appState.tp.push({
+      if (!item) {
+        item = {
           id: 'tp-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
           kodeMapel,
-          tingkat: String(tingkat),
+          tingkat: String(activeTingkat),
           fase: String(b.fase || document.getElementById('tp-input-fase').value || 'C'),
           semester: String(b.semester || document.getElementById('tp-input-semester').value || '1'),
-          kodeTP: b.kodeTP || `TP.${getTPListForMapelAndTingkat(kodeMapel, tingkat).length + 1}`,
+          kodeTP: b.kodeTP || `TP.${pickerTargetRowIdx + 1}`,
           deskripsi: String(b.deskripsi || '').substring(0, 100)
-        });
-        syncBackend('saveTPList', appState.tp, 'TP dimasukkan ke daftar aktif!');
-      }
-      renderTPView();
-    }
-
-    function selectAllMatchingBankTP() {
-      const kodeMapel = document.getElementById('tp-filter-mapel').value;
-      const tingkat = document.getElementById('tp-input-tingkat').value;
-      const items = getFilteredBankTP();
-      if (items.length === 0) {
-        showToast('Tidak ada TP yang cocok untuk dipilih.', 'warning');
-        return;
-      }
-      let added = 0;
-      items.forEach(b => {
-        const exists = appState.tp.some(t =>
-          t.kodeMapel === kodeMapel &&
-          String(t.tingkat) === String(tingkat) &&
-          t.deskripsi.trim().toLowerCase() === b.deskripsi.trim().toLowerCase()
-        );
-        if (!exists) {
-          appState.tp.push({
-            id: 'tp-' + Date.now() + '-' + Math.floor(Math.random() * 10000) + '-' + added,
-            kodeMapel,
-            tingkat: String(tingkat),
-            fase: String(b.fase || 'C'),
-            semester: String(b.semester || '1'),
-            kodeTP: b.kodeTP || `TP.${added + 1}`,
-            deskripsi: String(b.deskripsi || '').substring(0, 100)
-          });
-          added++;
-        }
-      });
-      if (added > 0) {
-        renderTPView();
-        syncBackend('saveTPList', appState.tp, `${added} TP berhasil dimasukkan ke daftar!`);
+        };
+        appState.tp.push(item);
       } else {
-        showToast('Semua TP yang tampil sudah terpilih.', 'info');
+        item.fase = String(b.fase || item.fase);
+        item.semester = String(b.semester || item.semester);
+        item.kodeTP = b.kodeTP || item.kodeTP;
+        item.deskripsi = String(b.deskripsi || '').substring(0, 100);
       }
+
+      closeTPCellPicker();
+      renderTPView();
+      syncBackend('saveTPList', appState.tp, `TP Baris #${pickerTargetRowIdx + 1} berhasil dipilih!`);
     }
 
     function importBankTPFile(event) {
@@ -1932,8 +1923,6 @@
       const defaultFase = document.getElementById('tp-input-fase').value || 'C';
       const defaultSem = document.getElementById('tp-input-semester').value || '1';
 
-      renderBankTPList();
-
       const list = getTPListForMapelAndTingkat(kodeMapel, defaultTingkat);
       document.getElementById('tp-count-label').textContent = list.length;
 
@@ -1969,9 +1958,17 @@
               </select>
             </td>
             <td class="py-1.5 px-3">
-              <input type="text" maxlength="100" value="${deskripsi}" placeholder="Pilih dari Bank TP di atas atau ketik langsung (maks. 100 karakter)..."
-                onchange="saveTPRow(${i}, '${kodeMapel}', 'deskripsi', this.value)"
-                class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#5B63F6] outline-none" />
+              <div class="flex items-center gap-1.5">
+                <input type="text" maxlength="100" value="${deskripsi}" placeholder="Klik untuk pilih TP atau ketik langsung (maks. 100 karakter)..."
+                  onclick="if(!this.value) openTPCellPicker(${i}, '${kodeMapel}')"
+                  onchange="saveTPRow(${i}, '${kodeMapel}', 'deskripsi', this.value)"
+                  class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#5B63F6] outline-none cursor-pointer focus:cursor-text" />
+                <button type="button" onclick="openTPCellPicker(${i}, '${kodeMapel}')" title="Pilih dari Bank TP"
+                  class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-[#5B63F6] text-indigo-700 hover:text-white dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-[#5B63F6] dark:hover:text-white text-[11px] font-bold shrink-0 transition flex items-center gap-1">
+                  <span>Pilih</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </td>
             <td class="py-2 px-4 text-center">
               ${tpId ? `<button onclick="deleteTP('${tpId}')" title="Hapus TP" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : `<span class="text-slate-300 dark:text-slate-700 text-xs">—</span>`}
