@@ -2500,12 +2500,7 @@
           <th class="py-3 px-3 w-28">NISN</th>
           <th class="py-3 px-3 min-w-[190px]">Nama Siswa</th>
           <th class="py-3 px-3 w-28 text-center bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">Nilai Rapor</th>
-          ${tpList.map(t => `
-            <th class="py-2.5 px-2 text-center min-w-[130px] max-w-[170px] align-top" title="${String(t.deskripsi || '').replace(/"/g, '&quot;')}">
-              <div class="text-indigo-700 dark:text-indigo-300 font-extrabold">${t.kodeTP}</div>
-              <div class="text-[10px] font-normal normal-case tracking-normal text-slate-500 dark:text-slate-400 mt-0.5 leading-snug line-clamp-2">${t.deskripsi || ''}</div>
-            </th>
-          `).join('')}
+          ${tpList.map(t => `<th class="py-3 px-2 text-center min-w-[76px]" title="${String(t.deskripsi || '').replace(/"/g, '&quot;')}">${t.kodeTP}</th>`).join('')}
           <th class="py-3 px-2 text-center w-14" title="Jumlah TP Perlu Peningkatan (R)">TR</th>
           <th class="py-3 px-2 text-center w-14" title="Jumlah TP Optimal (T)">OP</th>
           <th class="py-3 px-3 text-center w-24">Validasi</th>
@@ -2517,10 +2512,10 @@
         if (tpList.length > 0) {
           legendEl.classList.remove('hidden');
           legendEl.innerHTML = `
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Keterangan Tujuan Pembelajaran (TP):</div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-2.5">Keterangan Tujuan Pembelajaran (TP):</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               ${tpList.map(t => `
-                <div class="text-xs text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl border border-slate-100 dark:border-slate-800">
+                <div class="text-sm font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 leading-relaxed">
                   <span class="font-extrabold text-[#5B63F6]">${t.kodeTP}</span>: ${t.deskripsi || '-'}
                 </div>
               `).join('')}
