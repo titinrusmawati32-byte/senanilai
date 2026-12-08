@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1E1B4B" />
+  <meta name="theme-color" content="#2B124C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Teacher Workspace — e-Rapor & Katrol Nilai</title>
@@ -24,10 +24,36 @@
             sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
           },
           colors: {
-            sidebar: '#1E1B4B',
-            canvas: '#F4F6FB',
-            brand: '#5B63F6',
-            warm: '#FDE68A',
+            sidebar: '#2B124C',
+            canvas: '#FBE4D8',
+            brand: '#522B5B',
+            warm: '#FBE4D8',
+            indigo: {
+              50: '#FBE4D8',
+              100: '#F4D2C7',
+              200: '#DFB6B2',
+              300: '#C58E99',
+              400: '#A46C83',
+              500: '#854F6C',
+              600: '#6B3B64',
+              700: '#522B5B',
+              800: '#3D1D53',
+              900: '#2B124C',
+              950: '#190019',
+            },
+            slate: {
+              50: '#FDF7F4',
+              100: '#FBE4D8',
+              200: '#E8C9C3',
+              300: '#DFB6B2',
+              400: '#9B7487',
+              500: '#7E546A',
+              600: '#5E3854',
+              700: '#522B5B',
+              800: '#3C1B53',
+              900: '#2B124C',
+              950: '#190019',
+            }
           }
         }
       }
@@ -51,12 +77,12 @@
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(91, 99, 246, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(133, 79, 108, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(82, 43, 91, 0.65); }
 
     /* Hero Gradient matching Reference */
     .hero-gradient {
-      background: linear-gradient(125deg, #2E2A6E 0%, #4C49B6 55%, #6366F1 100%);
+      background: linear-gradient(125deg, #190019 0%, #2B124C 36%, #522B5B 72%, #854F6C 100%);
     }
 
     /* Sticky First Columns on Grade Tables */
@@ -77,22 +103,24 @@
 
     /* ==================== CURVED-NOTCH NAVIGATION SYSTEM ==================== */
     :root {
-      --page-bg: #F4F6FB;
+      --page-bg: #FBE4D8;
       --mobile-bar-bg: #FFFFFF;
-      --notch-stroke: rgba(91, 99, 246, 0.22);
+      --notch-stroke: rgba(82, 43, 91, 0.35);
+      --notch-accent: #522B5B;
     }
     html.dark {
-      --page-bg: #020617;
-      --mobile-bar-bg: #0F172A;
-      --notch-stroke: rgba(99, 102, 241, 0.45);
+      --page-bg: #190019;
+      --mobile-bar-bg: #2B124C;
+      --notch-stroke: rgba(223, 182, 178, 0.5);
+      --notch-accent: #DFB6B2;
     }
 
     /* Desktop Slim Gradient Rail */
     .rail-gradient {
-      background: linear-gradient(180deg, #312E81 0%, #4F46E5 48%, #3B82F6 100%);
+      background: linear-gradient(180deg, #190019 0%, #2B124C 42%, #522B5B 78%, #854F6C 100%);
     }
     html.dark .rail-gradient {
-      background: linear-gradient(180deg, #1E1B4B 0%, #3730A3 52%, #1D4ED8 100%);
+      background: linear-gradient(180deg, #190019 0%, #2B124C 48%, #522B5B 100%);
     }
 
     .rail-nav-item.hidden,
@@ -154,9 +182,9 @@
       box-shadow: 6px -6px 0 6px var(--page-bg);
     }
     .rail-nav-item.is-active .rail-icon-wrap {
-      background: linear-gradient(135deg, #5B63F6 0%, #3B82F6 100%);
-      color: #FFFFFF;
-      box-shadow: 0 8px 18px -4px rgba(91, 99, 246, 0.55);
+      background: linear-gradient(135deg, #522B5B 0%, #854F6C 100%);
+      color: #FBE4D8;
+      box-shadow: 0 8px 18px -4px rgba(82, 43, 91, 0.55);
       transform: translateX(-2px) scale(1.06);
     }
 
@@ -166,15 +194,15 @@
       left: calc(100% + 12px);
       top: 50%;
       transform: translateY(-50%) translateX(-6px);
-      background: #0F172A;
-      color: #F8FAFC;
+      background: #190019;
+      color: #FBE4D8;
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
       padding: 6px 11px;
       border-radius: 10px;
-      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 25px -5px rgba(25, 0, 25, 0.45);
+      border: 1px solid rgba(223, 182, 178, 0.25);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -189,9 +217,9 @@
       transform: translateY(-50%) rotate(45deg);
       width: 8px;
       height: 8px;
-      background: #0F172A;
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: #190019;
+      border-left: 1px solid rgba(223, 182, 178, 0.25);
+      border-bottom: 1px solid rgba(223, 182, 178, 0.25);
     }
     .group\/rail:hover .rail-tooltip,
     .rail-nav-item:hover .rail-tooltip {
@@ -255,10 +283,10 @@
       z-index: 2;
     }
     .mobile-nav-item.is-active {
-      color: #5B63F6;
+      color: #522B5B;
     }
     html.dark .mobile-nav-item.is-active {
-      color: #818CF8;
+      color: #DFB6B2;
     }
     .mobile-nav-item.is-active .mobile-notch-svg {
       transform: translateX(-50%) scaleY(1);
@@ -268,17 +296,17 @@
       top: -20px;
       width: 46px;
       height: 46px;
-      background: linear-gradient(135deg, #5B63F6 0%, #4338CA 100%);
-      color: #FFFFFF;
-      box-shadow: 0 10px 20px -4px rgba(91, 99, 246, 0.55);
+      background: linear-gradient(135deg, #522B5B 0%, #854F6C 100%);
+      color: #FBE4D8;
+      box-shadow: 0 10px 20px -4px rgba(82, 43, 91, 0.55);
       border: 3px solid var(--mobile-bar-bg);
     }
     .mobile-nav-item.is-active .mobile-nav-label {
       font-weight: 800;
-      color: #1E1B4B;
+      color: #2B124C;
     }
     html.dark .mobile-nav-item.is-active .mobile-nav-label {
-      color: #FFFFFF;
+      color: #FBE4D8;
     }
 
     /* SDN Sumberejo 04 Brand Orbit Loader Animations */
@@ -298,7 +326,7 @@
     .loader-logo-float { animation: loaderLogoFloat 2.2s ease-in-out infinite; }
   </style>
 </head>
-<body class="bg-[#F4F6FB] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-[#FBE4D8] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
   <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -309,7 +337,7 @@
       <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2 truncate">
-            <i data-lucide="list-checks" class="w-4 h-4 text-[#5B63F6] shrink-0"></i>
+            <i data-lucide="list-checks" class="w-4 h-4 text-[#522B5B] shrink-0"></i>
             <span id="tp-picker-title">Pilih Tujuan Pembelajaran</span>
           </h3>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Klik salah satu TP di bawah untuk langsung dimasukkan ke baris yang dipilih</p>
@@ -319,7 +347,7 @@
         </button>
       </div>
       <div class="p-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
-        <input id="tp-picker-search" type="text" oninput="renderTPCellPickerList()" placeholder="Cari materi atau kalimat TP..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:ring-2 focus:ring-[#5B63F6]" />
+        <input id="tp-picker-search" type="text" oninput="renderTPCellPickerList()" placeholder="Cari materi atau kalimat TP..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:ring-2 focus:ring-[#522B5B]" />
         <select id="tp-picker-scope" onchange="renderTPCellPickerList()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none">
           <option value="exact">Kelas &amp; Semester Baris Ini</option>
           <option value="kelas">Semua Semester (Kelas Ini)</option>
@@ -355,9 +383,9 @@
       <!-- Dual Orbit Ring + SDN Sumberejo 04 Golden Emblem -->
       <div class="relative w-24 h-24 mx-auto mb-3.5 flex items-center justify-center">
         <div class="absolute inset-0 rounded-full loader-orbit-cw"
-          style="border: 3px solid transparent; border-top-color: #0D68D8; border-right-color: #D4AF37; border-bottom-color: #58C964;"></div>
+          style="border: 3px solid transparent; border-top-color: #2B124C; border-right-color: #854F6C; border-bottom-color: #DFB6B2;"></div>
         <div class="absolute inset-1.5 rounded-full loader-orbit-ccw"
-          style="border: 1.5px dashed #CBD5E1;"></div>
+          style="border: 1.5px dashed #DFB6B2;"></div>
 
         <!-- SDN Sumberejo 04 Golden Globe & Open Book Vector Logo -->
         <svg viewBox="0 0 120 96" class="w-14 h-12 loader-logo-float" xmlns="http://www.w3.org/2000/svg">
@@ -391,12 +419,12 @@
       </div>
 
       <div class="text-sm font-black tracking-wide text-slate-900">SDN SUMBEREJO 04</div>
-      <div class="text-[11px] font-bold text-[#0D68D8] mt-0.5">Teacher Workspace • e-Rapor</div>
+      <div class="text-[11px] font-bold text-[#854F6C] mt-0.5">Teacher Workspace • e-Rapor</div>
       <div id="loader-text" class="text-xs font-semibold text-slate-600 mt-2.5">Memverifikasi akun...</div>
 
-      <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden mt-3">
+      <div class="w-full h-1.5 rounded-full bg-[#FBE4D8] overflow-hidden mt-3">
         <div class="h-full w-1/2 rounded-full loader-shimmer-bar"
-          style="background: linear-gradient(90deg, #0D68D8, #D4AF37, #58C964);"></div>
+          style="background: linear-gradient(90deg, #2B124C, #522B5B, #854F6C, #DFB6B2);"></div>
       </div>
     </div>
   </div>
@@ -411,9 +439,10 @@
       <svg class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 700 800" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="loginWaveDesktop" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#0A5ECA" />
-            <stop offset="60%" stop-color="#0D68D8" />
-            <stop offset="100%" stop-color="#1E7AE8" />
+            <stop offset="0%" stop-color="#190019" />
+            <stop offset="42%" stop-color="#2B124C" />
+            <stop offset="76%" stop-color="#522B5B" />
+            <stop offset="100%" stop-color="#854F6C" />
           </linearGradient>
           <filter id="waveShadow" x="-10%" y="-10%" width="130%" height="130%">
             <feDropShadow dx="4" dy="10" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.14" />
@@ -426,8 +455,9 @@
       <svg class="md:hidden absolute inset-x-0 top-0 w-full h-[235px] sm:h-[265px] pointer-events-none" viewBox="0 0 420 270" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="loginWaveMobile" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#0A5ECA" />
-            <stop offset="100%" stop-color="#1E7AE8" />
+            <stop offset="0%" stop-color="#190019" />
+            <stop offset="50%" stop-color="#2B124C" />
+            <stop offset="100%" stop-color="#522B5B" />
           </linearGradient>
         </defs>
         <path d="M 0,0 L 420,0 L 420,48 C 355,152 185,215 0,258 Z" fill="url(#loginWaveMobile)" />
@@ -536,9 +566,9 @@
 
           <!-- RIGHT DECORATIVE BOTANICAL LEAVES -->
           <g>
-            <!-- Cobalt Blue Wavy Leaf -->
-            <path d="M448 382 C446 340 462 292 486 280 C498 294 486 348 456 382 Z" fill="#0D68D8" />
-            <path d="M482 288 Q466 334 452 380" stroke="#60A5FA" stroke-width="2" fill="none" stroke-linecap="round" />
+            <!-- Velvet Plum Wavy Leaf -->
+            <path d="M448 382 C446 340 462 292 486 280 C498 294 486 348 456 382 Z" fill="#522B5B" />
+            <path d="M482 288 Q466 334 452 380" stroke="#DFB6B2" stroke-width="2" fill="none" stroke-linecap="round" />
             <!-- Two-Tone Mint/Emerald Leaf -->
             <path d="M438 382 C422 350 426 308 444 300 C460 308 462 352 444 382 Z" fill="#4ADE80" />
             <path d="M444 300 C460 308 462 352 444 382 L441 382 Z" fill="#22C55E" />
@@ -560,15 +590,15 @@
             <!-- Two-Tone Geometric Emblem -->
             <div class="relative w-10 h-11 flex items-center justify-center shrink-0">
               <svg viewBox="0 0 44 48" class="w-10 h-11" xmlns="http://www.w3.org/2000/svg">
-                <!-- Left Dark Navy Semicircle 'C/T' -->
-                <path d="M20 14 A13 13 0 1 0 20 40 L20 32 A5 5 0 1 1 20 22 Z" fill="#1E293B" />
-                <!-- Right Royal Blue Stem & Curve -->
-                <path d="M23 4 L32 4 L32 28 A12 12 0 0 1 20 40 L20 32 A4 4 0 0 0 23 28 Z" fill="#0D68D8" />
+                <!-- Left Dark Midnight Plum Semicircle -->
+                <path d="M20 14 A13 13 0 1 0 20 40 L20 32 A5 5 0 1 1 20 22 Z" fill="#190019" />
+                <!-- Right Velvet Rose Plum Stem & Curve -->
+                <path d="M23 4 L32 4 L32 28 A12 12 0 0 1 20 40 L20 32 A4 4 0 0 0 23 28 Z" fill="#854F6C" />
               </svg>
             </div>
             <div class="text-left">
               <h1 class="text-2xl sm:text-[28px] font-black tracking-tight leading-none">
-                <span class="text-[#1E293B]">sena</span><span class="text-[#0D68D8]">nilai</span>
+                <span class="text-[#190019]">sena</span><span class="text-[#522B5B]">nilai</span>
               </h1>
             </div>
           </div>
@@ -576,8 +606,8 @@
         </div>
 
         <!-- Mode Preview Info (auto-shown only when dummy preview mode is active) -->
-        <div id="preview-badge-login" class="hidden mb-5 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
-          <div class="font-bold flex items-center gap-1.5 mb-1 text-[#0D68D8]">
+        <div id="preview-badge-login" class="hidden mb-5 p-3 rounded-xl bg-[#FBE4D8]/60 border border-[#DFB6B2] text-xs text-[#2B124C]">
+          <div class="font-bold flex items-center gap-1.5 mb-1 text-[#522B5B]">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Mode Preview Aktif (Data Dummy)
           </div>
           <div>Admin: <code class="font-bold">admin</code> / <code class="font-bold">edudigital</code></div>
@@ -587,18 +617,18 @@
         <!-- Minimalist Underline Login Form -->
         <form id="login-form" class="space-y-5">
           <!-- Username Field -->
-          <div class="relative flex items-center border-b-[1.5px] border-slate-300 focus-within:border-[#0D68D8] pb-2 transition-colors">
+          <div class="relative flex items-center border-b-[1.5px] border-slate-300 focus-within:border-[#522B5B] pb-2 transition-colors">
             <i data-lucide="mail" class="w-4 h-4 text-slate-400 mr-3 shrink-0"></i>
             <input id="login-username" type="text" required placeholder="Username"
               class="w-full bg-transparent text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none" />
           </div>
 
           <!-- Password Field -->
-          <div class="relative flex items-center border-b-[1.5px] border-slate-300 focus-within:border-[#0D68D8] pb-2 transition-colors">
+          <div class="relative flex items-center border-b-[1.5px] border-slate-300 focus-within:border-[#522B5B] pb-2 transition-colors">
             <i data-lucide="lock" class="w-4 h-4 text-slate-400 mr-3 shrink-0"></i>
             <input id="login-password" type="password" required placeholder="Password"
               class="w-full bg-transparent text-sm font-semibold text-slate-800 placeholder-slate-400 pr-8 focus:outline-none" />
-            <button type="button" id="toggle-pw-btn" class="text-slate-400 hover:text-[#0D68D8] transition p-1">
+            <button type="button" id="toggle-pw-btn" class="text-slate-400 hover:text-[#522B5B] transition p-1">
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
           </div>
@@ -606,20 +636,20 @@
           <!-- Remember Me & Forgot Password Row -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
             <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 font-medium">
-              <input type="checkbox" checked class="w-3.5 h-3.5 rounded border-slate-300 accent-[#0D68D8]" />
+              <input type="checkbox" checked class="w-3.5 h-3.5 rounded border-slate-300 accent-[#522B5B]" />
               <span>Tetap masuk</span>
             </label>
             <button type="button" onclick="showToast('Silakan hubungi Administrator Sekolah untuk reset password akun Guru.', 'info')"
-              class="text-[#0D68D8] hover:underline font-semibold">
+              class="text-[#522B5B] hover:underline font-semibold">
               Lupa password?
             </button>
           </div>
 
-          <!-- Signature Green-Circle + Royal-Blue Pill Button -->
+          <!-- Signature Rose-Cap + Royal Plum Pill Button -->
           <div class="pt-3 flex flex-col items-center">
             <button type="submit"
-              class="group relative w-full sm:w-60 h-12 rounded-full bg-[#0D68D8] hover:bg-[#0956B8] active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm tracking-widest uppercase shadow-lg shadow-blue-600/25 flex items-center justify-center transition-all">
-              <span class="absolute left-0 top-0 bottom-0 w-12 h-12 rounded-full bg-[#58C964] group-hover:bg-[#49B955] text-white flex items-center justify-center shadow-md transition-transform group-hover:scale-105">
+              class="group relative w-full sm:w-60 h-12 rounded-full bg-[#2B124C] hover:bg-[#522B5B] active:scale-[0.98] text-[#FBE4D8] font-extrabold text-xs sm:text-sm tracking-widest uppercase shadow-lg shadow-[#2B124C]/30 flex items-center justify-center transition-all">
+              <span class="absolute left-0 top-0 bottom-0 w-12 h-12 rounded-full bg-[#854F6C] group-hover:bg-[#DFB6B2] text-[#FBE4D8] group-hover:text-[#190019] flex items-center justify-center shadow-md transition-all group-hover:scale-105">
                 <i data-lucide="arrow-right" class="w-5 h-5"></i>
               </span>
               <span class="pl-6">MASUK</span>
@@ -628,7 +658,7 @@
             <div class="mt-4 text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
               <span>e-Rapor &amp; Katrol Nilai</span>
               <span>•</span>
-              <span id="app-mode-label" class="text-[#0D68D8] underline decoration-blue-300 underline-offset-2">GAS + PWA Ready</span>
+              <span id="app-mode-label" class="text-[#522B5B] underline decoration-[#DFB6B2] underline-offset-2">GAS + PWA Ready</span>
             </div>
           </div>
         </form>
@@ -648,7 +678,7 @@
     <aside id="sidebar" class="hidden lg:flex sticky top-0 left-0 z-40 h-screen w-[80px] rail-gradient text-white flex-col items-center justify-between py-5 shrink-0 select-none">
       <!-- Top Brand Emblem -->
       <div class="relative group/rail flex flex-col items-center">
-        <button type="button" onclick="navigateTo('dashboard')" class="w-11 h-11 rounded-2xl bg-[#FDE68A] text-[#1E1B4B] flex items-center justify-center shadow-lg shadow-indigo-950/30 hover:scale-105 transition">
+        <button type="button" onclick="navigateTo('dashboard')" class="w-11 h-11 rounded-2xl bg-[#FBE4D8] text-[#190019] flex items-center justify-center shadow-lg shadow-indigo-950/30 hover:scale-105 transition">
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </button>
         <span class="rail-tooltip">Teacher Workspace • e-Rapor</span>
@@ -694,7 +724,7 @@
 
       <!-- Bottom Rail: PWA Install + User Avatar Tooltip + Logout -->
       <div class="flex flex-col items-center gap-3 w-full px-2">
-        <button id="pwa-install-btn" class="hidden relative group/rail w-10 h-10 rounded-xl bg-[#FDE68A] hover:bg-amber-300 text-[#1E1B4B] items-center justify-center shadow-md transition">
+        <button id="pwa-install-btn" class="hidden relative group/rail w-10 h-10 rounded-xl bg-[#FBE4D8] hover:bg-[#DFB6B2] text-[#190019] items-center justify-center shadow-md transition">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span class="rail-tooltip">Install Aplikasi (PWA)</span>
         </button>
@@ -720,10 +750,10 @@
     <div class="flex-1 flex flex-col min-w-0 pb-28 lg:pb-6">
 
       <!-- TOP HEADER BAR -->
-      <header class="sticky top-0 z-30 bg-[#F4F6FB]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5">
+      <header class="sticky top-0 z-30 bg-[#FBE4D8]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5">
         <div class="flex items-center justify-between gap-3 max-w-[1440px] mx-auto w-full">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="lg:hidden w-9 h-9 rounded-xl bg-[#FDE68A] text-[#1E1B4B] flex items-center justify-center shadow-sm shrink-0">
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-[#FBE4D8] text-[#190019] flex items-center justify-center shadow-sm shrink-0">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
@@ -739,7 +769,7 @@
               <span class="hidden sm:inline">Theme</span>
             </button>
             <!-- Quick Action -->
-            <button id="header-input-nilai-btn" onclick="navigateTo('katrol')" class="guru-only-nav px-3.5 py-2 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-500/25 transition">
+            <button id="header-input-nilai-btn" onclick="navigateTo('katrol')" class="guru-only-nav px-3.5 py-2 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-500/25 transition">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span class="hidden sm:inline">Input Nilai</span>
             </button>
@@ -771,7 +801,7 @@
                   Bobot otomatis <strong>Harian 60% + ATS 20% + ASA 20%</strong>, terintegrasi langsung dengan Tujuan Pembelajaran (TP) dan ekspor 3 format Excel resmi.
                 </p>
                 <div class="flex flex-wrap items-center gap-3 mt-5">
-                  <button onclick="navigateTo('katrol')" class="px-5 py-2.5 rounded-full bg-[#FDE68A] hover:bg-amber-300 text-[#1E1B4B] font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+                  <button onclick="navigateTo('katrol')" class="px-5 py-2.5 rounded-full bg-[#FBE4D8] hover:bg-[#DFB6B2] text-[#190019] font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
                     <i data-lucide="sliders" class="w-4 h-4"></i>
                     <span>Buka Katrol Nilai</span>
                   </button>
@@ -786,10 +816,10 @@
               <div class="bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white rounded-2xl p-4 w-full md:w-64 shadow-xl shrink-0">
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Status Nilai</span>
-                  <span id="hero-progress-pct" class="text-xs font-extrabold text-[#5B63F6] tabular-nums">0%</span>
+                  <span id="hero-progress-pct" class="text-xs font-extrabold text-[#522B5B] tabular-nums">0%</span>
                 </div>
                 <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
-                  <div id="hero-progress-bar" class="h-full bg-[#5B63F6] rounded-full transition-all duration-500" style="width: 0%"></div>
+                  <div id="hero-progress-bar" class="h-full bg-[#522B5B] rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-center">
                   <div class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60">
@@ -937,7 +967,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
               <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Mata Pelajaran</label>
-                <select id="tp-filter-mapel" onchange="renderTPView()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:ring-2 focus:ring-[#5B63F6] outline-none"></select>
+                <select id="tp-filter-mapel" onchange="renderTPView()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:ring-2 focus:ring-[#522B5B] outline-none"></select>
               </div>
               <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tingkat / Fase</label>
@@ -970,12 +1000,12 @@
           <div id="admin-upload-tp-card" class="hidden bg-gradient-to-r from-indigo-50 to-white dark:from-slate-900 dark:to-indigo-950/30 rounded-2xl p-5 border border-indigo-200 dark:border-indigo-900/60 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 class="text-sm font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
-                <i data-lucide="database" class="w-4 h-4 text-[#5B63F6]"></i>
+                <i data-lucide="database" class="w-4 h-4 text-[#522B5B]"></i>
                 <span>Upload Database Bank TP (Khusus Admin)</span>
               </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unggah file CSV/Excel database TP sekolah. Guru tinggal memilih TP yang sesuai mapel dan kelasnya.</p>
             </div>
-            <label class="px-4 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
+            <label class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
               <i data-lucide="upload-cloud" class="w-4 h-4"></i>
               <span>Upload CSV / Excel TP</span>
               <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importBankTPFile(event)" />
@@ -1019,7 +1049,7 @@
             <div class="flex flex-wrap items-center gap-3">
               <div>
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Pilih Mata Pelajaran</label>
-                <select id="katrol-filter-mapel" onchange="renderKatrolView()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold outline-none focus:ring-2 focus:ring-[#5B63F6]"></select>
+                <select id="katrol-filter-mapel" onchange="renderKatrolView()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold outline-none focus:ring-2 focus:ring-[#522B5B]"></select>
               </div>
               <div class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900">
                 <div class="text-[10px] font-bold uppercase text-indigo-500">KKTP Mapel</div>
@@ -1032,7 +1062,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="saveAllNilaiToBackend()" class="px-4 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition">
+              <button onclick="saveAllNilaiToBackend()" class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition">
                 <i data-lucide="save" class="w-4 h-4"></i>
                 <span>Simpan & Sinkron e-Rapor</span>
               </button>
@@ -1047,7 +1077,7 @@
           <div class="bg-gradient-to-r from-indigo-50 via-white to-amber-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 rounded-2xl p-5 border border-indigo-100 dark:border-slate-800 shadow-sm">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-[#5B63F6] text-white flex items-center justify-center shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-[#522B5B] text-white flex items-center justify-center shadow-sm">
                   <i data-lucide="sliders" class="w-5 h-5"></i>
                 </div>
                 <div>
@@ -1056,7 +1086,7 @@
                 </div>
               </div>
               <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-white dark:bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
-                <input id="katrol-active-toggle" type="checkbox" checked onchange="recalculateKatrolTable()" class="w-4 h-4 accent-[#5B63F6] rounded" />
+                <input id="katrol-active-toggle" type="checkbox" checked onchange="recalculateKatrolTable()" class="w-4 h-4 accent-[#522B5B] rounded" />
                 <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Aktifkan Katrol Nilai</span>
               </label>
             </div>
@@ -1103,7 +1133,7 @@
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-[#5B63F6] dark:text-indigo-400 flex items-center justify-center">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950/70 text-[#522B5B] dark:text-indigo-400 flex items-center justify-center">
                   <i data-lucide="layers" class="w-4 h-4"></i>
                 </span>
                 <div>
@@ -1153,7 +1183,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/70 dark:border-slate-700 text-xs font-bold">
-                  <button id="rank-filter-top10" type="button" onclick="setKatrolRankingLimit(10)" class="px-3 py-1 rounded-lg bg-[#5B63F6] text-white transition">Top 10</button>
+                  <button id="rank-filter-top10" type="button" onclick="setKatrolRankingLimit(10)" class="px-3 py-1 rounded-lg bg-[#522B5B] text-white transition">Top 10</button>
                   <button id="rank-filter-all" type="button" onclick="setKatrolRankingLimit(0)" class="px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Semua Siswa</button>
                 </div>
               </div>
@@ -1162,7 +1192,7 @@
             <!-- Baris Info Detail Interaktif saat Hover/Klik -->
             <div id="katrol-ranking-inspector" class="mb-4 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-[#5B63F6]"></i>
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-[#522B5B]"></i>
                 <span>Arahkan kursor ke batang grafik untuk melihat perbandingan <strong>Nilai Murni vs Nilai Akhir</strong>, atau klik untuk menyorot siswa di tabel.</span>
               </div>
             </div>
@@ -1179,7 +1209,7 @@
             <div class="flex flex-wrap items-center gap-3">
               <div>
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Mata Pelajaran</label>
-                <select id="erapor-filter-mapel" onchange="renderERaporView()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold outline-none focus:ring-2 focus:ring-[#5B63F6]"></select>
+                <select id="erapor-filter-mapel" onchange="renderERaporView()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold outline-none focus:ring-2 focus:ring-[#522B5B]"></select>
               </div>
               <div id="erapor-template-badge" class="px-3 py-2 rounded-xl text-xs font-bold border"></div>
               <button onclick="autoFillTPCapaian()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5 transition">
@@ -1194,7 +1224,7 @@
                 <span>Import Template f_nilai (Admin)</span>
                 <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTemplateFNilai(event)" />
               </label>
-              <button onclick="saveAllNilaiToBackend()" class="px-3.5 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition">
+              <button onclick="saveAllNilaiToBackend()" class="px-3.5 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition">
                 <i data-lucide="save" class="w-4 h-4"></i>
                 <span>Simpan</span>
               </button>
@@ -1207,7 +1237,7 @@
 
           <!-- Info Banner -->
           <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 flex items-start gap-3 text-xs text-indigo-900 dark:text-indigo-200">
-            <i data-lucide="info" class="w-4 h-4 text-[#5B63F6] shrink-0 mt-0.5"></i>
+            <i data-lucide="info" class="w-4 h-4 text-[#522B5B] shrink-0 mt-0.5"></i>
             <div class="space-y-1 leading-relaxed">
               <div>
                 <strong>Nilai Rapor</strong> otomatis mengambil <strong>Nilai Akhir (Hasil Katrol)</strong> dari menu Katrol Nilai, dan template UUID e-Rapor sudah disiapkan oleh <strong>Admin</strong>.
@@ -1253,12 +1283,12 @@
             <div id="admin-upload-siswa-card" class="hidden bg-gradient-to-r from-indigo-50 to-white dark:from-slate-900 dark:to-indigo-950/30 rounded-2xl p-5 border border-indigo-200 dark:border-indigo-900/60 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 class="text-sm font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
-                  <i data-lucide="upload-cloud" class="w-4 h-4 text-[#5B63F6]"></i>
+                  <i data-lucide="upload-cloud" class="w-4 h-4 text-[#522B5B]"></i>
                   <span>Upload Data Siswa Dapodik (Khusus Admin)</span>
                 </h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unggah file CSV/Excel <strong>Daftar Peserta Didik</strong> Dapodik. Sistem otomatis memisahkan siswa per <em>Rombel Saat Ini</em>.</p>
               </div>
-              <label class="px-4 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
+              <label class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                 <span>Pilih File CSV / Excel</span>
                 <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importDapodikSiswa(event)" />
@@ -1276,7 +1306,7 @@
                 <input id="new-siswa-induk" type="text" placeholder="No. Induk" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
                 <input id="new-siswa-nisn" type="text" placeholder="NISN (10 digit)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
                 <input id="new-siswa-nama" type="text" placeholder="Nama Lengkap Siswa" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
-                <button onclick="addNewSiswa()" class="py-2.5 px-4 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-sm transition">+ Tambah Siswa</button>
+                <button onclick="addNewSiswa()" class="py-2.5 px-4 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-sm transition">+ Tambah Siswa</button>
               </div>
             </div>
 
@@ -1307,7 +1337,7 @@
                 <input id="new-mapel-nama" type="text" placeholder="Nama Mata Pelajaran" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
                 <input id="new-mapel-singkat" type="text" placeholder="Singkatan (cth: MTK)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
                 <input id="new-mapel-kktp" type="number" value="70" placeholder="KKTP (0-100)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
-                <button onclick="addNewMapel()" class="py-2.5 px-4 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-sm transition">+ Tambah Mapel</button>
+                <button onclick="addNewMapel()" class="py-2.5 px-4 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-sm transition">+ Tambah Mapel</button>
               </div>
             </div>
 
@@ -1335,12 +1365,12 @@
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                    <i data-lucide="file-up" class="w-5 h-5 text-[#5B63F6]"></i>
+                    <i data-lucide="file-up" class="w-5 h-5 text-[#522B5B]"></i>
                     <span>Upload Template Nilai e-Rapor (f_nilai)</span>
                   </h3>
                   <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">Cukup unggah <strong>1 file</strong> format nilai yang diunduh dari aplikasi e-Rapor. Template ini otomatis berlaku untuk <strong>semua mata pelajaran &amp; semua kelas</strong>. Daftar siswa &amp; TP saat export tetap menyesuaikan kelas dan mapel guru.</p>
                 </div>
-                <label class="px-4 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
+                <label class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
                   <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                   <span>Pilih File f_nilai (.xlsx/.xls)</span>
                   <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTemplateFNilai(event)" />
@@ -1363,7 +1393,7 @@
                   <option value="Admin">Admin</option>
                 </select>
                 <input id="new-user-kelas" type="text" list="kelas-datalist" placeholder="Kelas (cth: KELAS 6 A)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
-                <button onclick="addNewUser()" class="py-2.5 px-4 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-sm transition">+ Tambah</button>
+                <button onclick="addNewUser()" class="py-2.5 px-4 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-sm transition">+ Tambah</button>
               </div>
               <datalist id="kelas-datalist"></datalist>
             </div>
@@ -1423,7 +1453,7 @@
                   <input id="cfg-wali" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
                 </div>
               </div>
-              <button onclick="saveSchoolConfig()" class="mt-5 px-6 py-2.5 rounded-xl bg-[#5B63F6] hover:bg-indigo-600 text-white font-bold text-sm shadow-md transition">
+              <button onclick="saveSchoolConfig()" class="mt-5 px-6 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-sm shadow-md transition">
                 Simpan Pengaturan
               </button>
             </div>
@@ -1440,7 +1470,7 @@
           <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="mobile-nav-item is-active">
             <svg class="mobile-notch-svg" viewBox="0 0 76 34" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M0 0 C14 0 18 31 38 31 C58 31 62 0 76 0 Z" fill="var(--page-bg)" />
-              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="#5B63F6" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="var(--notch-accent)" stroke-width="2.5" stroke-linecap="round" />
             </svg>
             <span class="mobile-icon-bubble">
               <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
@@ -1451,7 +1481,7 @@
           <button data-nav="tp" onclick="navigateTo('tp')" class="mobile-nav-item">
             <svg class="mobile-notch-svg" viewBox="0 0 76 34" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M0 0 C14 0 18 31 38 31 C58 31 62 0 76 0 Z" fill="var(--page-bg)" />
-              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="#5B63F6" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="var(--notch-accent)" stroke-width="2.5" stroke-linecap="round" />
             </svg>
             <span class="mobile-icon-bubble">
               <i data-lucide="target" class="w-5 h-5"></i>
@@ -1462,7 +1492,7 @@
           <button data-nav="katrol" onclick="navigateTo('katrol')" class="mobile-nav-item guru-only-nav">
             <svg class="mobile-notch-svg" viewBox="0 0 76 34" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M0 0 C14 0 18 31 38 31 C58 31 62 0 76 0 Z" fill="var(--page-bg)" />
-              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="#5B63F6" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="var(--notch-accent)" stroke-width="2.5" stroke-linecap="round" />
             </svg>
             <span class="mobile-icon-bubble">
               <i data-lucide="sliders" class="w-5 h-5"></i>
@@ -1473,7 +1503,7 @@
           <button data-nav="erapor" onclick="navigateTo('erapor')" class="mobile-nav-item guru-only-nav">
             <svg class="mobile-notch-svg" viewBox="0 0 76 34" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M0 0 C14 0 18 31 38 31 C58 31 62 0 76 0 Z" fill="var(--page-bg)" />
-              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="#5B63F6" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="var(--notch-accent)" stroke-width="2.5" stroke-linecap="round" />
             </svg>
             <span class="mobile-icon-bubble">
               <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
@@ -1484,7 +1514,7 @@
           <button data-nav="master" onclick="navigateTo('master')" class="mobile-nav-item">
             <svg class="mobile-notch-svg" viewBox="0 0 76 34" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M0 0 C14 0 18 31 38 31 C58 31 62 0 76 0 Z" fill="var(--page-bg)" />
-              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="#5B63F6" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M2 1 C15 1 19 31 38 31 C57 31 61 1 74 1" stroke="var(--notch-accent)" stroke-width="2.5" stroke-linecap="round" />
             </svg>
             <span class="mobile-icon-bubble">
               <i data-lucide="users" class="w-5 h-5"></i>
@@ -1919,7 +1949,7 @@
     // ==================== PWA MANIFEST & SERVICE WORKER ====================
     function initPWA() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#1E1B4B"/><circle cx="256" cy="256" r="160" fill="#5B63F6" opacity="0.25"/><path d="M256 120L396 190L256 260L116 190Z" fill="#FDE68A"/><path d="M166 230V320C166 350 206 375 256 375C306 375 346 350 346 320V230L256 275Z" fill="#FFFFFF"/></svg>`;
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#190019"/><circle cx="256" cy="256" r="160" fill="#522B5B" opacity="0.25"/><path d="M256 120L396 190L256 260L116 190Z" fill="#FBE4D8"/><path d="M166 230V320C166 350 206 375 256 375C306 375 346 350 346 320V230L256 275Z" fill="#FFFFFF"/></svg>`;
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
 
         const manifest = {
@@ -1927,8 +1957,8 @@
           short_name: 'e-Rapor Hub',
           start_url: '.',
           display: 'standalone',
-          background_color: '#F4F6FB',
-          theme_color: '#1E1B4B',
+          background_color: '#FBE4D8',
+          theme_color: '#190019',
           icons: [
             { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
             { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
@@ -1992,7 +2022,7 @@
         success: 'bg-emerald-600 text-white',
         error: 'bg-rose-600 text-white',
         warning: 'bg-amber-500 text-slate-900',
-        info: 'bg-[#1E1B4B] text-white'
+        info: 'bg-[#190019] text-white'
       };
       const icons = {
         success: 'check-circle',
@@ -2722,7 +2752,7 @@
         const semLabel = String(b.semester) === '1' ? 'Ganjil' : 'Genap';
         return `
           <button type="button" onclick="applyBankTPToRow('${b.id}')"
-            class="w-full text-left p-3.5 rounded-xl border ${isUsed ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-[#5B63F6] hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30'} flex items-start justify-between gap-3 transition">
+            class="w-full text-left p-3.5 rounded-xl border ${isUsed ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-[#522B5B] hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30'} flex items-start justify-between gap-3 transition">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
                 <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${b.kodeTP}</span>
@@ -2731,7 +2761,7 @@
               </div>
               <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${b.deskripsi}</p>
             </div>
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isUsed ? 'bg-emerald-600 text-white' : 'bg-[#5B63F6] text-white'}">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isUsed ? 'bg-emerald-600 text-white' : 'bg-[#522B5B] text-white'}">
               ${isUsed ? '✓ Dipakai' : 'Pilih'}
             </span>
           </button>
@@ -2887,9 +2917,9 @@
                 <input type="text" maxlength="100" value="${deskripsi}" placeholder="Klik untuk pilih TP atau ketik langsung (maks. 100 karakter)..."
                   onclick="if(!this.value) openTPCellPicker(${i}, '${kodeMapel}')"
                   onchange="saveTPRow(${i}, '${kodeMapel}', 'deskripsi', this.value)"
-                  class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#5B63F6] outline-none cursor-pointer focus:cursor-text" />
+                  class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-[#522B5B] outline-none cursor-pointer focus:cursor-text" />
                 <button type="button" onclick="openTPCellPicker(${i}, '${kodeMapel}')" title="Pilih dari Bank TP"
-                  class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-[#5B63F6] text-indigo-700 hover:text-white dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-[#5B63F6] dark:hover:text-white text-[11px] font-bold shrink-0 transition flex items-center gap-1">
+                  class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-[#522B5B] text-indigo-700 hover:text-white dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-[#522B5B] dark:hover:text-white text-[11px] font-bold shrink-0 transition flex items-center gap-1">
                   <span>Pilih</span>
                   <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
                 </button>
@@ -3154,7 +3184,7 @@
           <button type="button" onclick="toggleActiveBab(${num})"
             class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 select-none ${
               isOn
-                ? 'bg-[#5B63F6] text-white border-[#5B63F6] shadow-sm shadow-indigo-500/25'
+                ? 'bg-[#522B5B] text-white border-[#522B5B] shadow-sm shadow-indigo-500/25'
                 : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300'
             }">
             <span class="w-3.5 h-3.5 rounded-md flex items-center justify-center text-[10px] ${
@@ -3172,10 +3202,10 @@
       const btnAll = document.getElementById('rank-filter-all');
       if (btnTop && btnAll) {
         if (limit === 10) {
-          btnTop.className = 'px-3 py-1 rounded-lg bg-[#5B63F6] text-white transition';
+          btnTop.className = 'px-3 py-1 rounded-lg bg-[#522B5B] text-white transition';
           btnAll.className = 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
         } else {
-          btnAll.className = 'px-3 py-1 rounded-lg bg-[#5B63F6] text-white transition';
+          btnAll.className = 'px-3 py-1 rounded-lg bg-[#522B5B] text-white transition';
           btnTop.className = 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
         }
       }
@@ -3221,9 +3251,9 @@
       const row = document.querySelector(`#katrol-table-body tr[data-nisn="${nisn}"]`);
       if (!row) return;
       row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      row.classList.add('ring-2', 'ring-[#5B63F6]', 'bg-indigo-50/70', 'dark:bg-indigo-950/40');
+      row.classList.add('ring-2', 'ring-[#522B5B]', 'bg-indigo-50/70', 'dark:bg-indigo-950/40');
       setTimeout(() => {
-        row.classList.remove('ring-2', 'ring-[#5B63F6]', 'bg-indigo-50/70', 'dark:bg-indigo-950/40');
+        row.classList.remove('ring-2', 'ring-[#522B5B]', 'bg-indigo-50/70', 'dark:bg-indigo-950/40');
       }, 1800);
     }
 
@@ -3270,7 +3300,7 @@
         let badgeHtml = `<span class="w-8 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-extrabold text-xs flex items-center justify-center shrink-0 tabular-nums">#${rank}</span>`;
         let barGradient = isBelow
           ? 'from-rose-500 to-pink-500'
-          : 'from-[#5B63F6] to-emerald-500';
+          : 'from-[#522B5B] to-emerald-500';
 
         if (rank === 1) {
           badgeHtml = `<span class="w-8 h-7 rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950 font-black text-xs flex items-center justify-center shrink-0 shadow-sm">🥇</span>`;
@@ -3288,7 +3318,7 @@
             class="group cursor-pointer p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/90 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/40 dark:hover:bg-slate-800/60 transition flex items-center gap-3">
             ${badgeHtml}
             <div class="w-36 sm:w-48 shrink-0 min-w-0">
-              <div class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate group-hover:text-[#5B63F6] dark:group-hover:text-indigo-300 transition" title="${item.nama}">${item.nama}</div>
+              <div class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate group-hover:text-[#522B5B] dark:group-hover:text-indigo-300 transition" title="${item.nama}">${item.nama}</div>
               <div class="text-[10px] text-slate-400 tabular-nums">Murni: ${item.murni.toFixed(1)}</div>
             </div>
             <div class="flex-1 min-w-0">
@@ -3370,7 +3400,7 @@
               <td class="py-2 px-1.5 text-center">
                 <input type="number" min="0" max="100" value="${rec[field] || ''}" placeholder="0"
                   oninput="onGradeInput('${kodeMapel}','${s.nisn}','${field}', this.value)"
-                  class="w-16 text-center py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums focus:ring-2 focus:ring-[#5B63F6] outline-none" />
+                  class="w-16 text-center py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums focus:ring-2 focus:ring-[#522B5B] outline-none" />
               </td>
             `;
             }).join('')}
@@ -3378,12 +3408,12 @@
             <td class="py-2 px-1.5 text-center">
               <input type="number" min="0" max="100" value="${rec.ats || ''}" placeholder="0"
                 oninput="onGradeInput('${kodeMapel}','${s.nisn}','ats', this.value)"
-                class="w-16 text-center py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums focus:ring-2 focus:ring-[#5B63F6] outline-none" />
+                class="w-16 text-center py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums focus:ring-2 focus:ring-[#522B5B] outline-none" />
             </td>
             <td class="py-2 px-1.5 text-center">
               <input type="number" min="0" max="100" value="${rec.asa || ''}" placeholder="0"
                 oninput="onGradeInput('${kodeMapel}','${s.nisn}','asa', this.value)"
-                class="w-16 text-center py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums focus:ring-2 focus:ring-[#5B63F6] outline-none" />
+                class="w-16 text-center py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold tabular-nums focus:ring-2 focus:ring-[#522B5B] outline-none" />
             </td>
             <td id="cell-murni-${s.nisn}" class="py-2.5 px-3 text-center font-extrabold bg-amber-50/40 dark:bg-amber-950/20 tabular-nums">0</td>
             <td id="cell-akhir-${s.nisn}" class="py-2.5 px-3 text-center font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30 tabular-nums text-base">0</td>
@@ -3612,7 +3642,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               ${tpList.map(t => `
                 <div class="text-sm font-bold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 leading-relaxed">
-                  <span class="font-extrabold text-[#5B63F6]">${t.kodeTP}</span>: ${t.deskripsi || '-'}
+                  <span class="font-extrabold text-[#522B5B]">${t.kodeTP}</span>: ${t.deskripsi || '-'}
                 </div>
               `).join('')}
             </div>
@@ -4162,7 +4192,7 @@
         const active = btn.id === `mtab-${tab}`;
         const adminOnly = btn.classList.contains('admin-only-tab');
         const base = active
-          ? 'master-tab px-4 py-2 rounded-xl text-xs font-bold bg-[#5B63F6] text-white shadow-sm transition'
+          ? 'master-tab px-4 py-2 rounded-xl text-xs font-bold bg-[#522B5B] text-white shadow-sm transition'
           : 'master-tab px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition';
         btn.className = base + (adminOnly ? ' admin-only-tab' : '') + (adminOnly && !isAdmin ? ' hidden' : '');
       });
@@ -4185,7 +4215,7 @@
         tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Belum ada data pengguna dimuat dari database.</td></tr>`;
         return;
       }
-      const inputCls = 'w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-[#5B63F6]';
+      const inputCls = 'w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:ring-2 focus:ring-[#522B5B]';
       const esc = (v) => String(v || '').replace(/"/g, '&quot;');
       tbody.innerHTML = appState.users.map((u, i) => `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
