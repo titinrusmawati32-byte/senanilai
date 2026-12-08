@@ -1813,16 +1813,8 @@
       }
     }
 
-    function toggleMobileDrawer(open) {
-      const sidebar = document.getElementById('sidebar');
-      const backdrop = document.getElementById('drawer-backdrop');
-      if (open) {
-        sidebar.classList.remove('-translate-x-full');
-        backdrop.classList.remove('hidden');
-      } else {
-        sidebar.classList.add('-translate-x-full');
-        backdrop.classList.add('hidden');
-      }
+    function toggleMobileDrawer() {
+      // Drawer digantikan oleh Slim Curved-Notch Rail (Desktop) & Floating Curved Bottom Bar (Mobile/Tablet)
     }
 
     // ==================== PERSISTENCE (LOCAL / GAS BACKEND) ====================
