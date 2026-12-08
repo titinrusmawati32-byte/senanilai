@@ -1543,6 +1543,59 @@
     }
 
     const syncTimers = {};
+    let isAutoSyncing = false;
+    let lastSyncedSignature = '';
+
+    function getStateSignature(st) {
+      if (!st) return '';
+      try {
+        return JSON.stringify({
+          c: st.config,
+          m: st.mapel,
+          s: st.siswa,
+          t: st.tp,
+          n: st.nilai,
+          u: st.users
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function autoSyncFromGas(force = false) {
+      if (!isGasApiMode() || !currentUser || isAutoSyncing) return;
+      if (document.visibilityState !== 'visible' && !force) return;
+      if (Object.keys(syncTimers).length > 0) return;
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (!force && (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT')) return;
+
+      isAutoSyncing = true;
+      try {
+        const data = await callGasApi('getInitialData');
+        if (!data || Object.keys(syncTimers).length > 0) return;
+        const incomingSig = getStateSignature(data);
+        const currentSig = getStateSignature(appState);
+        if (incomingSig && incomingSig !== currentSig && incomingSig !== lastSyncedSignature) {
+          lastSyncedSignature = incomingSig;
+          const prevBankTP = appState.bankTP;
+          appState = { ...appState, ...data };
+          if (!appState.bankTP || !appState.bankTP.length) appState.bankTP = prevBankTP;
+          saveLocalState();
+          renderApp();
+        }
+      } catch (e) {
+        // Silent background sync error
+      } finally {
+        isAutoSyncing = false;
+      }
+    }
+
+    setInterval(() => autoSyncFromGas(false), 8000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') autoSyncFromGas(true);
+    });
+    window.addEventListener('focus', () => autoSyncFromGas(true));
+
     function syncBackend(fnName, payload, successMsg) {
       saveLocalState();
       if (isGasApiMode()) {
@@ -1550,9 +1603,12 @@
         syncTimers[fnName] = setTimeout(() => {
           callGasApi(fnName, payload)
             .then(() => {
+              delete syncTimers[fnName];
+              lastSyncedSignature = getStateSignature(appState);
               if (successMsg) showToast(successMsg, 'success');
             })
             .catch((err) => {
+              delete syncTimers[fnName];
               showToast('Gagal sinkron ke server: ' + err.message, 'error');
             });
         }, 450);
