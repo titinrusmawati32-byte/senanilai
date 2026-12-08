@@ -1647,16 +1647,36 @@
       if (!appState.mapel.some(m => m.kode === '200020000' || m.nama.toUpperCase() === 'PJOK')) {
         appState.mapel.push({ kode: '200020000', nama: 'PJOK', singkat: 'PJOK', kktp: 70, jenjang: 'SD' });
       }
-      // Set default tingkat/fase sesuai kelas guru yang login
+      // Set default tingkat/fase sesuai kelas guru yang login & kunci jika bukan Admin
       const activeKelas = getActiveKelasLabel();
       const mKelas = String(activeKelas || '').match(/[1-6]/);
-      if (mKelas) {
+      const selT = document.getElementById('tp-input-tingkat');
+      const selF = document.getElementById('tp-input-fase');
+      if (!isAdminUser() && mKelas) {
         const tVal = mKelas[0];
         const fVal = (tVal === '1' || tVal === '2') ? 'A' : (tVal === '3' || tVal === '4') ? 'B' : 'C';
-        const selT = document.getElementById('tp-input-tingkat');
-        const selF = document.getElementById('tp-input-fase');
-        if (selT) selT.value = tVal;
-        if (selF) selF.value = fVal;
+        if (selT) {
+          selT.innerHTML = `<option value="${tVal}" selected>Kelas ${tVal}</option>`;
+          selT.value = tVal;
+          selT.disabled = true;
+        }
+        if (selF) {
+          selF.innerHTML = `<option value="${fVal}" selected>Fase ${fVal}</option>`;
+          selF.value = fVal;
+          selF.disabled = true;
+        }
+      } else {
+        if (selT) {
+          selT.innerHTML = ['1','2','3','4','5','6'].map(v => `<option value="${v}">Kelas ${v}</option>`).join('');
+          selT.value = mKelas ? mKelas[0] : '6';
+          selT.disabled = false;
+        }
+        if (selF) {
+          selF.innerHTML = ['A','B','C'].map(v => `<option value="${v}">Fase ${v}</option>`).join('');
+          const tVal = selT ? selT.value : '6';
+          selF.value = (tVal === '1' || tVal === '2') ? 'A' : (tVal === '3' || tVal === '4') ? 'B' : 'C';
+          selF.disabled = false;
+        }
       }
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
@@ -2079,6 +2099,9 @@
       const totalRows = Math.max(30, list.length);
       const rowsHtml = [];
 
+      const lockClass = !isAdminUser();
+      const disabledAttr = lockClass ? 'disabled' : '';
+
       for (let i = 0; i < totalRows; i++) {
         const t = list[i];
         const tingkat = t ? String(t.tingkat || defaultTingkat) : defaultTingkat;
@@ -2091,12 +2114,12 @@
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
             <td class="py-2 px-4 text-center font-bold text-slate-500 tabular-nums">${i + 1}</td>
             <td class="py-1.5 px-2 text-center">
-              <select onchange="saveTPRow(${i}, '${kodeMapel}', 'tingkat', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-center outline-none">
+              <select ${disabledAttr} onchange="saveTPRow(${i}, '${kodeMapel}', 'tingkat', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-center outline-none">
                 ${['1','2','3','4','5','6'].map(v => `<option value="${v}" ${tingkat===v?'selected':''}>${v}</option>`).join('')}
               </select>
             </td>
             <td class="py-1.5 px-2 text-center">
-              <select onchange="saveTPRow(${i}, '${kodeMapel}', 'fase', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-center outline-none">
+              <select ${disabledAttr} onchange="saveTPRow(${i}, '${kodeMapel}', 'fase', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-center outline-none">
                 ${['A','B','C'].map(v => `<option value="${v}" ${fase===v?'selected':''}>${v}</option>`).join('')}
               </select>
             </td>
