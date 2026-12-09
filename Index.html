@@ -1615,8 +1615,72 @@
       return '';
     }
 
-    // Database TP Sekolah Default (dikosongkan agar Admin/Guru dapat mengisi ulang dari awal)
-    const RAW_BANK_TP = [];
+    // Database TP Sekolah (Kelas 6 — Bahasa Inggris, IPAS, Seni Rupa, Bahasa Indonesia)
+    const RAW_BANK_TP = [
+      // ==================== BAHASA INGGRIS (KELAS 6 / FASE C) ====================
+      ['TP-6-ING-01','300160000','Bahasa Inggris','6','C','1','TP 1.1','Chapter 1: My past activities','Peserta didik mampu menyebutkan berbagai kegiatan di masa lampau dalam bahasa Inggris.'],
+      ['TP-6-ING-02','300160000','Bahasa Inggris','6','C','1','TP 1.2','Chapter 1: My past activities','Peserta didik mampu mengidentifikasi kegiatan di masa lampau dalam bahasa Inggris.'],
+      ['TP-6-ING-03','300160000','Bahasa Inggris','6','C','1','TP 1.3','Chapter 1: My past activities','Peserta didik mampu membuat kalimat sederhana tentang kegiatan di masa lampau.'],
+      ['TP-6-ING-04','300160000','Bahasa Inggris','6','C','1','TP 2.1','Chapter 2: Adverb of time','Peserta didik mampu menggunakan kata keterangan waktu untuk kegiatan di masa lampau.'],
+      ['TP-6-ING-05','300160000','Bahasa Inggris','6','C','1','TP 2.2','Chapter 2: Adverb of time','Peserta didik mampu membuat kalimat kegiatan masa lampau menggunakan keterangan waktu.'],
+      ['TP-6-ING-06','300160000','Bahasa Inggris','6','C','1','TP 3.1','Chapter 3: Was or were','Peserta didik mampu menyebutkan kegiatan masa lampau menggunakan kata "was" atau "were".'],
+      ['TP-6-ING-07','300160000','Bahasa Inggris','6','C','1','TP 3.2','Chapter 3: Was or were','Peserta didik mampu menggunakan kata sifat untuk mendeskripsikan kegiatan masa lampau.'],
+      ['TP-6-ING-08','300160000','Bahasa Inggris','6','C','1','TP 3.3','Chapter 3: Was or were','Peserta didik mampu menggunakan kata tanya "what", "when", dan "how" secara tepat.'],
+      ['TP-6-ING-09','300160000','Bahasa Inggris','6','C','1','TP 4.1','Chapter 4: What did you do?','Peserta didik mampu membuat kalimat tanya WH-question tentang kegiatan di masa lampau.'],
+      ['TP-6-ING-10','300160000','Bahasa Inggris','6','C','1','TP 4.2','Chapter 4: What did you do?','Peserta didik mampu menjawab kalimat tanya WH-question tentang kegiatan di masa lampau.'],
+      ['TP-6-ING-11','300160000','Bahasa Inggris','6','C','1','TP 5.1','Chapter 5: My past experience','Peserta didik mampu menceritakan pengalaman pribadi di masa lampau dalam bahasa Inggris.'],
+      ['TP-6-ING-12','300160000','Bahasa Inggris','6','C','1','TP 5.2','Chapter 5: My past experience','Peserta didik mampu menanggapi cerita pengalaman kegiatan di masa lampau secara tepat.'],
+
+      // ==================== IPAS (KELAS 6 / FASE C) ====================
+      ['TP-6-IPA-01','300130000','IPAS','6','C','1','TP 1','Bab I: Makanan Bergizi & Pencernaan','Peserta didik mampu menganalisis sistem organ pencernaan manusia dan asupan makanan bergizi.'],
+      ['TP-6-IPA-02','300130000','IPAS','6','C','1','TP 2','Bab I: Makanan Bergizi & Pencernaan','Peserta didik mampu melakukan observasi kandungan gizi pada menu makanan sehari-hari.'],
+      ['TP-6-IPA-03','300130000','IPAS','6','C','1','TP 3','Bab I: Makanan Bergizi & Pencernaan','Peserta didik mampu mengomunikasikan upaya menjaga kesehatan pencernaan secara mandiri.'],
+      ['TP-6-IPA-04','300130000','IPAS','6','C','1','TP 4','Bab II: Tarik dan Embuskan','Peserta didik mampu menganalisis sistem organ dan mekanisme pernapasan (tarik dan embus).'],
+      ['TP-6-IPA-05','300130000','IPAS','6','C','1','TP 5','Bab II: Tarik dan Embuskan','Peserta didik mampu mengevaluasi data penyebab gangguan pernapasan di lingkungan sekitar.'],
+      ['TP-6-IPA-06','300130000','IPAS','6','C','1','TP 6','Bab II: Tarik dan Embuskan','Peserta didik mampu merancang alat peraga sederhana sistem pernapasan dan mempresentasikannya.'],
+      ['TP-6-IPA-07','300130000','IPAS','6','C','1','TP 7','Bab III: Jejak Sang Pahlawan','Peserta didik mampu meninjau sejarah perjuangan pahlawan lokal maupun nasional di Indonesia.'],
+      ['TP-6-IPA-08','300130000','IPAS','6','C','1','TP 8','Bab III: Jejak Sang Pahlawan','Peserta didik mampu menyusun informasi nilai kepahlawanan menggunakan media linimasa.'],
+      ['TP-6-IPA-09','300130000','IPAS','6','C','1','TP 9','Bab III: Jejak Sang Pahlawan','Peserta didik mampu menceritakan kembali kisah teladan pahlawan secara runut dan menarik.'],
+      ['TP-6-IPA-10','300130000','IPAS','6','C','1','TP 10','Bab IV: Kearifan Lokal & Persatuan','Peserta didik mampu menemukan keragaman budaya dan kearifan lokal sebagai pemersatu bangsa.'],
+      ['TP-6-IPA-11','300130000','IPAS','6','C','1','TP 11','Bab IV: Kearifan Lokal & Persatuan','Peserta didik mampu melakukan riset sederhana mengenai warisan budaya di daerah tempat tinggal.'],
+      ['TP-6-IPA-12','300130000','IPAS','6','C','1','TP 12','Bab IV: Kearifan Lokal & Persatuan','Peserta didik mampu menampilkan karya seni atau produk yang mengapresiasi kearifan lokal.'],
+      ['TP-6-IPA-13','300130000','IPAS','6','C','1','TP 13','Bab V: Energi untuk Masa Depan','Peserta didik mampu mengidentifikasi dan membedakan sumber energi alternatif masa depan.'],
+      ['TP-6-IPA-14','300130000','IPAS','6','C','1','TP 14','Bab V: Energi untuk Masa Depan','Peserta didik mampu menganalisis pemanfaatan energi terbarukan sebagai mitigasi iklim.'],
+      ['TP-6-IPA-15','300130000','IPAS','6','C','1','TP 15','Bab V: Energi untuk Masa Depan','Peserta didik mampu mengomunikasikan ide kreatif penghematan energi dalam keseharian.'],
+      ['TP-6-IPA-16','300130000','IPAS','6','C','1','TP 16','Bab VI: Mengembara di Jagat Raya','Peserta didik mampu menjelaskan sistem tata surya serta dampak rotasi dan revolusi bumi.'],
+      ['TP-6-IPA-17','300130000','IPAS','6','C','1','TP 17','Bab VI: Mengembara di Jagat Raya','Peserta didik mampu mengamati dan memprediksi pola pergerakan benda langit.'],
+      ['TP-6-IPA-18','300130000','IPAS','6','C','1','TP 18','Bab VI: Mengembara di Jagat Raya','Peserta didik mampu mengomunikasikan hasil penyelidikan antariksa dengan bukti atau data.'],
+
+      // ==================== SENI RUPA / SENI BUDAYA (KELAS 6 / FASE C) ====================
+      ['TP-6-SEN-01','300140000','Seni Rupa','6','C','1','TP 1','Unit 1: Unsur & Prinsip Seni Rupa','Peserta didik mampu menjelaskan unsur serta prinsip seni rupa pada objek di lingkungan sekitar.'],
+      ['TP-6-SEN-02','300140000','Seni Rupa','6','C','1','TP 2','Unit 2: Menggambar Ritme','Peserta didik mampu menerapkan prinsip ritme secara visual dalam karya gambar imajinatif.'],
+      ['TP-6-SEN-03','300140000','Seni Rupa','6','C','1','TP 3','Unit 3: Ikatan dan Simpul','Peserta didik mampu mengenali dan menguji coba berbagai teknik dasar ikatan dan simpul.'],
+      ['TP-6-SEN-04','300140000','Seni Rupa','6','C','1','TP 4','Unit 4: Karya Seni Makrame','Peserta didik mampu menciptakan karya seni makrame sederhana menggunakan teknik simpul.'],
+      ['TP-6-SEN-05','300140000','Seni Rupa','6','C','1','TP 5','Unit 5: Eksplorasi Anyaman','Peserta didik mampu mengenali jenis anyaman serta mengeksplorasi bahan dan teknik menganyam.'],
+      ['TP-6-SEN-06','300140000','Seni Rupa','6','C','1','TP 6','Unit 6: Souvenir dari Anyaman','Peserta didik mampu menghasilkan produk souvenir dari anyaman yang bernilai guna dan estetis.'],
+      ['TP-6-SEN-07','300140000','Seni Rupa','6','C','1','TP 7','Unit 7: Prinsip Keseimbangan','Peserta didik mampu membuat gambar yang mengaplikasikan prinsip keseimbangan simetris/asimetris.'],
+      ['TP-6-SEN-08','300140000','Seni Rupa','6','C','1','TP 8','Unit 8: Proporsi pada Tumbuhan','Peserta didik mampu menggambar objek tumbuhan dengan memperhatikan prinsip proporsi alam.'],
+      ['TP-6-SEN-09','300140000','Seni Rupa','6','C','1','TP 9','Unit 9: Ragam Hias Nusantara','Peserta didik mampu mengenali dan mengapresiasi keindahan ragam hias dari berbagai daerah.'],
+      ['TP-6-SEN-10','300140000','Seni Rupa','6','C','1','TP 10','Unit 10: Kreasi Pola Ragam Hias','Peserta didik mampu menciptakan pola ragam hias kreasi sendiri berdasarkan budaya lokal.'],
+      ['TP-6-SEN-11','300140000','Seni Rupa','6','C','1','TP 11','Unit 11: Daur Ulang Limbah','Peserta didik mampu mengolah limbah rumah tangga menjadi karya seni tiga dimensi bermanfaat.'],
+      ['TP-6-SEN-12','300140000','Seni Rupa','6','C','1','TP 12','Unit 12: Karya Kertas Bekas','Peserta didik mampu memanfaatkan kertas bekas untuk membuat karya seni ramah lingkungan.'],
+
+      // ==================== BAHASA INDONESIA (KELAS 6 / FASE C) ====================
+      ['TP-6-IND-01','300110000','Bahasa Indonesia','6','C','1','TP 1.1','Bab 1: Anak-Anak yang Mengubah Dunia','Peserta didik mampu membaca dan mengidentifikasi informasi penting teks eksplanasi dengan kritis.'],
+      ['TP-6-IND-02','300110000','Bahasa Indonesia','6','C','1','TP 1.2','Bab 1: Anak-Anak yang Mengubah Dunia','Peserta didik mampu menggunakan variasi kosakata baru dalam menyusun kalimat dan teks eksplanasi.'],
+      ['TP-6-IND-03','300110000','Bahasa Indonesia','6','C','1','TP 1.3','Bab 1: Anak-Anak yang Mengubah Dunia','Peserta didik mampu menulis teks eksplanasi sederhana secara logis dan terstruktur.'],
+      ['TP-6-IND-04','300110000','Bahasa Indonesia','6','C','1','TP 2.1','Bab 2: Nusantara Berjuta Cerita','Peserta didik mampu menyimak dan menggali nilai-nilai moral dalam teks cerita rakyat Nusantara.'],
+      ['TP-6-IND-05','300110000','Bahasa Indonesia','6','C','1','TP 2.2','Bab 2: Nusantara Berjuta Cerita','Peserta didik mampu membedakan dan menggunakan kata bermakna denotatif dan konotatif.'],
+      ['TP-6-IND-06','300110000','Bahasa Indonesia','6','C','1','TP 2.3','Bab 2: Nusantara Berjuta Cerita','Peserta didik mampu menulis teks cerita rakyat sederhana dengan bahasa yang kreatif dan runtut.'],
+      ['TP-6-IND-07','300110000','Bahasa Indonesia','6','C','1','TP 3.1','Bab 3: Temukan Minat, Tunjukkan Bakat','Peserta didik mampu melakukan wawancara cilik untuk menggali inspirasi, bakat, dan minat tokoh.'],
+      ['TP-6-IND-08','300110000','Bahasa Indonesia','6','C','1','TP 3.2','Bab 3: Temukan Minat, Tunjukkan Bakat','Peserta didik mampu menyimak informasi lisan dari narasumber dengan konsentrasi dan etika baik.'],
+      ['TP-6-IND-09','300110000','Bahasa Indonesia','6','C','1','TP 3.3','Bab 3: Temukan Minat, Tunjukkan Bakat','Peserta didik mampu menyusun dan mempresentasikan laporan wawancara dengan bahasa yang santun.'],
+      ['TP-6-IND-10','300110000','Bahasa Indonesia','6','C','1','TP 4.1','Bab 4: Dari Hobi Menjadi Profesi','Peserta didik mampu melakukan pengamatan sederhana dari gambar atau situasi nyata dengan teliti.'],
+      ['TP-6-IND-11','300110000','Bahasa Indonesia','6','C','1','TP 4.2','Bab 4: Dari Hobi Menjadi Profesi','Peserta didik mampu menyusun laporan hasil pengamatan yang faktual dan sistematis.'],
+      ['TP-6-IND-12','300110000','Bahasa Indonesia','6','C','1','TP 4.3','Bab 4: Dari Hobi Menjadi Profesi','Peserta didik mampu menyimpulkan isi teks laporan pengamatan secara logis dan menyajikannya.']
+    ].map(r => ({
+      id: r[0], kodeMapel: r[1], mapelAsli: r[2], tingkat: r[3], fase: r[4], semester: r[5], kodeTP: r[6], materi: r[7], deskripsi: r[8]
+    }));
 
     function getBankTPList() {
       return (appState.bankTP && appState.bankTP.length > 0) ? appState.bankTP : RAW_BANK_TP;
