@@ -1005,11 +1005,17 @@
               </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unggah file CSV/Excel database TP sekolah. Guru tinggal memilih TP yang sesuai mapel dan kelasnya.</p>
             </div>
-            <label class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
-              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-              <span>Upload CSV / Excel TP</span>
-              <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importBankTPFile(event)" />
-            </label>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <label class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer transition">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Upload CSV / Excel TP</span>
+                <input type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="importBankTPFile(event)" />
+              </label>
+              <button type="button" onclick="resetAllTPData()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/20 flex items-center gap-2 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>Hapus Semua Data TP</span>
+              </button>
+            </div>
           </div>
 
           <!-- Info Admin di Menu TP -->
@@ -1587,16 +1593,7 @@
         { no: 7, noInduk: '1007', nisn: '0146967107', nama: 'MUHAMAD AZIS RAMADHANI', kelas: 'KELAS 6 A', uuid1: '03d31c62-9497-429b-8af3-8da6f8571e2d', uuid2: '7fad3678-f71b-4f04-bdca-3828d2c37a64' },
         { no: 8, noInduk: '1008', nisn: '0138467885', nama: 'Muhamad Fuad Musadad', kelas: 'KELAS 6 A', uuid1: 'a0b098f1-b314-46cb-91a7-2e5ce130cfef', uuid2: 'd5f82621-be79-4746-8575-3a8eba0d159b' }
       ],
-      tp: [
-        { id: 'tp-bi-1', kodeMapel: '300110000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.6210', deskripsi: 'Menggunakan ungkapan, peribahasa, dan kalimat majemuk bertingkat dengan tepat.' },
-        { id: 'tp-bi-2', kodeMapel: '300110000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.6211', deskripsi: 'Menuliskan teks argumentasi secara runtut dan logis.' },
-        { id: 'tp-bi-3', kodeMapel: '300110000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.627', deskripsi: 'Membedakan teks fiksi dan nonfiksi serta menulis sesuai topik pilihan.' },
-        { id: 'tp-bi-4', kodeMapel: '300110000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.628', deskripsi: 'Membuat skala prioritas kebutuhan, anggaran, dan menulis kuitansi.' },
-        { id: 'tp-pp-1', kodeMapel: '200010000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.1', deskripsi: 'Memahami nilai-nilai Pancasila dalam kehidupan sehari-hari di lingkungan sekolah.' },
-        { id: 'tp-pp-2', kodeMapel: '200010000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.2', deskripsi: 'Mengidentifikasi hak dan kewajiban sebagai warga negara Indonesia.' },
-        { id: 'tp-mtk-1', kodeMapel: '300120000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.1', deskripsi: 'Menyelesaikan operasi hitung pecahan dan desimal dalam masalah kontekstual.' },
-        { id: 'tp-mtk-2', kodeMapel: '300120000', tingkat: '6', fase: 'C', semester: '1', kodeTP: 'TP.2', deskripsi: 'Memahami rasio dan proporsi sederhana dalam kehidupan sehari-hari.' }
-      ],
+      tp: [],
       // Key: `${kodeMapel}_${nisn}` -> { sum1, sum2, sum3, ats, asa, nilaiMurni, nilaiAkhir, statusTP: { tpId: 'T'|'R'|'' } }
       nilai: {},
       bankTP: [],
@@ -1618,290 +1615,8 @@
       return '';
     }
 
-    // Database TP Sekolah Default (203 TP Kelas 1-6 Kurikulum Merdeka)
-    const RAW_BANK_TP = [
-      ['TP-SD-0001','300110000','Bahasa Indonesia','1','A','1','TP-1-BAH-G-01','Bab 1: Bunyi Apa?','Mengenali bunyi huruf vokal dan konsonan serta melafalkan suku kata sederhana dengan tepat.'],
-      ['TP-SD-0002','300110000','Bahasa Indonesia','1','A','1','TP-1-BAH-G-02','Bab 2: Ayo Bermain!','Membaca dan menulis kata sederhana yang diawali huruf h dan c serta memahami aturan bermain.'],
-      ['TP-SD-0003','300110000','Bahasa Indonesia','1','A','1','TP-1-BAH-G-03','Bab 3 & 4: Awas Kuman! & Aku Bisa!','Menjaga kebersihan diri dan menceritakan kegiatan sehari-hari menggunakan kalimat sederhana.'],
-      ['TP-SD-0004','300160000','Bahasa Inggris (SIBI)','1','A','1','TP-1-ING-G-01','Unit 1-4: How Are You? & My Family','Menyapa, menyebutkan nama diri, angka 1-10, serta anggota keluarga dalam bahasa Inggris sederhana.'],
-      ['TP-SD-0005','300170000','Koding & AI (SIBI)','1','A','1','TP-1-KOD-G-01','Berpikir Komputasional Dasar','Mengurutkan langkah kegiatan sehari-hari secara logis dan mengenali pola benda di sekitar.'],
-      ['TP-SD-0006','300120000','Matematika','1','A','1','TP-1-MAT-G-01','Bab 1: Ayo Membilang sampai dengan 10','Membaca, menulis, membandingkan, dan mengurutkan bilangan cacah sampai dengan 10 secara tepat.'],
-      ['TP-SD-0007','300120000','Matematika','1','A','1','TP-1-MAT-G-02','Bab 2: Penjumlahan sampai dengan 10','Menyelesaikan soal penjumlahan bilangan cacah sampai dengan 10 menggunakan benda konkret.'],
-      ['TP-SD-0008','300120000','Matematika','1','A','1','TP-1-MAT-G-03','Bab 3 & 4: Pengurangan & Mengenal Bentuk','Menyelesaikan pengurangan sampai 10 dan mengelompokkan bangun datar sederhana di sekitar.'],
-      ['TP-SD-0009','300150000','Bahasa Jawa / Mulok','1','A','1','TP-1-JAW-G-01','Wulangan 1-2: Perkenalan & Kulawarga','Mengucapkan salam, memperkenalkan diri, dan menyebutkan anggota keluarga dalam bahasa Jawa santun.'],
-      ['TP-SD-0010','100010000','PAI dan Budi Pekerti','1','A','1','TP-1-PAI-G-01','Bab 1-2: Aku Cinta Al-Qur\'an & Rukun Iman','Mengenali huruf hijaiyah, melafalkan Surah Al-Fatihah, dan menyebutkan enam rukun iman.'],
-      ['TP-SD-0011','100010000','PAI dan Budi Pekerti','1','A','1','TP-1-PAI-G-02','Bab 3-5: Basmalah, Rukun Islam & Nabi','Membiasakan bacaan basmalah, hamdalah, menyebutkan rukun Islam, dan mengenal Nabi Muhammad saw.'],
-      ['TP-SD-0012','200020000','PJOK','1','A','1','TP-1-PJO-G-01','Unit 1-2: Gerak Lokomotor & Nonlokomotor','Mempraktikkan gerak berjalan, berlari, melompat, dan mengayun dalam permainan sederhana.'],
-      ['TP-SD-0013','200020000','PJOK','1','A','1','TP-1-PJO-G-02','Unit 3: Gerak Dasar Manipulatif','Mempraktikkan gerak melempar, menangkap, dan menendang bola dengan koordinasi yang baik.'],
-      ['TP-SD-0014','200010000','Pendidikan Pancasila','1','A','1','TP-1-PEN-G-01','Bab 1: Aku Cinta Pancasila','Mengenal simbol-simbol sila Pancasila dan menyebutkan bunyi sila Pancasila dengan benar.'],
-      ['TP-SD-0015','200010000','Pendidikan Pancasila','1','A','1','TP-1-PEN-G-02','Bab 2: Aku Anak yang Patuh Aturan','Mengidentifikasi aturan di rumah dan sekolah serta membiasakan perilaku mematuhinya.'],
-      ['TP-SD-0016','300140000','Seni Budaya (Musik/Tari)','1','A','1','TP-1-SEN-G-01','Unit 1-2: Bunyi Musik & Gerak Tari','Mengenali bunyi alam dan buatan serta menirukan gerak tari sederhana sesuai irama.'],
-      ['TP-SD-0017','300140000','Seni Budaya (Seni Rupa)','1','A','1','TP-1-SEN-G-02','Unit 1-4: Garis, Bentuk & Warna','Menggunakan garis, bentuk geometris, dan warna untuk membuat karya gambar dua dimensi.'],
-      ['TP-SD-0018','300110000','Bahasa Indonesia','1','A','2','TP-1-BAH-G-01','Cerita dan Pengalaman','Menceritakan kembali isi teks sederhana dengan menyebutkan tokoh dan peristiwa secara berurutan.'],
-      ['TP-SD-0019','300110000','Bahasa Indonesia','1','A','2','TP-1-BAH-G-02','Menulis Permulaan','Menulis kata dan kalimat sederhana tentang pengalaman pribadi dengan bentuk huruf yang terbaca.'],
-      ['TP-SD-0020','300110000','Bahasa Indonesia','1','A','2','TP-1-BAH-G-03','Teks Informasi Sederhana','Menemukan informasi tersurat dari teks pendek yang dibacakan atau dibaca bersama.'],
-      ['TP-SD-0021','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','1','A','2','TP-1-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
-      ['TP-SD-0022','300170000','Koding dan Kecerdasan Artifisial (opsional)','1','A','2','TP-1-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
-      ['TP-SD-0023','300120000','Matematika','1','A','2','TP-1-MAT-G-01','Bilangan sampai 100','Membaca, menulis, dan menguraikan bilangan cacah sampai 100 berdasarkan nilai tempatnya.'],
-      ['TP-SD-0024','300120000','Matematika','1','A','2','TP-1-MAT-G-02','Pengukuran','Membandingkan panjang, berat, dan durasi menggunakan satuan tidak baku dalam kegiatan sehari-hari.'],
-      ['TP-SD-0025','300120000','Matematika','1','A','2','TP-1-MAT-G-03','Data Sederhana','Mengelompokkan data sederhana berdasarkan kategori dan menyajikannya melalui turus atau gambar.'],
-      ['TP-SD-0026','300150000','Muatan Lokal','1','A','2','TP-1-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
-      ['TP-SD-0027','100010000','PAI dan Budi Pekerti','1','A','2','TP-1-PAI-G-01','Akhlak','Menunjukkan perilaku hormat kepada orang tua dan guru melalui kebiasaan sehari-hari.'],
-      ['TP-SD-0028','100010000','PAI dan Budi Pekerti','1','A','2','TP-1-PAI-G-02','Fikih dan Kisah Nabi','Mempraktikkan kebiasaan bersuci sederhana dan menceritakan keteladanan nabi dengan bahasa sendiri.'],
-      ['TP-SD-0029','200020000','PJOK','1','A','2','TP-1-PJO-G-01','Aktivitas Kebugaran','Melakukan aktivitas untuk melatih keseimbangan, kelenturan, dan koordinasi sesuai kemampuan diri.'],
-      ['TP-SD-0030','200020000','PJOK','1','A','2','TP-1-PJO-G-02','Kesehatan Diri','Menjelaskan kebiasaan menjaga kebersihan diri dan keselamatan saat melakukan aktivitas jasmani.'],
-      ['TP-SD-0031','200010000','Pendidikan Pancasila','1','A','2','TP-1-PEN-G-01','Simbol Negara','Mengenali simbol dan bunyi sila Pancasila serta memberi contoh perilaku sesuai sila dalam.'],
-      ['TP-SD-0032','200010000','Pendidikan Pancasila','1','A','2','TP-1-PEN-G-02','Lingkungan Tempat Tinggal','Mengenali lingkungan tempat tinggal dan menunjukkan sikap menjaga kebersamaan di dalamnya.'],
-      ['TP-SD-0033','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','1','A','2','TP-1-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
-      ['TP-SD-0034','300140000','Seni Rupa','1','A','2','TP-1-SEN-G-01','Karya dari Lingkungan','Membuat karya sederhana dari bahan yang tersedia dengan tekstur dan keselamatan penggunaan alat.'],
-      ['TP-SD-0035','300110000','Bahasa Indonesia','2','A','1','TP-2-BAH-G-01','Bab 1: Mengenal Perasaan','Mengidentifikasi berbagai perasaan dan menggunakan huruf kapital serta tanda titik dengan tepat.'],
-      ['TP-SD-0036','300110000','Bahasa Indonesia','2','A','1','TP-2-BAH-G-02','Bab 2: Menjaga Kesehatan','Memahami informasi teks bacaan dan menyusun kalimat dengan pola subjek-predikat-objek (SPO).'],
-      ['TP-SD-0037','300110000','Bahasa Indonesia','2','A','1','TP-2-BAH-G-03','Bab 3-4: Berhati-hati & Keluargaku Unik','Membaca tanda peringatan di tempat umum dan membedakan fakta serta opini dalam cerita keluarga.'],
-      ['TP-SD-0038','300160000','Bahasa Inggris (SIBI)','2','A','1','TP-2-ING-G-01','Unit 1-4: Fruits, Numbers & Things','Menyebutkan nama buah-buahan, jumlah benda, serta kata sifat sederhana dalam bahasa Inggris.'],
-      ['TP-SD-0039','300170000','Koding & AI (SIBI)','2','A','1','TP-2-KOD-G-01','Dekomposisi & Pola Sederhana','Memecah tugas harian menjadi langkah kecil dan mengenali pola berulang dalam aktivitas.'],
-      ['TP-SD-0040','300120000','Matematika','2','A','1','TP-2-MAT-G-01','Bab 1: Ayo Membilang sampai dengan 50','Membaca, menulis, menentukan nilai tempat, dan membandingkan bilangan cacah sampai 50.'],
-      ['TP-SD-0041','300120000','Matematika','2','A','1','TP-2-MAT-G-02','Bab 2-3: Penjumlahan, Pengurangan & Bentuk','Menyelesaikan penjumlahan dan pengurangan sampai 20 serta mengenali sisi dan sudut bangun datar.'],
-      ['TP-SD-0042','300150000','Bahasa Jawa / Mulok','2','A','1','TP-2-JAW-G-01','Wulangan 1-2: Urip Rukun & Dolanan','Memahami cerita sederhana tentang hidup rukun dan menyanyikan tembang dolanan anak.'],
-      ['TP-SD-0043','100010000','PAI dan Budi Pekerti','2','A','1','TP-2-PAI-G-01','Bab 1-2: Surah An-Nas & Asmaulhusna','Membaca Surah An-Nas dan memahami arti Al-Hafiz, Al-Wali, Al-Alim, serta Al-Khabir.'],
-      ['TP-SD-0044','100010000','PAI dan Budi Pekerti','2','A','1','TP-2-PAI-G-02','Bab 3-5: Akhlak Terpuji, Azan & Nuh a.s.','Menunjukkan sikap menyayangi sesama, memahami tata cara azan-ikamah, dan kisah Nabi Nuh a.s.'],
-      ['TP-SD-0045','200020000','PJOK','2','A','1','TP-2-PJO-G-01','Unit 1-2: Variasi Gerak Dasar','Mempraktikkan variasi gerak lokomotor dan nonlokomotor dalam permainan beregu sederhana.'],
-      ['TP-SD-0046','200020000','PJOK','2','A','1','TP-2-PJO-G-02','Unit 3: Gerak Manipulatif Bola','Mempraktikkan gerak mengontrol, melempar, menangkap, dan menendang bola dengan tepat.'],
-      ['TP-SD-0047','200010000','Pendidikan Pancasila','2','A','1','TP-2-PEN-G-01','Bab 1: Aku Patuh Aturan','Mengidentifikasi aturan di rumah dan sekolah serta manfaat mematuhinya dalam kehidupan.'],
-      ['TP-SD-0048','200010000','Pendidikan Pancasila','2','A','1','TP-2-PEN-G-02','Bab 2: Aku Berperilaku Pancasila','Menghubungkan simbol Pancasila dengan contoh perilaku terpuji di lingkungan keluarga dan sekolah.'],
-      ['TP-SD-0049','300140000','Seni Budaya (Musik/Tari)','2','A','1','TP-2-SEN-G-01','Unit 1-2: Ritme & Gerak Ekspresif','Memainkan pola ritme sederhana dan mengekspresikan gerak tari sesuai tempo musik.'],
-      ['TP-SD-0050','300140000','Seni Budaya (Seni Rupa)','2','A','1','TP-2-SEN-G-02','Unit 1-4: Warna Primer & Karya Cetak','Mengombinasikan warna primer dan sekunder serta membuat karya cetak sederhana dari bahan alam.'],
-      ['TP-SD-0051','300110000','Bahasa Indonesia','2','A','2','TP-2-BAH-G-01','Teks Petunjuk','Menjelaskan kembali urutan langkah dalam petunjuk sederhana menggunakan kalimat yang runtut.'],
-      ['TP-SD-0052','300110000','Bahasa Indonesia','2','A','2','TP-2-BAH-G-02','Cerita Fiksi','Mengidentifikasi tokoh, latar, dan pesan dalam cerita anak serta menceritakan kembali isinya.'],
-      ['TP-SD-0053','300110000','Bahasa Indonesia','2','A','2','TP-2-BAH-G-03','Menulis Teks Pendek','Menyusun teks pendek tentang kegiatan sehari-hari dengan kalimat yang saling berkaitan.'],
-      ['TP-SD-0054','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','2','A','2','TP-2-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
-      ['TP-SD-0055','300170000','Koding dan Kecerdasan Artifisial (opsional)','2','A','2','TP-2-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
-      ['TP-SD-0056','300120000','Matematika','2','A','2','TP-2-MAT-G-01','Perkalian dan Pembagian Awal','Memodelkan perkalian dan pembagian sebagai penjumlahan berulang dan pengelompokan sama banyak.'],
-      ['TP-SD-0057','300120000','Matematika','2','A','2','TP-2-MAT-G-02','Pengukuran dan Geometri','Mengukur panjang dengan satuan baku sederhana serta mengidentifikasi ciri bangun datar di sekitar.'],
-      ['TP-SD-0058','300120000','Matematika','2','A','2','TP-2-MAT-G-03','Data','Membaca dan menyajikan data sederhana dalam tabel atau diagram gambar.'],
-      ['TP-SD-0059','300150000','Muatan Lokal','2','A','2','TP-2-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
-      ['TP-SD-0060','100010000','PAI dan Budi Pekerti','2','A','2','TP-2-PAI-G-01','Akhlak','Menerapkan perilaku jujur, disiplin, dan santun dalam interaksi sehari-hari.'],
-      ['TP-SD-0061','100010000','PAI dan Budi Pekerti','2','A','2','TP-2-PAI-G-02','Fikih dan Kisah Teladan','Menjelaskan tata cara ibadah dasar yang dipelajari dan mengambil teladan dari kisah nabi.'],
-      ['TP-SD-0062','200020000','PJOK','2','A','2','TP-2-PJO-G-01','Aktivitas Kebugaran','Melakukan rangkaian aktivitas kebugaran sederhana dan mengenali perubahan kondisi tubuh setelah.'],
-      ['TP-SD-0063','200020000','PJOK','2','A','2','TP-2-PJO-G-02','Hidup Sehat','Menjelaskan cara menjaga kebersihan tubuh, memilih kebiasaan sehat, dan menghindari risiko cedera.'],
-      ['TP-SD-0064','200010000','Pendidikan Pancasila','2','A','2','TP-2-PEN-G-01','Keberagaman','Menunjukkan sikap menghargai keberagaman identitas dan kebiasaan di lingkungan sekitar.'],
-      ['TP-SD-0065','200010000','Pendidikan Pancasila','2','A','2','TP-2-PEN-G-02','Persatuan di Lingkungan','Memberikan contoh dan melakukan kerja sama untuk menjaga persatuan di rumah dan sekolah.'],
-      ['TP-SD-0066','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','2','A','2','TP-2-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
-      ['TP-SD-0067','300140000','Seni Rupa','2','A','2','TP-2-SEN-G-01','Karya dan Apresiasi','Membuat karya dua dimensi sederhana dan menyampaikan tanggapan tentang karya sendiri atau teman.'],
-      ['TP-SD-0068','300110000','Bahasa Indonesia','3','B','1','TP-3-BAH-G-01','Bab 1-2: Ayo Main! & Kawan Seiring','Memahami isi bacaan, menggunakan tanda baca dengan tepat, dan menulis kalimat tunggal-majemuk.'],
-      ['TP-SD-0069','300110000','Bahasa Indonesia','3','B','1','TP-3-BAH-G-02','Bab 3-4: Pengobar Semangat & Senyum','Menemukan ide pokok paragraf, memahami makna ungkapan, dan menulis cerita pengalaman.'],
-      ['TP-SD-0070','300160000','Bahasa Inggris (SIBI)','3','B','1','TP-3-ING-G-01','Unit 1-5: Food, Drink & Hobbies','Menyebutkan makanan, minuman, hobi, dan aktivitas harian dalam kalimat bahasa Inggris sederhana.'],
-      ['TP-SD-0071','300130000','IPAS','3','B','1','TP-3-IPA-G-01','Bab 1-2: Makhluk Hidup & Siklusnya','Mengelompokkan hewan berdasarkan ciri dan menjelaskan tahapan siklus hidup makhluk hidup.'],
-      ['TP-SD-0072','300130000','IPAS','3','B','1','TP-3-IPA-G-02','Bab 3-4: Ekosistem & Energi di Sekitar','Menjelaskan hubungan komponen ekosistem serta mengidentifikasi bentuk-bentuk energi di sekitar.'],
-      ['TP-SD-0073','300170000','Koding & AI (SIBI)','3','B','1','TP-3-KOD-G-01','Algoritma & Logika Sederhana','Menyusun instruksi berurutan (algoritma) untuk menyelesaikan masalah sederhana secara logis.'],
-      ['TP-SD-0074','300120000','Matematika','3','B','1','TP-3-MAT-G-01','Bab 1: Bilangan Cacah sampai 1.000','Membaca, menulis, menentukan nilai tempat, serta membandingkan bilangan cacah sampai 1.000.'],
-      ['TP-SD-0075','300120000','Matematika','3','B','1','TP-3-MAT-G-02','Bab 2: Kalimat Matematika & Pengukuran','Menyelesaikan operasi penjumlahan-pengurangan serta mengukur panjang dengan satuan baku.'],
-      ['TP-SD-0076','300150000','Bahasa Jawa / Mulok','3','B','1','TP-3-JAW-G-01','Wulangan 1-2: Welas Asih & Pengalaman','Memahami cerita rakyat berbahasa Jawa dan menggunakan unggah-ungguh basa ngoko-krama.'],
-      ['TP-SD-0077','100010000','PAI dan Budi Pekerti','3','B','1','TP-3-PAI-G-01','Bab 1-2: Surah Al-\'Alaq & Sifat Wajib','Membaca Surah Al-\'Alaq ayat 1-5 dan memahami sifat wajib Allah dalam kehidupan sehari-hari.'],
-      ['TP-SD-0078','100010000','PAI dan Budi Pekerti','3','B','1','TP-3-PAI-G-02','Bab 3-5: Berbakti, Puasa & Sejarah Arab','Menunjukkan sikap hormat kepada orang tua-guru, memahami ketentuan puasa, dan kisah Nabi.'],
-      ['TP-SD-0079','200020000','PJOK','3','B','1','TP-3-PJO-G-01','Unit 1-2: Kombinasi Gerak Dasar','Mempraktikkan kombinasi gerak lokomotor dan nonlokomotor dalam permainan tradisional.'],
-      ['TP-SD-0080','200020000','PJOK','3','B','1','TP-3-PJO-G-02','Unit 3-4: Manipulatif & Senam Lantai','Mempraktikkan gerak melempar-menangkap bola serta keseimbangan dan senam lantai sederhana.'],
-      ['TP-SD-0081','200010000','Pendidikan Pancasila','3','B','1','TP-3-PEN-G-01','Bab 1: Aku Anak Indonesia','Mengidentifikasi identitas diri, keluarga, serta keberagaman suku dan budaya di Indonesia.'],
-      ['TP-SD-0082','200010000','Pendidikan Pancasila','3','B','1','TP-3-PEN-G-02','Bab 2: Aku Patuh Aturan','Melaksanakan hak, kewajiban, dan aturan yang berlaku di rumah, sekolah, serta masyarakat.'],
-      ['TP-SD-0083','300140000','Seni Budaya (Musik/Tari)','3','B','1','TP-3-SEN-G-01','Unit 1-2: Bunyi, Nada & Tari Tradisi','Mengenali tinggi rendah nada, birama musik, dan memperagakan gerak tari tradisi sederhana.'],
-      ['TP-SD-0084','300140000','Seni Budaya (Seni Rupa)','3','B','1','TP-3-SEN-G-02','Unit 1-4: Garis, Warna & Tekstur','Mengeksplorasi garis, warna, dan tekstur untuk menciptakan karya seni rupa dua dimensi.'],
-      ['TP-SD-0085','300110000','Bahasa Indonesia','3','B','2','TP-3-BAH-G-01','Teks Prosedur','Menyusun dan menyampaikan petunjuk melakukan kegiatan secara runtut dan jelas.'],
-      ['TP-SD-0086','300110000','Bahasa Indonesia','3','B','2','TP-3-BAH-G-02','Menulis Paragraf','Menulis paragraf sederhana dengan kalimat utama dan kalimat penjelas yang sesuai.'],
-      ['TP-SD-0087','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','3','B','2','TP-3-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
-      ['TP-SD-0088','300130000','IPAS','3','B','2','TP-3-IPA-G-01','Lingkungan dan Sumber Daya','Menjelaskan hubungan sederhana antara komponen lingkungan dan tindakan menjaga kelestariannya.'],
-      ['TP-SD-0089','300130000','IPAS','3','B','2','TP-3-IPA-G-02','Kehidupan Bermasyarakat','Mengidentifikasi peran individu dalam keluarga dan masyarakat serta hubungan kebutuhan dengan.'],
-      ['TP-SD-0090','300170000','Koding dan Kecerdasan Artifisial (opsional)','3','B','2','TP-3-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
-      ['TP-SD-0091','300120000','Matematika','3','B','2','TP-3-MAT-G-01','Pengukuran','Menyelesaikan masalah pengukuran panjang, massa, dan waktu menggunakan satuan baku.'],
-      ['TP-SD-0092','300120000','Matematika','3','B','2','TP-3-MAT-G-02','Geometri dan Data','Mengidentifikasi sifat bangun datar serta membaca dan menyajikan data sederhana.'],
-      ['TP-SD-0093','300150000','Muatan Lokal','3','B','2','TP-3-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
-      ['TP-SD-0094','100010000','PAI dan Budi Pekerti','3','B','2','TP-3-PAI-G-01','Akhlak dan Fikih','Mempraktikkan adab serta tata cara ibadah yang dipelajari sesuai tuntunan dasar.'],
-      ['TP-SD-0095','100010000','PAI dan Budi Pekerti','3','B','2','TP-3-PAI-G-02','Sejarah Islam','Menceritakan peristiwa penting dari kisah nabi dan mengidentifikasi nilai keteladanannya.'],
-      ['TP-SD-0096','200020000','PJOK','3','B','2','TP-3-PJO-G-01','Kebugaran Jasmani','Melakukan latihan kebugaran sederhana dan menjelaskan manfaatnya bagi kesehatan tubuh.'],
-      ['TP-SD-0097','200020000','PJOK','3','B','2','TP-3-PJO-G-02','Kesehatan','Menerapkan kebiasaan hidup bersih dan sehat serta prosedur keselamatan dalam aktivitas jasmani.'],
-      ['TP-SD-0098','200010000','Pendidikan Pancasila','3','B','2','TP-3-PEN-G-01','Keberagaman Indonesia','Menghargai keberagaman budaya dan identitas sebagai kekayaan bangsa Indonesia.'],
-      ['TP-SD-0099','200010000','Pendidikan Pancasila','3','B','2','TP-3-PEN-G-02','Wilayah NKRI','Menjelaskan lingkungan tempat tinggal dalam wilayah NKRI dan menunjukkan perilaku gotong royong.'],
-      ['TP-SD-0100','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','3','B','2','TP-3-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
-      ['TP-SD-0101','300140000','Seni Rupa','3','B','2','TP-3-SEN-G-01','Karya Dua dan Tiga Dimensi','Menciptakan karya dua atau tiga dimensi dengan mengolah bentuk dan komposisi serta merefleksikan.'],
-      ['TP-SD-0102','300110000','Bahasa Indonesia','4','B','1','TP-4-BAH-G-01','Bab 1-2: Sudah Besar & Di Bawah Atap','Memahami kalimat transitif-intransitif, kata berimbuhan me-, serta mencari arti kata di kamus.'],
-      ['TP-SD-0103','300110000','Bahasa Indonesia','4','B','1','TP-4-BAH-G-02','Bab 3-4: Lihat Sekitar & Meliuk-liuk','Menulis teks argumentasi dan laporan hasil wawancara dengan memperhatikan ejaan yang tepat.'],
-      ['TP-SD-0104','300160000','Bahasa Inggris (SIBI)','4','B','1','TP-4-ING-G-01','Unit 1-5: Activities, Numbers & Rooms','Mengungkapkan aktivitas yang sedang dilakukan, angka 50-100, serta benda di ruangan rumah.'],
-      ['TP-SD-0105','300130000','IPAS','4','B','1','TP-4-IPA-G-01','Bab 1-2: Mengubah Bentuk Energi & Gaya','Menjelaskan transformasi energi serta pengaruh gaya terhadap gerak dan bentuk benda.'],
-      ['TP-SD-0106','300130000','IPAS','4','B','1','TP-4-IPA-G-02','Bab 3-4: Peta Daerahku & Iklim','Membaca peta konvensional/digital daerah tempat tinggal serta memahami perubahan iklim.'],
-      ['TP-SD-0107','300170000','Koding & AI (SIBI)','4','B','1','TP-4-KOD-G-01','Pemrograman Visual & Literasi AI','Merancang alur logika percabangan sederhana dan memahami pemanfaatan AI secara bijak.'],
-      ['TP-SD-0108','300120000','Matematika','4','B','1','TP-4-MAT-G-01','Bab 1: Bilangan Cacah sampai 10.000','Membaca, menulis, membandingkan, dan menyelesaikan operasi bilangan cacah sampai 10.000.'],
-      ['TP-SD-0109','300120000','Matematika','4','B','1','TP-4-MAT-G-02','Bab 2-3: Pecahan & Pola Gambar-Bilangan','Membandingkan pecahan, mengubah pecahan ke desimal, serta menentukan pola gambar dan bilangan.'],
-      ['TP-SD-0110','300150000','Bahasa Jawa / Mulok','4','B','1','TP-4-JAW-G-01','Wulangan 1-2: Geguritan & Pacelathon','Membaca geguritan dengan penghayatan dan mempraktikkan percakapan bahasa Jawa krama.'],
-      ['TP-SD-0111','100010000','PAI dan Budi Pekerti','4','B','1','TP-4-PAI-G-01','Bab 1-2: Surah Al-Hujurat & Asmaulhusna','Membaca Surah Al-Hujurat ayat 13 dan meneladani Asmaulhusna Al-Malik, Al-Aziz, Al-Quddus.'],
-      ['TP-SD-0112','100010000','PAI dan Budi Pekerti','4','B','1','TP-4-PAI-G-02','Bab 3-5: Keragaman, Balig & Hijrah Nabi','Menghargai keragaman, memahami tanda usia balig, serta menceritakan kisah hijrah Nabi ke Madinah.'],
-      ['TP-SD-0113','200020000','PJOK','4','B','1','TP-4-PJO-G-01','Unit 1-2: Permainan Invasi & Net','Mempraktikkan variasi gerak dasar dalam permainan bola besar dan bola kecil sesuai aturan.'],
-      ['TP-SD-0114','200020000','PJOK','4','B','1','TP-4-PJO-G-02','Unit 3-4: Atletik & Bela Diri Pencak Silat','Mempraktikkan variasi gerak dasar lari-lompat-lempar serta gerak dasar pencak silat.'],
-      ['TP-SD-0115','200010000','Pendidikan Pancasila','4','B','1','TP-4-PEN-G-01','Bab 1: Pancasila sebagai Nilai Kehidupan','Menganalisis makna sila Pancasila dan menerapkannya dalam kehidupan di sekolah dan masyarakat.'],
-      ['TP-SD-0116','200010000','Pendidikan Pancasila','4','B','1','TP-4-PEN-G-02','Bab 2: Konstitusi & Norma Masyarakat','Mengidentifikasi norma, hak, dan kewajiban serta musyawarah dalam kehidupan sehari-hari.'],
-      ['TP-SD-0117','300140000','Seni Budaya (Musik/Tari)','4','B','1','TP-4-SEN-G-01','Unit 1-2: Alat Musik Ritmis & Tari Daerah','Memainkan alat musik ritmis/melodis dan memperagakan gerak tari bertema lingkungan.'],
-      ['TP-SD-0118','300140000','Seni Budaya (Seni Rupa)','4','B','1','TP-4-SEN-G-02','Unit 1-4: Sketsa, Perspektif & Daur Ulang','Membuat gambar sketsa benda dengan perspektif sederhana dan karya dari bahan daur ulang.'],
-      ['TP-SD-0119','300110000','Bahasa Indonesia','4','B','2','TP-4-BAH-G-01','Teks Persuasi Sederhana','Mengidentifikasi pendapat dan alasan dalam teks serta menyampaikan ajakan dengan bahasa santun.'],
-      ['TP-SD-0120','300110000','Bahasa Indonesia','4','B','2','TP-4-BAH-G-02','Menulis Beragam Teks','Menghasilkan teks sederhana sesuai tujuan dengan memperhatikan kepaduan paragraf dan ejaan dasar.'],
-      ['TP-SD-0121','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','4','B','2','TP-4-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
-      ['TP-SD-0122','300130000','IPAS','4','B','2','TP-4-IPA-G-01','Gaya dan Lingkungan','Menjelaskan pengaruh gaya terhadap gerak benda dan hubungan antarkomponen dalam lingkungan.'],
-      ['TP-SD-0123','300130000','IPAS','4','B','2','TP-4-IPA-G-02','Masyarakat dan Sejarah Lokal','Menghubungkan kegiatan ekonomi masyarakat dengan kondisi geografis dan sejarah lingkungan setempat.'],
-      ['TP-SD-0124','300170000','Koding dan Kecerdasan Artifisial (opsional)','4','B','2','TP-4-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
-      ['TP-SD-0125','300120000','Matematika','4','B','2','TP-4-MAT-G-01','Pengukuran dan Geometri','Menyelesaikan masalah pengukuran dan menentukan karakteristik bangun datar berdasarkan sifatnya.'],
-      ['TP-SD-0126','300120000','Matematika','4','B','2','TP-4-MAT-G-02','Data','Mengumpulkan, membaca, dan menginterpretasikan data yang disajikan dalam tabel atau diagram.'],
-      ['TP-SD-0127','300150000','Muatan Lokal','4','B','2','TP-4-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
-      ['TP-SD-0128','100010000','PAI dan Budi Pekerti','4','B','2','TP-4-PAI-G-01','Fikih','Menjelaskan serta mempraktikkan ketentuan ibadah yang dipelajari dengan tertib.'],
-      ['TP-SD-0129','100010000','PAI dan Budi Pekerti','4','B','2','TP-4-PAI-G-02','Akhlak dan Sejarah','Menganalisis nilai keteladanan dari kisah tokoh Islam dan menerapkannya dalam kehidupan.'],
-      ['TP-SD-0130','200020000','PJOK','4','B','2','TP-4-PJO-G-01','Kebugaran','Melakukan aktivitas untuk meningkatkan komponen kebugaran dan mengevaluasi respons tubuh.'],
-      ['TP-SD-0131','200020000','PJOK','4','B','2','TP-4-PJO-G-02','Kesehatan dan Keselamatan','Menerapkan prinsip keselamatan, kebersihan, dan perilaku hidup sehat dalam aktivitas harian.'],
-      ['TP-SD-0132','200010000','Pendidikan Pancasila','4','B','2','TP-4-PEN-G-01','Bhinneka Tunggal Ika','Menunjukkan sikap toleransi dan kerja sama dalam keberagaman budaya, agama, dan kebiasaan.'],
-      ['TP-SD-0133','200010000','Pendidikan Pancasila','4','B','2','TP-4-PEN-G-02','NKRI','Menjelaskan makna persatuan dan peran warga dalam menjaga lingkungan sebagai bagian NKRI.'],
-      ['TP-SD-0134','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','4','B','2','TP-4-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
-      ['TP-SD-0135','300140000','Seni Rupa','4','B','2','TP-4-SEN-G-01','Karya dan Apresiasi','Menciptakan karya dengan teknik dan bahan yang sesuai serta memberikan apresiasi berdasarkan unsur.'],
-      ['TP-SD-0136','300110000','Bahasa Indonesia','5','C','1','TP-5-BAH-G-01','Bab 1-2: Aku yang Unik & Buku Jendela Dunia','Mengidentifikasi kata sifat, imbuhan pe-, majas, serta membedakan teks fiksi dan nonfiksi.'],
-      ['TP-SD-0137','300110000','Bahasa Indonesia','5','C','1','TP-5-BAH-G-02','Bab 3-4: Ekspresi Diri & Belajar Berwirausaha','Menulis teks prosedur, surat pribadi, dan laporan hasil wawancara menggunakan kalimat efektif.'],
-      ['TP-SD-0138','300160000','Bahasa Inggris (SIBI)','5','C','1','TP-5-ING-G-01','Unit 1-5: Taste, Price, Health & Clothes','Mengidentifikasi rasa makanan, harga, keluhan kesehatan, dan pakaian dalam kalimat sederhana.'],
-      ['TP-SD-0139','300130000','IPAS','5','C','1','TP-5-IPA-G-01','Bab 1-2: Cahaya, Bunyi & Harmoni Ekosistem','Menjelaskan sifat cahaya dan bunyi serta menganalisis hubungan rantai makanan dalam ekosistem.'],
-      ['TP-SD-0140','300130000','IPAS','5','C','1','TP-5-IPA-G-02','Bab 3-4: Magnet, Listrik & Berkenalan Bumi','Menjelaskan pemanfaatan magnet dan listrik serta mengidentifikasi lapisan dan struktur bumi.'],
-      ['TP-SD-0141','300170000','Koding & AI (SIBI)','5','C','1','TP-5-KOD-G-01','Algoritma, Perulangan & Etika AI','Merancang program dengan struktur perulangan sederhana serta memahami etika penggunaan AI.'],
-      ['TP-SD-0142','300120000','Matematika','5','C','1','TP-5-MAT-G-01','Bab 1-2: Bilangan 100.000 & KPK-FPB','Menyelesaikan operasi bilangan cacah sampai 100.000 serta menentukan KPK dan FPB suatu bilangan.'],
-      ['TP-SD-0143','300120000','Matematika','5','C','1','TP-5-MAT-G-02','Bab 3-4: Bilangan Pecahan & Keliling Bangun','Melakukan operasi penjumlahan-pengurangan pecahan serta menghitung keliling bangun datar.'],
-      ['TP-SD-0144','300150000','Bahasa Jawa / Mulok','5','C','1','TP-5-JAW-G-01','Wulangan 1-2: Teks Narasi & Tembang Macapat','Memahami isi teks narasi berbahasa Jawa dan melagukan tembang macapat Pangkur dengan tepat.'],
-      ['TP-SD-0145','100010000','PAI dan Budi Pekerti','5','C','1','TP-5-PAI-G-01','Bab 1-2: Surah Al-Ma\'un & Asmaulhusna','Membaca Surah Al-Ma\'un dengan tartil serta memahami makna Asmaulhusna Al-Qawiyyu dan Al-Qayyum.'],
-      ['TP-SD-0146','100010000','PAI dan Budi Pekerti','5','C','1','TP-5-PAI-G-02','Bab 3-5: Saling Menghargai, Zakat & Fathu Makkah','Menunjukkan sikap saling menghargai, memahami ketentuan zakat, serta meneladani Fathu Makkah.'],
-      ['TP-SD-0147','200020000','PJOK','5','C','1','TP-5-PJO-G-01','Unit 1-2: Variasi Gerak Permainan Bola','Mempraktikkan variasi gerak dasar lokomotor, nonlokomotor, dan manipulatif dalam permainan bola.'],
-      ['TP-SD-0148','200020000','PJOK','5','C','1','TP-5-PJO-G-02','Unit 3-4: Bela Diri Pencak Silat & Senam','Mempraktikkan gerak dasar pencak silat serta rangkaian senam ketangkasan dengan kontrol tubuh.'],
-      ['TP-SD-0149','200010000','Pendidikan Pancasila','5','C','1','TP-5-PEN-G-01','Bab 1: Pancasila dalam Kehidupanku','Menganalisis makna sila Pancasila sebagai dasar negara dan menerapkannya dalam kehidupan.'],
-      ['TP-SD-0150','200010000','Pendidikan Pancasila','5','C','1','TP-5-PEN-G-02','Bab 2: Norma dalam Kehidupanku','Mengidentifikasi macam-macam norma serta melaksanakan hak dan kewajiban di masyarakat.'],
-      ['TP-SD-0151','300140000','Seni Budaya (Musik/Tari)','5','C','1','TP-5-SEN-G-01','Unit 1-2: Tangga Nada & Tari Kreasi Daerah','Menyanyikan lagu sesuai tangga nada diatonis dan memperagakan gerak tari kreasi daerah.'],
-      ['TP-SD-0152','300140000','Seni Budaya (Seni Rupa)','5','C','1','TP-5-SEN-G-02','Unit 1-4: Prinsip Ritme, Makrame & Anyaman','Menerapkan prinsip ritme dalam menggambar serta membuat karya makrame dan anyaman sederhana.'],
-      ['TP-SD-0153','300110000','Bahasa Indonesia','5','C','2','TP-5-BAH-G-01','Teks Argumentasi','Menyampaikan pendapat disertai alasan dan informasi pendukung secara logis dan santun.'],
-      ['TP-SD-0154','300110000','Bahasa Indonesia','5','C','2','TP-5-BAH-G-02','Menulis dan Presentasi','Menyusun, merevisi, dan mempresentasikan teks informatif sesuai tujuan dan konteks pembaca.'],
-      ['TP-SD-0155','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','5','C','2','TP-5-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
-      ['TP-SD-0156','300130000','IPAS','5','C','2','TP-5-IPA-G-01','Energi dan Perubahan','Menjelaskan sumber dan perubahan bentuk energi serta penerapannya dalam kehidupan sehari-hari.'],
-      ['TP-SD-0157','300130000','IPAS','5','C','2','TP-5-IPA-G-02','Bumi dan Masyarakat','Menghubungkan fenomena alam, kondisi geografis, dan aktivitas manusia serta dampaknya terhadap.'],
-      ['TP-SD-0158','300170000','Koding dan Kecerdasan Artifisial (opsional)','5','C','2','TP-5-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
-      ['TP-SD-0159','300120000','Matematika','5','C','2','TP-5-MAT-G-01','Geometri dan Pengukuran','Menyelesaikan masalah keliling, luas, dan pengukuran volume menggunakan satuan yang sesuai.'],
-      ['TP-SD-0160','300120000','Matematika','5','C','2','TP-5-MAT-G-02','Data dan Pola','Menganalisis data dalam berbagai representasi serta mengenali dan melanjutkan pola bilangan.'],
-      ['TP-SD-0161','300150000','Muatan Lokal','5','C','2','TP-5-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
-      ['TP-SD-0162','100010000','PAI dan Budi Pekerti','5','C','2','TP-5-PAI-G-01','Fikih dan Akhlak','Mempraktikkan ketentuan ibadah dan menunjukkan tanggung jawab serta adab dalam kehidupan sosial.'],
-      ['TP-SD-0163','100010000','PAI dan Budi Pekerti','5','C','2','TP-5-PAI-G-02','Sejarah Peradaban Islam','Menganalisis keteladanan tokoh dalam sejarah Islam dan merumuskan penerapannya dalam kehidupan.'],
-      ['TP-SD-0164','200020000','PJOK','5','C','2','TP-5-PJO-G-01','Kebugaran Jasmani','Merancang aktivitas kebugaran sesuai kemampuan dan memantau perubahan kebugaran secara sederhana.'],
-      ['TP-SD-0165','200020000','PJOK','5','C','2','TP-5-PJO-G-02','Kesehatan','Menganalisis kebiasaan hidup sehat dan menerapkan langkah pencegahan risiko kesehatan dalam.'],
-      ['TP-SD-0166','200010000','Pendidikan Pancasila','5','C','2','TP-5-PEN-G-01','Keberagaman dan Persatuan','Menganalisis cara menjaga persatuan dengan menghargai keberagaman dalam kehidupan berbangsa.'],
-      ['TP-SD-0167','200010000','Pendidikan Pancasila','5','C','2','TP-5-PEN-G-02','NKRI dan Gotong Royong','Menunjukkan partisipasi dalam musyawarah dan gotong royong sebagai wujud menjaga keutuhan NKRI.'],
-      ['TP-SD-0168','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','5','C','2','TP-5-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
-      ['TP-SD-0169','300140000','Seni Rupa','5','C','2','TP-5-SEN-G-01','Produksi dan Refleksi Karya','Menghasilkan karya seni rupa dengan pilihan media dan teknik yang tepat serta merefleksikan proses.'],
-      ['TP-SD-0170','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-01','Bab 1: Anak-Anak yang Mengubah Dunia','Mengidentifikasi informasi penting dalam teks eksplanasi tentang perubahan iklim.'],
-      ['TP-SD-06B02','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-02','Bab 1: Anak-Anak yang Mengubah Dunia','Menentukan ide pokok dan ide pendukung setiap paragraf pada teks eksplanasi.'],
-      ['TP-SD-06B03','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-03','Bab 1: Anak-Anak yang Mengubah Dunia','Menganalisis hubungan sebab-akibat fenomena lingkungan dalam teks eksplanasi.'],
-      ['TP-SD-06B04','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-04','Bab 1: Anak-Anak yang Mengubah Dunia','Mengidentifikasi penggunaan kata penghubung (konjungsi) kausalitas dan kronologis.'],
-      ['TP-SD-06B05','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-05','Bab 1: Anak-Anak yang Mengubah Dunia','Menemukan kosakata baru bertema lingkungan dan mencari maknanya di kamus.'],
-      ['TP-SD-06B06','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-06','Bab 1: Anak-Anak yang Mengubah Dunia','Membedakan fakta dan opini dalam teks bacaan bertema perubahan iklim.'],
-      ['TP-SD-06B07','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-07','Bab 1: Anak-Anak yang Mengubah Dunia','Menyampaikan gagasan secara lisan tentang upaya menjaga kelestarian lingkungan.'],
-      ['TP-SD-06B08','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-08','Bab 1: Anak-Anak yang Mengubah Dunia','Menyusun kerangka teks eksplanasi berdasarkan data dan fakta pengamatan.'],
-      ['TP-SD-06B09','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-09','Bab 1: Anak-Anak yang Mengubah Dunia','Menulis teks eksplanasi sederhana tentang fenomena alam dengan kalimat efektif.'],
-      ['TP-SD-06B10','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-10','Bab 1: Anak-Anak yang Mengubah Dunia','Menyunting ejaan dan tanda baca pada teks eksplanasi yang telah ditulis.'],
-      ['TP-SD-06B11','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-11','Bab 2: Nusantara Berjuta Cerita','Mengidentifikasi tokoh, watak, dan latar dalam cerita rakyat Nusantara.'],
-      ['TP-SD-06B12','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-12','Bab 2: Nusantara Berjuta Cerita','Menganalisis alur dan konflik yang terjadi dalam cerita rakyat yang dibaca.'],
-      ['TP-SD-06B13','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-13','Bab 2: Nusantara Berjuta Cerita','Menemukan amanat dan nilai-nilai luhur kehidupan dalam cerita rakyat daerah.'],
-      ['TP-SD-06B14','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-14','Bab 2: Nusantara Berjuta Cerita','Membedakan makna denotatif dan makna konotatif dalam teks cerita rakyat.'],
-      ['TP-SD-06B15','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-15','Bab 2: Nusantara Berjuta Cerita','Mengidentifikasi majas atau gaya bahasa yang digunakan dalam cerita rakyat.'],
-      ['TP-SD-06B16','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-16','Bab 2: Nusantara Berjuta Cerita','Menceritakan kembali isi cerita rakyat secara lisan dengan bahasa yang runtut.'],
-      ['TP-SD-06B17','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-17','Bab 2: Nusantara Berjuta Cerita','Menuliskan ringkasan cerita rakyat dengan memperhatikan urutan peristiwa.'],
-      ['TP-SD-06B18','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-18','Bab 2: Nusantara Berjuta Cerita','Mengubah dialog cerita rakyat menjadi bentuk narasi atau kalimat tidak langsung.'],
-      ['TP-SD-06B19','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-19','Bab 2: Nusantara Berjuta Cerita','Menulis kembali cerita rakyat daerah dengan gaya bahasa sendiri yang menarik.'],
-      ['TP-SD-06B20','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-20','Bab 2: Nusantara Berjuta Cerita','Memberikan tanggapan atau apresiasi terhadap cerita rakyat yang dibacakan teman.'],
-      ['TP-SD-06B21','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-21','Bab 3: Temukan Minat, Tunjukkan Bakat','Mengidentifikasi potensi, minat, dan bakat diri melalui teks inspiratif.'],
-      ['TP-SD-06B22','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-22','Bab 3: Temukan Minat, Tunjukkan Bakat','Memahami tujuan, etika, dan tahapan pelaksanaan wawancara dengan narasumber.'],
-      ['TP-SD-06B23','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-23','Bab 3: Temukan Minat, Tunjukkan Bakat','Menyusun daftar pertanyaan wawancara menggunakan kata tanya (ADIKSIMBA) yang tepat.'],
-      ['TP-SD-06B24','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-24','Bab 3: Temukan Minat, Tunjukkan Bakat','Melakukan simulasi wawancara dengan narasumber menggunakan bahasa yang santun.'],
-      ['TP-SD-06B25','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-25','Bab 3: Temukan Minat, Tunjukkan Bakat','Mencatat pokok-pokok informasi penting yang diperoleh dari hasil wawancara.'],
-      ['TP-SD-06B26','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-26','Bab 3: Temukan Minat, Tunjukkan Bakat','Mengidentifikasi ciri-ciri dan struktur teks eksposisi persuasif sederhana.'],
-      ['TP-SD-06B27','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-27','Bab 3: Temukan Minat, Tunjukkan Bakat','Menulis laporan hasil wawancara dalam bentuk narasi yang padu dan jelas.'],
-      ['TP-SD-06B28','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-28','Bab 3: Temukan Minat, Tunjukkan Bakat','Menyusun teks eksposisi persuasif untuk mengajak teman mengembangkan bakat.'],
-      ['TP-SD-06B29','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-29','Bab 3: Temukan Minat, Tunjukkan Bakat','Mempresentasikan hasil wawancara di depan kelas dengan percaya diri.'],
-      ['TP-SD-06B30','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-30','Bab 3: Temukan Minat, Tunjukkan Bakat','Menanggapi presentasi teman dengan memberikan masukan yang membangun.'],
-      ['TP-SD-06B31','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-31','Bab 4: Dari Hobi Menjadi Profesi','Mengidentifikasi berbagai jenis profesi yang berawal dari hobi melalui bacaan.'],
-      ['TP-SD-06B32','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-32','Bab 4: Dari Hobi Menjadi Profesi','Memahami struktur dan kaidah kebahasaan teks laporan hasil pengamatan.'],
-      ['TP-SD-06B33','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-33','Bab 4: Dari Hobi Menjadi Profesi','Merencanakan kegiatan pengamatan sederhana terhadap aktivitas profesi di sekitar.'],
-      ['TP-SD-06B34','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-34','Bab 4: Dari Hobi Menjadi Profesi','Melakukan pengamatan langsung dan mencatat fakta objektif secara sistematis.'],
-      ['TP-SD-06B35','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-35','Bab 4: Dari Hobi Menjadi Profesi','Mengelompokkan data hasil pengamatan ke dalam tabel atau catatan terstruktur.'],
-      ['TP-SD-06B36','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-36','Bab 4: Dari Hobi Menjadi Profesi','Menulis teks laporan hasil pengamatan dengan menggunakan bahasa baku dan efektif.'],
-      ['TP-SD-06B37','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-37','Bab 4: Dari Hobi Menjadi Profesi','Menyimpulkan isi teks laporan hasil pengamatan secara ringkas dan akurat.'],
-      ['TP-SD-06B38','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-38','Bab 4: Dari Hobi Menjadi Profesi','Menggunakan kosakata bidang pekerjaan dan istilah teknis secara tepat.'],
-      ['TP-SD-06B39','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-39','Bab 4: Dari Hobi Menjadi Profesi','Menyajikan laporan pengamatan dalam bentuk poster atau paparan visual sederhana.'],
-      ['TP-SD-0171','300110000','Bahasa Indonesia','6','C','1','TP-6-BAH-G-40','Bab 4: Dari Hobi Menjadi Profesi','Merefleksikan keterkaitan antara hobi, keterampilan, dan cita-cita di masa depan.'],
-      ['TP-SD-0172','300160000','Bahasa Inggris (SIBI)','6','C','1','TP-6-ING-G-01','Unit 1-5: Past Activities & Future Plans','Menceritakan aktivitas masa lampau (past tense) serta rencana masa depan dalam bahasa Inggris.'],
-      ['TP-SD-0173','300130000','IPAS','6','C','1','TP-6-IPA-G-01','Bab 1: Makanan Bergizi & Pencernaan','Mengidentifikasi organ-organ penyusun sistem pencernaan manusia secara berurutan.'],
-      ['TP-SD-06I02','300130000','IPAS','6','C','1','TP-6-IPA-G-02','Bab 1: Makanan Bergizi & Pencernaan','Menjelaskan fungsi mulut, kerongkongan, dan lambung dalam proses pencernaan makanan.'],
-      ['TP-SD-06I03','300130000','IPAS','6','C','1','TP-6-IPA-G-03','Bab 1: Makanan Bergizi & Pencernaan','Menjelaskan fungsi usus halus, usus besar, dan anus dalam menyerap sari makanan.'],
-      ['TP-SD-06I04','300130000','IPAS','6','C','1','TP-6-IPA-G-04','Bab 1: Makanan Bergizi & Pencernaan','Membedakan proses pencernaan mekanis dan pencernaan kimiawi pada tubuh manusia.'],
-      ['TP-SD-06I05','300130000','IPAS','6','C','1','TP-6-IPA-G-05','Bab 1: Makanan Bergizi & Pencernaan','Mengidentifikasi kandungan zat gizi (karbohidrat, protein, lemak, vitamin) pada makanan.'],
-      ['TP-SD-06I06','300130000','IPAS','6','C','1','TP-6-IPA-G-06','Bab 1: Makanan Bergizi & Pencernaan','Menjelaskan manfaat makanan bergizi seimbang bagi pertumbuhan dan energi tubuh.'],
-      ['TP-SD-06I07','300130000','IPAS','6','C','1','TP-6-IPA-G-07','Bab 1: Makanan Bergizi & Pencernaan','Menganalisis berbagai gangguan atau penyakit yang menyerang sistem pencernaan.'],
-      ['TP-SD-06I08','300130000','IPAS','6','C','1','TP-6-IPA-G-08','Bab 1: Makanan Bergizi & Pencernaan','Menerapkan kebiasaan hidup bersih dan pola makan sehat untuk menjaga pencernaan.'],
-      ['TP-SD-06I09','300130000','IPAS','6','C','1','TP-6-IPA-G-09','Bab 1: Makanan Bergizi & Pencernaan','Merancang menu makanan sehat bergizi seimbang untuk kebutuhan harian tubuh.'],
-      ['TP-SD-06I10','300130000','IPAS','6','C','1','TP-6-IPA-G-10','Bab 1: Makanan Bergizi & Pencernaan','Membuat model atau bagan sederhana alur kerja sistem pencernaan manusia.'],
-      ['TP-SD-06I11','300130000','IPAS','6','C','1','TP-6-IPA-G-11','Bab 2: Tarik dan Embuskan','Mengidentifikasi organ-organ penyusun sistem pernapasan manusia secara tepat.'],
-      ['TP-SD-06I12','300130000','IPAS','6','C','1','TP-6-IPA-G-12','Bab 2: Tarik dan Embuskan','Menjelaskan fungsi hidung, tenggorokan, bronkus, dan paru-paru dalam pernapasan.'],
-      ['TP-SD-06I13','300130000','IPAS','6','C','1','TP-6-IPA-G-13','Bab 2: Tarik dan Embuskan','Menjelaskan mekanisme inspirasi (menarik napas) dan ekspirasi (mengembuskan napas).'],
-      ['TP-SD-06I14','300130000','IPAS','6','C','1','TP-6-IPA-G-14','Bab 2: Tarik dan Embuskan','Membedakan proses pernapasan dada dan pernapasan perut pada tubuh manusia.'],
-      ['TP-SD-06I15','300130000','IPAS','6','C','1','TP-6-IPA-G-15','Bab 2: Tarik dan Embuskan','Menjelaskan proses pertukaran oksigen dan karbon dioksida di dalam alveolus paru-paru.'],
-      ['TP-SD-06I16','300130000','IPAS','6','C','1','TP-6-IPA-G-16','Bab 2: Tarik dan Embuskan','Mengukur frekuensi pernapasan saat beristirahat dan setelah melakukan aktivitas fisik.'],
-      ['TP-SD-06I17','300130000','IPAS','6','C','1','TP-6-IPA-G-17','Bab 2: Tarik dan Embuskan','Mengidentifikasi berbagai gangguan pada sistem pernapasan manusia beserta penyebabnya.'],
-      ['TP-SD-06I18','300130000','IPAS','6','C','1','TP-6-IPA-G-18','Bab 2: Tarik dan Embuskan','Menganalisis dampak polusi udara dan asap rokok terhadap kesehatan paru-paru.'],
-      ['TP-SD-06I19','300130000','IPAS','6','C','1','TP-6-IPA-G-19','Bab 2: Tarik dan Embuskan','Menerapkan cara menjaga kesehatan organ pernapasan dalam kehidupan sehari-hari.'],
-      ['TP-SD-06I20','300130000','IPAS','6','C','1','TP-6-IPA-G-20','Bab 2: Tarik dan Embuskan','Membuat alat peraga sederhana untuk menyimulasikan cara kerja paru-paru manusia.'],
-      ['TP-SD-06I21','300130000','IPAS','6','C','1','TP-6-IPA-G-21','Bab 3: Jejak Sang Pahlawan','Mengidentifikasi latar belakang kedatangan bangsa asing ke wilayah Indonesia.'],
-      ['TP-SD-06I22','300130000','IPAS','6','C','1','TP-6-IPA-G-22','Bab 3: Jejak Sang Pahlawan','Menceritakan kondisi sosial dan ekonomi masyarakat Indonesia pada masa penjajahan.'],
-      ['TP-SD-06I23','300130000','IPAS','6','C','1','TP-6-IPA-G-23','Bab 3: Jejak Sang Pahlawan','Mengidentifikasi bentuk-bentuk perlawanan rakyat di berbagai daerah terhadap penjajah.'],
-      ['TP-SD-06I24','300130000','IPAS','6','C','1','TP-6-IPA-G-24','Bab 3: Jejak Sang Pahlawan','Mengenal tokoh-tokoh pahlawan nasional dan perannya dalam memperjuangkan kemerdekaan.'],
-      ['TP-SD-06I25','300130000','IPAS','6','C','1','TP-6-IPA-G-25','Bab 3: Jejak Sang Pahlawan','Menjelaskan makna penting peristiwa Sumpah Pemuda bagi persatuan bangsa Indonesia.'],
-      ['TP-SD-06I26','300130000','IPAS','6','C','1','TP-6-IPA-G-26','Bab 3: Jejak Sang Pahlawan','Menceritakan kronologi peristiwa sekitar Proklamasi Kemerdekaan Indonesia 1945.'],
-      ['TP-SD-06I27','300130000','IPAS','6','C','1','TP-6-IPA-G-27','Bab 3: Jejak Sang Pahlawan','Menganalisis upaya bangsa Indonesia dalam mempertahankan kemerdekaan setelah 1945.'],
-      ['TP-SD-06I28','300130000','IPAS','6','C','1','TP-6-IPA-G-28','Bab 3: Jejak Sang Pahlawan','Menghubungkan perjuangan para pahlawan dengan kemerdekaan yang dinikmati saat ini.'],
-      ['TP-SD-06I29','300130000','IPAS','6','C','1','TP-6-IPA-G-29','Bab 3: Jejak Sang Pahlawan','Menunjukkan sikap meneladani semangat rela berkorban dan pantang menyerah pahlawan.'],
-      ['TP-SD-06I30','300130000','IPAS','6','C','1','TP-6-IPA-G-30','Bab 3: Jejak Sang Pahlawan','Membuat lini masa atau biografi singkat tentang tokoh pahlawan dari daerah setempat.'],
-      ['TP-SD-06I31','300130000','IPAS','6','C','1','TP-6-IPA-G-31','Bab 4: Kearifan Lokal & Persatuan','Menjelaskan pengertian kearifan lokal beserta ciri-cirinya dalam kehidupan masyarakat.'],
-      ['TP-SD-06I32','300130000','IPAS','6','C','1','TP-6-IPA-G-32','Bab 4: Kearifan Lokal & Persatuan','Mengidentifikasi berbagai bentuk kearifan lokal (tradisi, adat, seni) di Indonesia.'],
-      ['TP-SD-06I33','300130000','IPAS','6','C','1','TP-6-IPA-G-33','Bab 4: Kearifan Lokal & Persatuan','Menemukan nilai-nilai luhur yang terkandung dalam kearifan lokal daerah tempat tinggal.'],
-      ['TP-SD-06I34','300130000','IPAS','6','C','1','TP-6-IPA-G-34','Bab 4: Kearifan Lokal & Persatuan','Menganalisis peran kearifan lokal dalam menjaga keseimbangan dan kelestarian alam.'],
-      ['TP-SD-06I35','300130000','IPAS','6','C','1','TP-6-IPA-G-35','Bab 4: Kearifan Lokal & Persatuan','Menjelaskan hubungan antara kondisi geografis daerah dengan keragaman budaya lokal.'],
-      ['TP-SD-06I36','300130000','IPAS','6','C','1','TP-6-IPA-G-36','Bab 4: Kearifan Lokal & Persatuan','Mengidentifikasi tantangan pelestarian kearifan lokal di era modernisasi dan globalisasi.'],
-      ['TP-SD-06I37','300130000','IPAS','6','C','1','TP-6-IPA-G-37','Bab 4: Kearifan Lokal & Persatuan','Merumuskan cara-cara kreatif untuk melestarikan budaya dan kearifan lokal daerah.'],
-      ['TP-SD-06I38','300130000','IPAS','6','C','1','TP-6-IPA-G-38','Bab 4: Kearifan Lokal & Persatuan','Menunjukkan sikap saling menghormati dan menghargai keberagaman budaya Nusantara.'],
-      ['TP-SD-06I39','300130000','IPAS','6','C','1','TP-6-IPA-G-39','Bab 4: Kearifan Lokal & Persatuan','Menjelaskan peran keberagaman budaya sebagai kekuatan pemersatu bangsa Indonesia.'],
-      ['TP-SD-0174','300130000','IPAS','6','C','1','TP-6-IPA-G-40','Bab 4: Kearifan Lokal & Persatuan','Menyajikan laporan atau proyek sederhana tentang kearifan lokal daerah masing-masing.'],
-      ['TP-SD-0175','300170000','Koding & AI (SIBI)','6','C','1','TP-6-KOD-G-01','Proyek Pemrograman & Kecerdasan Artifisial','Merancang proyek aplikasi sederhana berbasis blok dan mengevaluasi dampak AI dalam masyarakat.'],
-      ['TP-SD-0176','300120000','Matematika','6','C','1','TP-6-MAT-G-01','Bab 1: Pecahan dan Desimal','Menyelesaikan masalah perkalian dan pembagian pecahan serta mengubah pecahan ke bentuk desimal.'],
-      ['TP-SD-0177','300120000','Matematika','6','C','1','TP-6-MAT-G-02','Bab 2: Rasio dan Perbandingan','Menggunakan konsep rasio, skala, dan proporsi untuk memecahkan masalah sehari-hari.'],
-      ['TP-SD-0178','300150000','Bahasa Jawa / Mulok','6','C','1','TP-6-JAW-G-01','Wulangan 1-2: Teks Informasi & Sesanti','Memahami teks informasi budaya Jawa serta menulis dan membaca aksara Jawa dengan pasangan.'],
-      ['TP-SD-0179','100010000','PAI dan Budi Pekerti','6','C','1','TP-6-PAI-G-01','Bab 1-2: Surah Ad-Duha & Asmaulhusna','Membaca Surah Ad-Duha dengan tartil serta memahami makna Asmaulhusna Al-Ghaffar dan Al-Afuww.'],
-      ['TP-SD-0180','100010000','PAI dan Budi Pekerti','6','C','1','TP-6-PAI-G-02','Bab 3-5: Maafkan & Halal-Haram, Khulafaur','Menerapkan sikap pemaaf, memahami hukum halal-haram, dan meneladani Khulafaur Rasyidin.'],
-      ['TP-SD-0181','200020000','PJOK','6','C','1','TP-6-PJO-G-01','Unit 1-2: Keterampilan Permainan Bola','Menerapkan variasi dan kombinasi gerak dasar serta strategi sederhana dalam permainan bola.'],
-      ['TP-SD-0182','200020000','PJOK','6','C','1','TP-6-PJO-G-02','Unit 3-4: Bela Diri & Gerak Berirama','Mempraktikkan variasi gerak bela diri serta merangkai gerak berirama dengan koordinasi baik.'],
-      ['TP-SD-0183','200010000','Pendidikan Pancasila','6','C','1','TP-6-PEN-G-01','Bab 1-2: Nilai Pancasila & Mengamalkan','Menganalisis hubungan antarsila Pancasila dan mengamalkannya dalam kehidupan bermasyarakat.'],
-      ['TP-SD-0184','200010000','Pendidikan Pancasila','6','C','1','TP-6-PEN-G-02','Bab 3: Mengenal Norma, Hak & Kewajiban','Menganalisis pelaksanaan norma, hak, dan kewajiban warga negara sesuai konstitusi Indonesia.'],
-      ['TP-SD-0185','300140000','Seni Budaya (Musik/Tari)','6','C','1','TP-6-SEN-G-01','Unit 1-2: Bernyanyi & Tari Kreasi Nusantara','Menyanyikan lagu daerah dengan teknik vokal tepat serta menarikan tari kreasi Nusantara.'],
-      ['TP-SD-0186','300140000','Seni Budaya (Seni Rupa)','6','C','1','TP-6-SEN-G-02','Unit 1-4: Unsur Seni Rupa, Ritme & Ikatan','Membuat karya seni rupa dengan memadukan unsur, prinsip ritme, serta teknik ikatan dan simpul.'],
-      ['TP-SD-0187','300110000','Bahasa Indonesia','6','C','2','TP-6-BAH-G-01','Diskusi dan Presentasi','Menyampaikan gagasan dalam diskusi dengan argumen logis serta menanggapi pendapat secara santun.'],
-      ['TP-SD-0188','300110000','Bahasa Indonesia','6','C','2','TP-6-BAH-G-02','Menulis Beragam Teks','Menulis dan menyunting teks sesuai tujuan, struktur, kaidah bahasa, dan kebutuhan pembaca.'],
-      ['TP-SD-0189','300160000','Bahasa Inggris (sesuai kebijakan sekolah)','6','C','2','TP-6-BAH-G-01','Kosakata dan komunikasi kontekstual','Mengembangkan pengetahuan dan keterampilan kosakata dan komunikasi kontekstual melalui kegiatan.'],
-      ['TP-SD-0190','300130000','IPAS','6','C','2','TP-6-IPA-G-01','Bumi dan Lingkungan','Menjelaskan fenomena bumi dan antariksa yang dipelajari serta tindakan mitigasi risiko lingkungan.'],
-      ['TP-SD-0191','300130000','IPAS','6','C','2','TP-6-IPA-G-02','Sejarah dan Kegiatan Ekonomi','Menganalisis hubungan kondisi geografis, sejarah, dan kegiatan ekonomi dalam kehidupan masyarakat.'],
-      ['TP-SD-0192','300170000','Koding dan Kecerdasan Artifisial (opsional)','6','C','2','TP-6-KOD-G-01','Berpikir komputasional dan literasi AI','Mengembangkan pengetahuan dan keterampilan berpikir komputasional dan literasi ai melalui kegiatan.'],
-      ['TP-SD-0193','300120000','Matematika','6','C','2','TP-6-MAT-G-01','Geometri dan Pengukuran','Menyelesaikan masalah luas dan volume bangun dengan memilih rumus dan satuan yang tepat.'],
-      ['TP-SD-0194','300120000','Matematika','6','C','2','TP-6-MAT-G-02','Data dan Peluang','Menafsirkan data dan menjelaskan kemungkinan kejadian sederhana berdasarkan informasi yang tersedia.'],
-      ['TP-SD-0195','300150000','Muatan Lokal','6','C','2','TP-6-MUA-G-01','Bahasa/budaya/kearifan lokal','Mengembangkan pengetahuan dan keterampilan bahasa/budaya/kearifan lokal melalui kegiatan.'],
-      ['TP-SD-0196','100010000','PAI dan Budi Pekerti','6','C','2','TP-6-PAI-G-01','Fikih dan Akhlak','Mempraktikkan ibadah yang dipelajari dan menunjukkan akhlak terpuji dalam hubungan sosial.'],
-      ['TP-SD-0197','100010000','PAI dan Budi Pekerti','6','C','2','TP-6-PAI-G-02','Sejarah Islam','Menyimpulkan nilai keteladanan dari peristiwa sejarah Islam dan mengaitkannya dengan kehidupan masa.'],
-      ['TP-SD-0198','200020000','PJOK','6','C','2','TP-6-PJO-G-01','Kebugaran dan Aktivitas Fisik','Menyusun rencana aktivitas fisik yang aman dan sesuai kebutuhan untuk menjaga kebugaran diri.'],
-      ['TP-SD-0199','200020000','PJOK','6','C','2','TP-6-PJO-G-02','Kesehatan dan Keselamatan','Menganalisis perilaku berisiko dan menerapkan langkah menjaga kesehatan serta keselamatan diri.'],
-      ['TP-SD-0200','200010000','Pendidikan Pancasila','6','C','2','TP-6-PEN-G-01','Keberagaman Indonesia','Merancang tindakan sederhana untuk memperkuat toleransi dan persatuan dalam keberagaman.'],
-      ['TP-SD-0201','200010000','Pendidikan Pancasila','6','C','2','TP-6-PEN-G-02','Menjaga Keutuhan NKRI','Menunjukkan tanggung jawab sebagai warga sekolah dan masyarakat melalui gotong royong dan.'],
-      ['TP-SD-0202','300140000','Seni Musik/Tari/Teater (pilihan bidang seni)','6','C','2','TP-6-SEN-G-01','Ekspresi dan apresiasi seni','Mengembangkan pengetahuan dan keterampilan ekspresi dan apresiasi seni melalui kegiatan kontekstual.'],
-      ['TP-SD-0203','300140000','Seni Rupa','6','C','2','TP-6-SEN-G-01','Pameran dan Apresiasi','Menyajikan karya dan memberikan apresiasi berdasarkan unsur rupa serta refleksi proses berkarya.']
-    ].map(r => ({
-      id: r[0], kodeMapel: r[1], mapelAsli: r[2], tingkat: r[3], fase: r[4], semester: r[5], kodeTP: r[6], materi: r[7], deskripsi: r[8]
-    }));
+    // Database TP Sekolah Default (dikosongkan agar Admin/Guru dapat mengisi ulang dari awal)
+    const RAW_BANK_TP = [];
 
     function getBankTPList() {
       return (appState.bankTP && appState.bankTP.length > 0) ? appState.bankTP : RAW_BANK_TP;
@@ -2138,6 +1853,7 @@
           m: st.mapel,
           s: st.siswa,
           t: st.tp,
+          b: st.bankTP,
           n: st.nilai,
           u: st.users
         });
@@ -2148,13 +1864,11 @@
 
     function applyIncomingCloudData(data) {
       if (!data) return false;
-      const prevBankTP = appState.bankTP;
       if (data.config) appState.config = data.config;
       if (data.mapel && data.mapel.length) appState.mapel = data.mapel;
       if (data.siswa && data.siswa.length) appState.siswa = data.siswa;
-      if (data.tp) appState.tp = data.tp;
-      if (data.bankTP && data.bankTP.length) appState.bankTP = data.bankTP;
-      else if (prevBankTP && prevBankTP.length) appState.bankTP = prevBankTP;
+      if (Array.isArray(data.tp)) appState.tp = data.tp;
+      if (Array.isArray(data.bankTP)) appState.bankTP = data.bankTP;
       if (data.nilai) appState.nilai = data.nilai;
       if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
       if (data.users && data.users.length) appState.users = data.users;
@@ -2867,6 +2581,25 @@
         event.target.value = '';
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    function resetAllTPData() {
+      showConfirm(
+        'Hapus Seluruh Data TP',
+        'Semua data TP terdaftar (DataTP), Database Bank TP (BankTP), dan status ketercapaian TP di e-Rapor akan dikosongkan permanen. Lanjutkan?',
+        () => {
+          appState.tp = [];
+          appState.bankTP = [];
+          Object.keys(appState.nilai || {}).forEach(k => {
+            if (appState.nilai[k]) appState.nilai[k].statusTP = {};
+          });
+          saveLocalState();
+          refreshActiveView();
+          syncBackend('saveTPList', [], null);
+          syncBackend('saveBankTP', [], null);
+          syncBackend('saveNilaiList', appState.nilai, 'Seluruh data TP & Bank TP berhasil dikosongkan di aplikasi dan Google Sheets!');
+        }
+      );
     }
 
     function renderTPView() {
