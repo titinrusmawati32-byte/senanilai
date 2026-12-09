@@ -1068,6 +1068,11 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+              <label class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Upload Excel Nilai</span>
+                <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcelKatrol(event)" />
+              </label>
               <button onclick="saveAllNilaiToBackend()" class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition">
                 <i data-lucide="save" class="w-4 h-4"></i>
                 <span>Simpan & Sinkron e-Rapor</span>
@@ -3382,6 +3387,261 @@
       XLSX.utils.book_append_sheet(wb, ws, 'ASLI');
       XLSX.writeFile(wb, `Rapor_Sisipan_Katrol_${mapelObj.singkat}_${cfg.kelas.replace(/\s+/g, '_')}.xlsx`);
       showToast('File Excel Rapor Sisipan & Katrol berhasil diunduh!', 'success');
+    }
+
+    function normalizeNamaForMatch(str) {
+      return String(str || '').toUpperCase().replace(/[^A-Z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function matchSiswaForImport(visibleSiswa, nisnVal, noIndukVal, namaVal) {
+      const nisnClean = String(nisnVal || '').trim().replace(/^0+/, '');
+      const indukClean = String(noIndukVal || '').trim();
+      const namaClean = normalizeNamaForMatch(namaVal);
+
+      if (nisnClean) {
+        const byNisn = visibleSiswa.find(s => String(s.nisn || '').trim().replace(/^0+/, '') === nisnClean);
+        if (byNisn) return byNisn;
+      }
+      if (indukClean) {
+        const byInduk = visibleSiswa.find(s => String(s.noInduk || '').trim() === indukClean);
+        if (byInduk) return byInduk;
+      }
+      if (!namaClean) return null;
+
+      // 1. Exact normalized name match
+      const exact = visibleSiswa.find(s => normalizeNamaForMatch(s.nama) === namaClean);
+      if (exact) return exact;
+
+      // 2. Prefix / abbreviation match (e.g., "AHMAD DAFID KAFABIHI M" <-> "AHMAD DAFID KAFABIHI MAHRUS")
+      const tokens = namaClean.split(' ').filter(Boolean);
+      return visibleSiswa.find(s => {
+        const sNorm = normalizeNamaForMatch(s.nama);
+        if (sNorm.startsWith(namaClean) || namaClean.startsWith(sNorm)) return true;
+        if (tokens.length >= 2) {
+          const sTokens = sNorm.split(' ').filter(Boolean);
+          return tokens[0] === sTokens[0] && tokens[1] === sTokens[1] &&
+            (tokens.length < 3 || !sTokens[2] || sTokens[2].startsWith(tokens[2]) || tokens[2].startsWith(sTokens[2]));
+        }
+        return false;
+      }) || null;
+    }
+
+    function mapShortColToKodeMapel(rawHeader) {
+      const h = String(rawHeader || '').toUpperCase().replace(/\s+/g, ' ').trim();
+      const base = h.replace(/\s*\d+$/, '').trim();
+      if (base === 'PAI' || base === 'PABP') return '100010000';
+      if (base === 'PP' || base === 'PPKN' || base === 'PANCASILA') return '200010000';
+      if (base === 'IND' || base === 'INDO' || base === 'BI' || base.includes('INDONESIA')) return '300110000';
+      if (base === 'MTK' || base === 'MAT' || base.includes('MATEMATIKA')) return '300120000';
+      if (base === 'IPAS' || base === 'IPA') return '300130000';
+      if (base === 'SB' || base === 'SBDP' || base.includes('SENI')) return '300140000';
+      if (base === 'JAWA' || base === 'B JAWA' || base === 'MULOK') return '300150000';
+      if (base === 'B ING' || base === 'BING' || base === 'ING' || base.includes('INGGRIS')) return '300160000';
+      if (base === 'KODING' || base === 'KOD' || base.includes('KODING')) return '300170000';
+      if (base === 'PJOK' || base === 'PJO' || base === 'OR') return '200020000';
+      return '';
+    }
+
+    function importExcelKatrol(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          const visibleSiswa = getVisibleSiswa();
+          if (!visibleSiswa.length) {
+            showToast('Belum ada data siswa di kelas ini.', 'warning');
+            event.target.value = '';
+            return;
+          }
+
+          // Cek Format A: Rekapitulasi Multi-Mapel (punya baris section NILAI ULANGAN HARIAN / NILAI ATS / NILAI ASA)
+          let sectionRowIdx = -1;
+          for (let r = 0; r < Math.min(15, rows.length); r++) {
+            const joined = rows[r].map(c => String(c).toUpperCase()).join(' | ');
+            if (joined.includes('NILAI ATS') || joined.includes('NILAI ASA') || joined.includes('SUMATIF HARIAN')) {
+              sectionRowIdx = r;
+              break;
+            }
+          }
+
+          if (sectionRowIdx !== -1 && rows[sectionRowIdx + 1]) {
+            const secRow = rows[sectionRowIdx].map(c => String(c).trim().toUpperCase());
+            const subRow = rows[sectionRowIdx + 1].map(c => String(c).trim().toUpperCase());
+            const colInduk = secRow.findIndex(c => c.includes('INDUK'));
+            const colNisn = secRow.findIndex(c => c.includes('NISN'));
+            const colNama = secRow.findIndex(c => c === 'NAMA' || c.includes('NAMA SISWA'));
+
+            // Tentukan zona tiap kolom: HARIAN, ATS, atau ASA
+            let currentZone = '';
+            const harianCounters = {};
+            const colSpecs = [];
+            const maxCols = Math.max(secRow.length, subRow.length);
+
+            for (let c = 0; c < maxCols; c++) {
+              const s = secRow[c] || '';
+              if (s.includes('HARIAN') || s.includes('SUMATIF')) currentZone = 'HARIAN';
+              else if (s.includes('NILAI ATS') || s === 'ATS') currentZone = 'ATS';
+              else if (s.includes('NILAI ASA') || s === 'ASA') currentZone = 'ASA';
+              else if (s.includes('JUMLAH') || s.includes('TOTAL') || s.includes('RATA')) currentZone = '';
+
+              const sub = subRow[c] || '';
+              const kodeMapel = mapShortColToKodeMapel(sub);
+              if (!kodeMapel || !currentZone) continue;
+
+              if (currentZone === 'HARIAN') {
+                harianCounters[kodeMapel] = (harianCounters[kodeMapel] || 0) + 1;
+                const babIdx = harianCounters[kodeMapel];
+                if (babIdx >= 1 && babIdx <= 10) {
+                  colSpecs.push({ col: c, kodeMapel, field: `sum${babIdx}`, babIdx });
+                }
+              } else if (currentZone === 'ATS') {
+                colSpecs.push({ col: c, kodeMapel, field: 'ats' });
+              } else if (currentZone === 'ASA') {
+                colSpecs.push({ col: c, kodeMapel, field: 'asa' });
+              }
+            }
+
+            let matchedCount = 0;
+            const touchedMapels = new Set();
+            const maxBabPerMapel = {};
+
+            for (let r = sectionRowIdx + 2; r < rows.length; r++) {
+              const row = rows[r];
+              const namaVal = colNama !== -1 ? row[colNama] : '';
+              const indukVal = colInduk !== -1 ? row[colInduk] : '';
+              const nisnVal = colNisn !== -1 ? row[colNisn] : '';
+              if (!namaVal && !indukVal && !nisnVal) continue;
+
+              const siswa = matchSiswaForImport(visibleSiswa, nisnVal, indukVal, namaVal);
+              if (!siswa) continue;
+              matchedCount++;
+
+              colSpecs.forEach(spec => {
+                const raw = row[spec.col];
+                if (raw === '' || raw === null || raw === undefined) return;
+                const num = parseFloat(String(raw).replace(',', '.'));
+                if (isNaN(num)) return;
+                const val = Math.min(100, Math.max(0, num));
+                const rec = getOrInitNilai(spec.kodeMapel, siswa.nisn);
+                rec[spec.field] = val;
+                touchedMapels.add(spec.kodeMapel);
+                if (spec.babIdx && val > 0) {
+                  maxBabPerMapel[spec.kodeMapel] = Math.max(maxBabPerMapel[spec.kodeMapel] || 3, spec.babIdx);
+                }
+              });
+            }
+
+            if (matchedCount === 0) {
+              showToast('Tidak ada nama/NISN siswa yang cocok dengan daftar kelas aktif.', 'warning');
+              event.target.value = '';
+              return;
+            }
+
+            // Hitung ulang nilai murni & akhir untuk semua mapel yang terupdate
+            if (!appState.activeBabs) appState.activeBabs = {};
+            touchedMapels.forEach(km => {
+              const maxB = maxBabPerMapel[km] || 3;
+              appState.activeBabs[km] = Array.from({ length: maxB }, (_, i) => i + 1);
+              const activeBabs = getActiveBabs(km);
+              visibleSiswa.forEach(s => {
+                const rec = getOrInitNilai(km, s.nisn);
+                const hArr = activeBabs.map(b => rec[`sum${b}`]).filter(v => Number(v) > 0);
+                const rataH = hArr.length > 0 ? hArr.reduce((a, b) => a + Number(b), 0) / hArr.length : 0;
+                const murni = (rataH * 0.60) + (Number(rec.ats || 0) * 0.20) + (Number(rec.asa || 0) * 0.20);
+                rec.rataHarian = Number(rataH.toFixed(1));
+                rec.nilaiMurni = Number(murni.toFixed(1));
+                rec.nilaiAkhir = Math.round(murni);
+              });
+            });
+
+            renderKatrolView();
+            syncBackend('saveNilaiList', appState.nilai, `Berhasil mengimpor nilai Excel untuk ${matchedCount} siswa (${touchedMapels.size} mapel)!`);
+            event.target.value = '';
+            return;
+          }
+
+          // Cek Format B: Excel Per Mapel (Template / Export Excel Sisipan)
+          const kodeMapel = document.getElementById('katrol-filter-mapel').value;
+          let headerIdx = -1;
+          for (let r = 0; r < Math.min(15, rows.length); r++) {
+            const up = rows[r].map(c => String(c).trim().toUpperCase());
+            if (up.some(c => c.includes('NAMA') || c === 'NISN')) {
+              headerIdx = r;
+              break;
+            }
+          }
+          if (headerIdx === -1) {
+            showToast('Format header Excel tidak dikenali. Pastikan ada kolom Nama / NISN.', 'warning');
+            event.target.value = '';
+            return;
+          }
+
+          const hdr = rows[headerIdx].map(c => String(c).trim().toUpperCase());
+          const colInduk = hdr.findIndex(c => c.includes('INDUK'));
+          const colNisn = hdr.findIndex(c => c.includes('NISN'));
+          const colNama = hdr.findIndex(c => c.includes('NAMA'));
+          const colAts = hdr.findIndex(c => c === 'ATS' || c.startsWith('ATS ') || c === 'PTS' || c === 'UTS');
+          const colAsa = hdr.findIndex(c => c === 'ASA' || c.startsWith('ASA ') || c === 'PAS' || c === 'UAS' || c === 'ASAT');
+
+          const babCols = [];
+          hdr.forEach((h, cIdx) => {
+            const m = h.match(/^(?:BAB|SUM|SUMATIF|UH|HARIAN)\s*(\d+)$/);
+            if (m) {
+              const bNum = Number(m[1]);
+              if (bNum >= 1 && bNum <= 10) babCols.push({ col: cIdx, babNum: bNum });
+            }
+          });
+
+          let matched = 0;
+          const importedBabs = new Set();
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            const siswa = matchSiswaForImport(
+              visibleSiswa,
+              colNisn !== -1 ? row[colNisn] : '',
+              colInduk !== -1 ? row[colInduk] : '',
+              colNama !== -1 ? row[colNama] : ''
+            );
+            if (!siswa) continue;
+            matched++;
+            const rec = getOrInitNilai(kodeMapel, siswa.nisn);
+            babCols.forEach(bc => {
+              const v = parseFloat(String(row[bc.col] || '').replace(',', '.'));
+              if (!isNaN(v)) {
+                rec[`sum${bc.babNum}`] = Math.min(100, Math.max(0, v));
+                if (v > 0) importedBabs.add(bc.babNum);
+              }
+            });
+            if (colAts !== -1) {
+              const v = parseFloat(String(row[colAts] || '').replace(',', '.'));
+              if (!isNaN(v)) rec.ats = Math.min(100, Math.max(0, v));
+            }
+            if (colAsa !== -1) {
+              const v = parseFloat(String(row[colAsa] || '').replace(',', '.'));
+              if (!isNaN(v)) rec.asa = Math.min(100, Math.max(0, v));
+            }
+          }
+
+          if (matched === 0) {
+            showToast('Tidak ada siswa yang cocok di file Excel.', 'warning');
+          } else {
+            if (importedBabs.size > 0) {
+              const cur = getActiveBabs(kodeMapel);
+              appState.activeBabs[kodeMapel] = Array.from(new Set([...cur, ...importedBabs])).sort((a, b) => a - b);
+            }
+            renderKatrolView();
+            syncBackend('saveNilaiList', appState.nilai, `Berhasil mengimpor nilai Excel untuk ${matched} siswa!`);
+          }
+        } catch (err) {
+          showToast('Gagal membaca file Excel nilai: ' + err.message, 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     // ==================== VIEW 4: NILAI e-RAPOR ====================
