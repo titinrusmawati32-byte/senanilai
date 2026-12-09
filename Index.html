@@ -3471,9 +3471,14 @@
           if (sectionRowIdx !== -1 && rows[sectionRowIdx + 1]) {
             const secRow = rows[sectionRowIdx].map(c => String(c).trim().toUpperCase());
             const subRow = rows[sectionRowIdx + 1].map(c => String(c).trim().toUpperCase());
-            const colInduk = secRow.findIndex(c => c.includes('INDUK'));
-            const colNisn = secRow.findIndex(c => c.includes('NISN'));
-            const colNama = secRow.findIndex(c => c === 'NAMA' || c.includes('NAMA SISWA'));
+            const findCol = (pred) => {
+              const i1 = secRow.findIndex(pred);
+              return i1 !== -1 ? i1 : subRow.findIndex(pred);
+            };
+            const colNo = findCol(c => c === 'NO' || c === 'NO.');
+            const colInduk = findCol(c => c.includes('INDUK'));
+            const colNisn = findCol(c => c.includes('NISN'));
+            const colNama = findCol(c => c === 'NAMA' || c.includes('NAMA SISWA'));
 
             // Tentukan zona tiap kolom: HARIAN, ATS, atau ASA
             let currentZone = '';
@@ -3506,17 +3511,30 @@
             }
 
             let matchedCount = 0;
+            let seqIdx = 0;
             const touchedMapels = new Set();
             const maxBabPerMapel = {};
 
             for (let r = sectionRowIdx + 2; r < rows.length; r++) {
               const row = rows[r];
+              const hasAnyGrade = colSpecs.some(spec => {
+                const raw = row[spec.col];
+                return raw !== '' && raw !== null && raw !== undefined && !isNaN(parseFloat(String(raw).replace(',', '.')));
+              });
+              if (!hasAnyGrade) continue;
+
               const namaVal = colNama !== -1 ? row[colNama] : '';
               const indukVal = colInduk !== -1 ? row[colInduk] : '';
               const nisnVal = colNisn !== -1 ? row[colNisn] : '';
-              if (!namaVal && !indukVal && !nisnVal) continue;
+              const noVal = colNo !== -1 ? parseInt(String(row[colNo] || '').trim(), 10) : NaN;
 
-              const siswa = matchSiswaForImport(visibleSiswa, nisnVal, indukVal, namaVal);
+              // Prioritas 1: Cocokkan identitas jika ada; Prioritas 2: Fokus kolom nilai urut baris / NO
+              let siswa = matchSiswaForImport(visibleSiswa, nisnVal, indukVal, namaVal);
+              if (!siswa) {
+                const fallbackIdx = (!isNaN(noVal) && noVal >= 1 && noVal <= visibleSiswa.length) ? (noVal - 1) : seqIdx;
+                siswa = visibleSiswa[fallbackIdx] || null;
+              }
+              seqIdx++;
               if (!siswa) continue;
               matchedCount++;
 
@@ -3569,18 +3587,19 @@
           let headerIdx = -1;
           for (let r = 0; r < Math.min(15, rows.length); r++) {
             const up = rows[r].map(c => String(c).trim().toUpperCase());
-            if (up.some(c => c.includes('NAMA') || c === 'NISN')) {
+            if (up.some(c => c.includes('NAMA') || c === 'NISN' || /^(?:BAB|SUM|SUMATIF|UH|HARIAN)\s*\d+$/.test(c) || c === 'ATS' || c === 'ASA')) {
               headerIdx = r;
               break;
             }
           }
           if (headerIdx === -1) {
-            showToast('Format header Excel tidak dikenali. Pastikan ada kolom Nama / NISN.', 'warning');
+            showToast('Format header kolom nilai Excel tidak dikenali.', 'warning');
             event.target.value = '';
             return;
           }
 
           const hdr = rows[headerIdx].map(c => String(c).trim().toUpperCase());
+          const colNo = hdr.findIndex(c => c === 'NO' || c === 'NO.');
           const colInduk = hdr.findIndex(c => c.includes('INDUK'));
           const colNisn = hdr.findIndex(c => c.includes('NISN'));
           const colNama = hdr.findIndex(c => c.includes('NAMA'));
@@ -3597,15 +3616,27 @@
           });
 
           let matched = 0;
+          let seqIdxB = 0;
           const importedBabs = new Set();
           for (let r = headerIdx + 1; r < rows.length; r++) {
             const row = rows[r];
-            const siswa = matchSiswaForImport(
+            const hasGradeB = babCols.some(bc => !isNaN(parseFloat(String(row[bc.col] || '').replace(',', '.')))) ||
+              (colAts !== -1 && !isNaN(parseFloat(String(row[colAts] || '').replace(',', '.')))) ||
+              (colAsa !== -1 && !isNaN(parseFloat(String(row[colAsa] || '').replace(',', '.'))));
+            if (!hasGradeB) continue;
+
+            let siswa = matchSiswaForImport(
               visibleSiswa,
               colNisn !== -1 ? row[colNisn] : '',
               colInduk !== -1 ? row[colInduk] : '',
               colNama !== -1 ? row[colNama] : ''
             );
+            if (!siswa) {
+              const noValB = colNo !== -1 ? parseInt(String(row[colNo] || '').trim(), 10) : NaN;
+              const fallbackIdx = (!isNaN(noValB) && noValB >= 1 && noValB <= visibleSiswa.length) ? (noValB - 1) : seqIdxB;
+              siswa = visibleSiswa[fallbackIdx] || null;
+            }
+            seqIdxB++;
             if (!siswa) continue;
             matched++;
             const rec = getOrInitNilai(kodeMapel, siswa.nisn);
