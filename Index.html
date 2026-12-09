@@ -1918,7 +1918,14 @@
     }
 
     // ==================== PERSISTENCE (LOCAL / GAS BACKEND) ====================
-    function saveLocalState() {
+    let localEditEpoch = 0;
+    let lastLocalEditAt = 0;
+
+    function saveLocalState(fromCloud = false) {
+      if (!fromCloud) {
+        localEditEpoch++;
+        lastLocalEditAt = Date.now();
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {}
@@ -1974,7 +1981,7 @@
         appState.mapel.push({ kode: '200020000', nama: 'PJOK', singkat: 'PJOK', kktp: 70, jenjang: 'SD' });
       }
       lastSyncedSignature = getStateSignature(appState);
-      saveLocalState();
+      saveLocalState(true);
       return true;
     }
 
@@ -2010,13 +2017,15 @@
       if (!isGasApiMode() || !currentUser || isAutoSyncing) return;
       if (document.visibilityState !== 'visible' && !force) return;
       if (Object.keys(syncTimers).length > 0) return;
+      if (!force && (Date.now() - lastLocalEditAt < 10000)) return;
       const activeTag = document.activeElement ? document.activeElement.tagName : '';
       if (!force && (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT')) return;
 
       isAutoSyncing = true;
+      const startEpoch = localEditEpoch;
       try {
         const data = await callGasApi('getInitialData');
-        if (!data || Object.keys(syncTimers).length > 0) return;
+        if (!data || Object.keys(syncTimers).length > 0 || localEditEpoch !== startEpoch) return;
         const incomingSig = getStateSignature(data);
         const currentSig = getStateSignature(appState);
         if (incomingSig && incomingSig !== currentSig && incomingSig !== lastSyncedSignature) {
@@ -3842,15 +3851,15 @@
       } else {
         rec.statusTP[tpId] = next;
       }
-      saveLocalState();
       renderERaporView();
+      syncBackend('saveNilaiList', appState.nilai, null);
     }
 
     function updateERaporFinalScore(kodeMapel, nisn, val) {
       const rec = getOrInitNilai(kodeMapel, nisn);
       rec.nilaiAkhir = Math.min(100, Math.max(0, Number(val) || 0));
-      saveLocalState();
       renderERaporView();
+      syncBackend('saveNilaiList', appState.nilai, null);
     }
 
     function autoFillTPCapaian() {
