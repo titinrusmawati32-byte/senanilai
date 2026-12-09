@@ -66,6 +66,9 @@
   <!-- SheetJS dengan dukungan Styling (xlsx-js-style) untuk Import & Export Excel -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
+  <!-- Three.js (Deferred agar tidak memperlambat Login) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
   <!-- Dynamic PWA Manifest Link (diisi via JS Data URI agar jalan di GAS) -->
   <link id="pwa-manifest" rel="manifest" href="" />
 
@@ -949,6 +952,19 @@
                     </div>
                     <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
                   </button>
+
+                  <button type="button" onclick="openERaporPortal()" class="w-full p-3.5 rounded-xl hero-gradient hover:opacity-95 text-[#FBE4D8] shadow-md flex items-center justify-between transition text-left">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-9 h-9 rounded-lg bg-[#FBE4D8]/20 text-[#FBE4D8] flex items-center justify-center shrink-0">
+                        <i data-lucide="globe" class="w-4 h-4"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-white">Buka Portal e-Rapor Lembaga</div>
+                        <div id="dash-erapor-url-preview" class="text-[11px] text-[#DFB6B2] truncate">senapati.erapormuapp.my.id</div>
+                      </div>
+                    </div>
+                    <i data-lucide="external-link" class="w-4 h-4 text-[#FBE4D8] shrink-0"></i>
+                  </button>
                 </div>
               </div>
 
@@ -1220,6 +1236,56 @@
 
         <!-- ==================== VIEW 4: NILAI e-RAPOR ==================== -->
         <section id="view-erapor" class="page-view hidden space-y-5 animate-fade">
+          <!-- Portal Resmi e-Rapor Lembaga (3D Three.js Interactive Banner) -->
+          <div id="erapor-portal-3d-card" class="rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-[#DFB6B2]/25 hero-gradient text-[#FBE4D8]">
+            <canvas id="erapor-portal-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1.5 min-w-0">
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold backdrop-blur-md bg-[#FBE4D8]/15 border border-[#DFB6B2]/35 text-[#FBE4D8]">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>PORTAL RESMI e-RAPOR • 3D INTERAKTIF</span>
+                </div>
+                <h3 class="text-lg sm:text-xl font-black tracking-tight text-white">
+                  <span id="erapor-portal-school-name">SDN SUMBEREJO 04</span> • e-Rapor SD
+                </h3>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-mono max-w-full backdrop-blur-md bg-[#190019]/50 border border-[#DFB6B2]/30 text-[#DFB6B2]">
+                  <i data-lucide="link-2" class="w-3.5 h-3.5 text-[#FBE4D8] shrink-0"></i>
+                  <span id="erapor-portal-url-text" class="truncate">https://senapati.erapormuapp.my.id/dashboard/admin</span>
+                  <button type="button" id="erapor-copy-url-btn" onclick="copyERaporPortalUrl()"
+                    class="px-2 py-0.5 rounded-md text-[11px] font-sans font-bold bg-[#FBE4D8]/20 hover:bg-[#FBE4D8]/30 text-[#FBE4D8] transition shrink-0">
+                    Salin
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
+                <button type="button" onclick="openERaporPortal()"
+                  class="px-5 py-3 rounded-2xl bg-[#FBE4D8] hover:bg-[#DFB6B2] text-[#190019] text-xs sm:text-sm font-extrabold shadow-xl transition transform hover:scale-[1.03] flex items-center justify-center gap-2">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span>Buka Portal e-Rapor</span>
+                </button>
+                <span class="text-[11px] text-[#DFB6B2]">Terbuka di tab baru • Gerakkan kursor untuk efek 3D</span>
+              </div>
+            </div>
+
+            <!-- 3-Step Workflow Strip -->
+            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-[#DFB6B2]/20 text-xs">
+              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
+                <div class="font-extrabold text-[#FBE4D8]">1. Export Excel</div>
+                <div class="text-[11px] text-[#DFB6B2]">Unduh f_tp &amp; f_nilai di sini</div>
+              </div>
+              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
+                <div class="font-extrabold text-[#FBE4D8]">2. Buka Portal</div>
+                <div class="text-[11px] text-[#DFB6B2]">Klik tombol Buka Portal e-Rapor</div>
+              </div>
+              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
+                <div class="font-extrabold text-[#FBE4D8]">3. Import Nilai</div>
+                <div class="text-[11px] text-[#DFB6B2]">Unggah file Excel ke e-Rapor</div>
+              </div>
+            </div>
+          </div>
+
           <!-- Header Controls -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-3">
@@ -1473,6 +1539,10 @@
                   <label class="block text-xs font-bold text-slate-500 mb-1">Nama Wali Kelas / Guru</label>
                   <input id="cfg-wali" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none" />
                 </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-500 mb-1">URL Portal e-Rapor Lembaga</label>
+                  <input id="cfg-erapor-url" type="url" placeholder="https://senapati.erapormuapp.my.id/dashboard/admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono outline-none focus:ring-2 focus:ring-[#522B5B]" />
+                </div>
               </div>
               <button onclick="saveSchoolConfig()" class="mt-5 px-6 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-sm shadow-md transition">
                 Simpan Pengaturan
@@ -1584,7 +1654,8 @@
         tahunAjaran: '2026/2027',
         semester: '1',
         fase: 'C',
-        waliKelas: 'Guru Kelas 6A'
+        waliKelas: 'Guru Kelas 6A',
+        eraporUrl: 'https://senapati.erapormuapp.my.id/dashboard/admin'
       },
       mapel: [
         { kode: '200010000', nama: 'Pendidikan Pancasila', singkat: 'PP', kktp: 67, jenjang: 'SD' },
@@ -2583,6 +2654,7 @@
       const allowedTpCount = appState.tp.filter(t => allowedMapelSet.has(t.kodeMapel)).length;
 
       document.getElementById('hero-school-info').textContent = `${cfg.namaSekolah} • ${getActiveKelasLabel()} • ${cfg.tahunAjaran}`;
+      updateERaporPortalUI();
       document.getElementById('kpi-siswa').textContent = visibleSiswa.length;
       document.getElementById('kpi-mapel-tp').textContent = allowedMapels.length;
       document.getElementById('kpi-tp-sub').textContent = `${allowedTpCount} Tujuan Pembelajaran`;
@@ -3860,6 +3932,236 @@
     }
 
     // ==================== VIEW 4: NILAI e-RAPOR ====================
+    const DEFAULT_ERAPOR_URL = 'https://senapati.erapormuapp.my.id/dashboard/admin';
+    let eraporPortal3DInited = false;
+
+    function getERaporPortalUrl() {
+      const url = appState && appState.config && appState.config.eraporUrl ? String(appState.config.eraporUrl).trim() : '';
+      return url || DEFAULT_ERAPOR_URL;
+    }
+
+    function updateERaporPortalUI() {
+      const url = getERaporPortalUrl();
+      const school = (appState && appState.config && appState.config.namaSekolah) || 'SDN SUMBEREJO 04';
+      const urlEl = document.getElementById('erapor-portal-url-text');
+      const schoolEl = document.getElementById('erapor-portal-school-name');
+      const dashEl = document.getElementById('dash-erapor-url-preview');
+      if (urlEl) urlEl.textContent = url;
+      if (schoolEl) schoolEl.textContent = school.toUpperCase();
+      if (dashEl) dashEl.textContent = url.replace(/^https?:\/\//i, '');
+    }
+
+    function openERaporPortal() {
+      const url = getERaporPortalUrl();
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyERaporPortalUrl() {
+      const url = getERaporPortalUrl();
+      const btn = document.getElementById('erapor-copy-url-btn');
+      const done = () => {
+        if (btn) {
+          btn.textContent = 'Tersalin ✓';
+          setTimeout(() => { btn.textContent = 'Salin'; }, 1600);
+        }
+        showToast('URL Portal e-Rapor berhasil disalin!', 'success');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => {
+          showToast(url, 'info');
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        ta.remove();
+      }
+    }
+
+    function initERaporPortal3D() {
+      if (eraporPortal3DInited) return;
+      const card = document.getElementById('erapor-portal-3d-card');
+      const canvas = document.getElementById('erapor-portal-3d-canvas');
+      if (!card || !canvas) return;
+      eraporPortal3DInited = true;
+
+      let mx = 0, my = 0;
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      });
+      card.addEventListener('pointerleave', () => { mx = 0; my = 0; });
+
+      const isViewVisible = () => {
+        const sec = document.getElementById('view-erapor');
+        return !!(sec && !sec.classList.contains('hidden'));
+      };
+
+      // Mode 1: Three.js WebGL Real-Time 3D Engine
+      if (typeof window.THREE !== 'undefined') {
+        try {
+          const THREE = window.THREE;
+          const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(45, 2, 0.1, 100);
+          camera.position.set(0, 0, 7.5);
+
+          const group = new THREE.Group();
+          group.position.set(1.8, 0.15, 0);
+          scene.add(group);
+
+          // Main Floating Wireframe Octahedron Crystal
+          const mainGeo = new THREE.OctahedronGeometry(1.15, 0);
+          const mainMat = new THREE.MeshBasicMaterial({ color: 0xFBE4D8, wireframe: true, transparent: true, opacity: 0.45 });
+          const mainCrystal = new THREE.Mesh(mainGeo, mainMat);
+          group.add(mainCrystal);
+
+          // Secondary Floating Crystal on Left
+          const subGeo = new THREE.OctahedronGeometry(0.65, 0);
+          const subMat = new THREE.MeshBasicMaterial({ color: 0xDFB6B2, wireframe: true, transparent: true, opacity: 0.3 });
+          const subCrystal = new THREE.Mesh(subGeo, subMat);
+          subCrystal.position.set(-4.2, -0.35, -0.8);
+          group.add(subCrystal);
+
+          // Dual Tilted Orbit Rings
+          const ring1 = new THREE.Mesh(
+            new THREE.TorusGeometry(1.85, 0.022, 12, 64),
+            new THREE.MeshBasicMaterial({ color: 0xFBE4D8, transparent: true, opacity: 0.35 })
+          );
+          ring1.rotation.x = 1.15;
+          group.add(ring1);
+
+          const ring2 = new THREE.Mesh(
+            new THREE.TorusGeometry(2.55, 0.016, 12, 72),
+            new THREE.MeshBasicMaterial({ color: 0xDFB6B2, transparent: true, opacity: 0.24 })
+          );
+          ring2.rotation.x = 1.35;
+          ring2.rotation.y = 0.4;
+          group.add(ring2);
+
+          // 3D Starfield Particles
+          const pCount = 48;
+          const pos = new Float32Array(pCount * 3);
+          for (let i = 0; i < pCount; i++) {
+            pos[i * 3] = (Math.random() - 0.5) * 14;
+            pos[i * 3 + 1] = (Math.random() - 0.5) * 6;
+            pos[i * 3 + 2] = (Math.random() - 0.5) * 5;
+          }
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          const stars = new THREE.Points(
+            pGeo,
+            new THREE.PointsMaterial({ color: 0xFBE4D8, size: 0.08, transparent: true, opacity: 0.65 })
+          );
+          scene.add(stars);
+
+          const syncSize = () => {
+            const w = card.clientWidth || 640;
+            const h = card.clientHeight || 220;
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+          };
+          syncSize();
+          if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncSize).observe(card);
+          else window.addEventListener('resize', syncSize);
+
+          let t = 0;
+          const animateThree = () => {
+            requestAnimationFrame(animateThree);
+            if (!isViewVisible()) return;
+            t += 0.014;
+            mainCrystal.rotation.x = t * 0.7;
+            mainCrystal.rotation.y = t * 0.95;
+            mainCrystal.position.y = Math.sin(t * 1.4) * 0.16;
+            subCrystal.rotation.x = -t * 0.8;
+            subCrystal.rotation.y = t * 0.65;
+            subCrystal.position.y = -0.35 + Math.cos(t * 1.2) * 0.14;
+            ring1.rotation.z = t * 0.45;
+            ring2.rotation.z = -t * 0.32;
+            stars.rotation.y = t * 0.08;
+            camera.position.x += (mx * 0.55 - camera.position.x) * 0.06;
+            camera.position.y += (-my * 0.35 - camera.position.y) * 0.06;
+            camera.lookAt(0, 0, 0);
+            renderer.render(scene, camera);
+          };
+          requestAnimationFrame(animateThree);
+          return;
+        } catch (e) {
+          // Fallback gracefully to 2D Canvas 3D below
+        }
+      }
+
+      // Mode 2: Lightweight 2D Canvas 3D Fallback
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const syncFallbackSize = () => {
+        const r = card.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = (r.width || 640) * dpr;
+        canvas.height = (r.height || 220) * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      syncFallbackSize();
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncFallbackSize).observe(card);
+      else window.addEventListener('resize', syncFallbackSize);
+
+      const particles = Array.from({ length: 28 }, () => ({
+        x: (Math.random() - 0.5) * 680,
+        y: (Math.random() - 0.5) * 240,
+        z: (Math.random() - 0.5) * 160,
+        r: Math.random() * 1.8 + 0.7
+      }));
+      const proj = (x, y, z, cx, cy, rx, ry) => {
+        const cosY = Math.cos(ry), sinY = Math.sin(ry), cosX = Math.cos(rx), sinX = Math.sin(rx);
+        const x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
+        const y2 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
+        const s = 380 / (380 + z2 + 160);
+        return { x: cx + x1 * s, y: cy + y2 * s };
+      };
+      const drawOcta = (cx, cy, cz, sz, rx, ry, ox, oy, col) => {
+        const pts = [[0,-sz,0],[sz,0,0],[0,0,sz],[-sz,0,0],[0,0,-sz],[0,sz,0]].map(([vx,vy,vz]) => proj(vx+cx, vy+cy, vz+cz, ox, oy, rx, ry));
+        const edges = [[0,1],[0,2],[0,3],[0,4],[5,1],[5,2],[5,3],[5,4],[1,2],[2,3],[3,4],[4,1]];
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.25;
+        edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); ctx.stroke(); });
+      };
+      let t = 0;
+      const animateFallback = () => {
+        requestAnimationFrame(animateFallback);
+        if (!isViewVisible()) return;
+        const w = card.clientWidth, h = card.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        t += 0.018;
+        const ox = w * 0.68 + mx * 14, oy = h * 0.44 + my * 10;
+        particles.forEach(p => {
+          const a = 0.25 + 0.3 * Math.sin(t * 1.8 + p.x);
+          ctx.beginPath();
+          ctx.arc(w * 0.5 + p.x + mx * (p.z * 0.16), h * 0.5 + p.y + my * (p.z * 0.16), p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(251, 228, 216, ${a.toFixed(2)})`;
+          ctx.fill();
+        });
+        [58, 86].forEach((rad, idx) => {
+          ctx.beginPath();
+          for (let a = 0; a <= Math.PI * 2 + 0.12; a += 0.14) {
+            const p = proj(Math.cos(a) * rad, Math.sin(a) * (rad * 0.35), Math.sin(a) * rad, ox, oy, 0.4 + my * 0.25, t * (idx ? -0.6 : 0.8));
+            a === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+          }
+          ctx.strokeStyle = idx === 0 ? 'rgba(251, 228, 216, 0.38)' : 'rgba(223, 182, 178, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+        drawOcta(0, Math.sin(t) * 6, 0, 26, t * 0.9, t * 1.1, ox, oy, 'rgba(251, 228, 216, 0.55)');
+      };
+      requestAnimationFrame(animateFallback);
+    }
+
     function getFNilaiMetaKey(kodeMapel) {
       const kls = String(getActiveKelasLabel() || '').trim().toUpperCase();
       return `${kodeMapel}_${kls}`;
@@ -3904,6 +4206,8 @@
     }
 
     function renderERaporView() {
+      updateERaporPortalUI();
+      initERaporPortal3D();
       const kodeMapel = document.getElementById('erapor-filter-mapel').value;
       const meta = getActiveFNilaiMeta(kodeMapel);
       const tpList = getERaporTPList(kodeMapel);
@@ -4704,6 +5008,8 @@
       document.getElementById('cfg-tahun').value = appState.config.tahunAjaran;
       document.getElementById('cfg-semester').value = appState.config.semester;
       document.getElementById('cfg-wali').value = appState.config.waliKelas;
+      const cfgEraporEl = document.getElementById('cfg-erapor-url');
+      if (cfgEraporEl) cfgEraporEl.value = getERaporPortalUrl();
 
       const usersPane = document.getElementById('master-pane-users');
       if (usersPane && !usersPane.classList.contains('hidden')) {
@@ -4855,7 +5161,12 @@
       appState.config.tahunAjaran = document.getElementById('cfg-tahun').value.trim() || '2026/2027';
       appState.config.semester = document.getElementById('cfg-semester').value;
       appState.config.waliKelas = document.getElementById('cfg-wali').value.trim() || 'Guru Kelas';
-      syncBackend('saveConfig', appState.config, 'Identitas sekolah berhasil disimpan!');
+      const eraporInput = document.getElementById('cfg-erapor-url');
+      if (eraporInput) {
+        appState.config.eraporUrl = eraporInput.value.trim() || DEFAULT_ERAPOR_URL;
+      }
+      updateERaporPortalUI();
+      syncBackend('saveConfig', appState.config, 'Identitas sekolah & URL e-Rapor berhasil disimpan!');
     }
 
     // ==================== BACKUP & RESTORE JSON ====================
