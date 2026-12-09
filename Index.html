@@ -1415,11 +1415,16 @@
             </div>
 
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-              <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                 <span class="text-sm font-bold">Daftar Pengguna (<span id="users-count-label">0</span>)</span>
-                <button onclick="saveUsersToBackend()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
-                  <i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan</span>
-                </button>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="syncUsersFromCloud(true)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200 text-xs font-bold flex items-center gap-1.5 border border-indigo-200/70 dark:border-indigo-800 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Muat Ulang Database</span>
+                  </button>
+                  <button onclick="saveUsersToBackend()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan</span>
+                  </button>
+                </div>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
@@ -4493,9 +4498,32 @@
         btn.className = base + (adminOnly ? ' admin-only-tab' : '') + (adminOnly && !isAdmin ? ' hidden' : '');
       });
 
-      if (tab === 'users') renderUsersView();
+      if (tab === 'users') {
+        renderUsersView();
+        syncUsersFromCloud(false);
+      }
       if (tab === 'template') renderAdminTemplateStatus();
       lucide.createIcons();
+    }
+
+    async function syncUsersFromCloud(showNotify = true) {
+      if (!isGasApiMode()) {
+        if (showNotify) showToast('Mode preview aktif: data pengguna dibaca dari cache lokal.', 'info');
+        return;
+      }
+      try {
+        if (showNotify) setLoading(true, 'Memuat daftar pengguna dari Google Sheets...');
+        const data = await callGasApi('getInitialData');
+        if (data) {
+          applyIncomingCloudData(data);
+          renderUsersView();
+          if (showNotify) showToast(`Berhasil memuat ${appState.users ? appState.users.length : 0} pengguna dari Google Sheets!`, 'success');
+        }
+      } catch (err) {
+        if (showNotify) showToast('Gagal memuat pengguna: ' + err.message, 'error');
+      } finally {
+        if (showNotify) setLoading(false);
+      }
     }
 
     // ==================== KELOLA PENGGUNA (ADMIN) ====================
@@ -4676,6 +4704,11 @@
       document.getElementById('cfg-tahun').value = appState.config.tahunAjaran;
       document.getElementById('cfg-semester').value = appState.config.semester;
       document.getElementById('cfg-wali').value = appState.config.waliKelas;
+
+      const usersPane = document.getElementById('master-pane-users');
+      if (usersPane && !usersPane.classList.contains('hidden')) {
+        renderUsersView();
+      }
 
       lucide.createIcons();
     }
