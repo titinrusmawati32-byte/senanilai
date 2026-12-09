@@ -952,19 +952,6 @@
                     </div>
                     <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
                   </button>
-
-                  <button type="button" onclick="openERaporPortal()" class="w-full p-3.5 rounded-xl hero-gradient hover:opacity-95 text-[#FBE4D8] shadow-md flex items-center justify-between transition text-left">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <div class="w-9 h-9 rounded-lg bg-[#FBE4D8]/20 text-[#FBE4D8] flex items-center justify-center shrink-0">
-                        <i data-lucide="globe" class="w-4 h-4"></i>
-                      </div>
-                      <div class="min-w-0">
-                        <div class="text-xs font-extrabold text-white">Buka Portal e-Rapor Lembaga</div>
-                        <div id="dash-erapor-url-preview" class="text-[11px] text-[#DFB6B2] truncate">senapati.erapormuapp.my.id</div>
-                      </div>
-                    </div>
-                    <i data-lucide="external-link" class="w-4 h-4 text-[#FBE4D8] shrink-0"></i>
-                  </button>
                 </div>
               </div>
 
@@ -976,6 +963,56 @@
                   <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i> Restore
                   <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
                 </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Portal Resmi e-Rapor Lembaga (3D Three.js Interactive Banner) -->
+          <div id="erapor-portal-3d-card" class="rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-[#DFB6B2]/25 hero-gradient text-[#FBE4D8]">
+            <canvas id="erapor-portal-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1.5 min-w-0">
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold backdrop-blur-md bg-[#FBE4D8]/15 border border-[#DFB6B2]/35 text-[#FBE4D8]">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>PORTAL RESMI e-RAPOR • 3D INTERAKTIF</span>
+                </div>
+                <h3 class="text-lg sm:text-xl font-black tracking-tight text-white">
+                  <span id="erapor-portal-school-name">SDN SUMBEREJO 04</span> • e-Rapor SD
+                </h3>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-mono max-w-full backdrop-blur-md bg-[#190019]/50 border border-[#DFB6B2]/30 text-[#DFB6B2]">
+                  <i data-lucide="link-2" class="w-3.5 h-3.5 text-[#FBE4D8] shrink-0"></i>
+                  <span id="erapor-portal-url-text" class="truncate">https://senapati.erapormuapp.my.id/dashboard/admin</span>
+                  <button type="button" id="erapor-copy-url-btn" onclick="copyERaporPortalUrl()"
+                    class="px-2 py-0.5 rounded-md text-[11px] font-sans font-bold bg-[#FBE4D8]/20 hover:bg-[#FBE4D8]/30 text-[#FBE4D8] transition shrink-0">
+                    Salin
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
+                <button type="button" onclick="openERaporPortal()"
+                  class="px-5 py-3 rounded-2xl bg-[#FBE4D8] hover:bg-[#DFB6B2] text-[#190019] text-xs sm:text-sm font-extrabold shadow-xl transition transform hover:scale-[1.03] flex items-center justify-center gap-2">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span>Buka Portal e-Rapor</span>
+                </button>
+                <span class="text-[11px] text-[#DFB6B2]">Terbuka di tab baru • Gerakkan kursor untuk efek 3D</span>
+              </div>
+            </div>
+
+            <!-- 3-Step Workflow Strip -->
+            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-[#DFB6B2]/20 text-xs">
+              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
+                <div class="font-extrabold text-[#FBE4D8]">1. Export Excel</div>
+                <div class="text-[11px] text-[#DFB6B2]">Unduh f_tp &amp; f_nilai di sini</div>
+              </div>
+              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
+                <div class="font-extrabold text-[#FBE4D8]">2. Buka Portal</div>
+                <div class="text-[11px] text-[#DFB6B2]">Klik tombol Buka Portal e-Rapor</div>
+              </div>
+              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
+                <div class="font-extrabold text-[#FBE4D8]">3. Import Nilai</div>
+                <div class="text-[11px] text-[#DFB6B2]">Unggah file Excel ke e-Rapor</div>
               </div>
             </div>
           </div>
@@ -1236,56 +1273,6 @@
 
         <!-- ==================== VIEW 4: NILAI e-RAPOR ==================== -->
         <section id="view-erapor" class="page-view hidden space-y-5 animate-fade">
-          <!-- Portal Resmi e-Rapor Lembaga (3D Three.js Interactive Banner) -->
-          <div id="erapor-portal-3d-card" class="rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-[#DFB6B2]/25 hero-gradient text-[#FBE4D8]">
-            <canvas id="erapor-portal-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div class="space-y-1.5 min-w-0">
-                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold backdrop-blur-md bg-[#FBE4D8]/15 border border-[#DFB6B2]/35 text-[#FBE4D8]">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>PORTAL RESMI e-RAPOR • 3D INTERAKTIF</span>
-                </div>
-                <h3 class="text-lg sm:text-xl font-black tracking-tight text-white">
-                  <span id="erapor-portal-school-name">SDN SUMBEREJO 04</span> • e-Rapor SD
-                </h3>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-mono max-w-full backdrop-blur-md bg-[#190019]/50 border border-[#DFB6B2]/30 text-[#DFB6B2]">
-                  <i data-lucide="link-2" class="w-3.5 h-3.5 text-[#FBE4D8] shrink-0"></i>
-                  <span id="erapor-portal-url-text" class="truncate">https://senapati.erapormuapp.my.id/dashboard/admin</span>
-                  <button type="button" id="erapor-copy-url-btn" onclick="copyERaporPortalUrl()"
-                    class="px-2 py-0.5 rounded-md text-[11px] font-sans font-bold bg-[#FBE4D8]/20 hover:bg-[#FBE4D8]/30 text-[#FBE4D8] transition shrink-0">
-                    Salin
-                  </button>
-                </div>
-              </div>
-
-              <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
-                <button type="button" onclick="openERaporPortal()"
-                  class="px-5 py-3 rounded-2xl bg-[#FBE4D8] hover:bg-[#DFB6B2] text-[#190019] text-xs sm:text-sm font-extrabold shadow-xl transition transform hover:scale-[1.03] flex items-center justify-center gap-2">
-                  <i data-lucide="external-link" class="w-4 h-4"></i>
-                  <span>Buka Portal e-Rapor</span>
-                </button>
-                <span class="text-[11px] text-[#DFB6B2]">Terbuka di tab baru • Gerakkan kursor untuk efek 3D</span>
-              </div>
-            </div>
-
-            <!-- 3-Step Workflow Strip -->
-            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-[#DFB6B2]/20 text-xs">
-              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
-                <div class="font-extrabold text-[#FBE4D8]">1. Export Excel</div>
-                <div class="text-[11px] text-[#DFB6B2]">Unduh f_tp &amp; f_nilai di sini</div>
-              </div>
-              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
-                <div class="font-extrabold text-[#FBE4D8]">2. Buka Portal</div>
-                <div class="text-[11px] text-[#DFB6B2]">Klik tombol Buka Portal e-Rapor</div>
-              </div>
-              <div class="rounded-xl px-3 py-2 backdrop-blur-sm bg-[#190019]/35">
-                <div class="font-extrabold text-[#FBE4D8]">3. Import Nilai</div>
-                <div class="text-[11px] text-[#DFB6B2]">Unggah file Excel ke e-Rapor</div>
-              </div>
-            </div>
-          </div>
-
           <!-- Header Controls -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-3">
@@ -2655,6 +2642,7 @@
 
       document.getElementById('hero-school-info').textContent = `${cfg.namaSekolah} • ${getActiveKelasLabel()} • ${cfg.tahunAjaran}`;
       updateERaporPortalUI();
+      initERaporPortal3D();
       document.getElementById('kpi-siswa').textContent = visibleSiswa.length;
       document.getElementById('kpi-mapel-tp').textContent = allowedMapels.length;
       document.getElementById('kpi-tp-sub').textContent = `${allowedTpCount} Tujuan Pembelajaran`;
@@ -3997,7 +3985,7 @@
       card.addEventListener('pointerleave', () => { mx = 0; my = 0; });
 
       const isViewVisible = () => {
-        const sec = document.getElementById('view-erapor');
+        const sec = document.getElementById('view-dashboard');
         return !!(sec && !sec.classList.contains('hidden'));
       };
 
@@ -4206,8 +4194,6 @@
     }
 
     function renderERaporView() {
-      updateERaporPortalUI();
-      initERaporPortal3D();
       const kodeMapel = document.getElementById('erapor-filter-mapel').value;
       const meta = getActiveFNilaiMeta(kodeMapel);
       const tpList = getERaporTPList(kodeMapel);
