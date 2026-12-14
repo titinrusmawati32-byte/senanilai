@@ -1077,14 +1077,15 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+              <span id="katrol-sync-status" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">Tersimpan</span>
               <label class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center gap-1.5 cursor-pointer transition">
                 <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                 <span>Upload Excel Nilai</span>
                 <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcelKatrol(event)" />
               </label>
-              <button onclick="saveAllNilaiToBackend()" class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition">
+              <button id="btn-save-katrol" type="button" onclick="saveAllNilaiToBackend()" class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition disabled:opacity-60 disabled:cursor-wait">
                 <i data-lucide="save" class="w-4 h-4"></i>
-                <span>Simpan & Sinkron e-Rapor</span>
+                <span>Simpan &amp; Sinkron e-Rapor</span>
               </button>
               <button onclick="exportExcelKatrol()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
@@ -1239,12 +1240,13 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+              <span id="erapor-sync-status" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">Tersimpan</span>
               <label id="admin-import-fnilai-btn" class="hidden px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition" title="Unggah file format nilai (f_nilai) dari e-Rapor (Khusus Admin)">
                 <i data-lucide="upload" class="w-4 h-4"></i>
                 <span>Import Template f_nilai (Admin)</span>
                 <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTemplateFNilai(event)" />
               </label>
-              <button onclick="saveAllNilaiToBackend()" class="px-3.5 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition">
+              <button id="btn-save-erapor" type="button" onclick="saveAllNilaiToBackend()" class="px-3.5 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition disabled:opacity-60 disabled:cursor-wait">
                 <i data-lucide="save" class="w-4 h-4"></i>
                 <span>Simpan</span>
               </button>
@@ -1574,12 +1576,21 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, payload })
       });
-      const json = await res.json();
-      if (!json.success) throw new Error(json.message || 'GAS API Error');
+      const text = await res.text();
+      let json = null;
+      try {
+        json = JSON.parse(text);
+      } catch (parseErr) {
+        throw new Error(`Respons server tidak valid (${res.status})`);
+      }
+      if (!res.ok || !json || !json.success) {
+        throw new Error((json && json.message) || `GAS API Error (${res.status})`);
+      }
       return json.data;
     }
 
     const STORAGE_KEY = 'teacher_workspace_erapor_v1';
+    const PENDING_SYNC_KEY = 'tw_pending_nilai_sync_v1';
     let deferredPrompt = null;
     let currentUser = null;
     let activePage = 'dashboard';
@@ -1622,7 +1633,9 @@
       // Key: `${kodeMapel}_${nisn}` -> { sum1, sum2, sum3, ats, asa, nilaiMurni, nilaiAkhir, statusTP: { tpId: 'T'|'R'|'' } }
       nilai: {},
       bankTP: [],
-      fnilaiMeta: {}
+      fnilaiMeta: {},
+      activeBabs: {},
+      katrolPrefs: {}
     };
 
     function mapCsvMapelToKode(namaMapel) {
@@ -1941,6 +1954,169 @@
     // ==================== PERSISTENCE (LOCAL / GAS BACKEND) ====================
     let localEditEpoch = 0;
     let lastLocalEditAt = 0;
+    let cloudApiVersion = 1;
+    let isManualSavingNilai = false;
+    let isAutoSavingNilai = false;
+    let autoSaveNilaiTimer = null;
+    let pendingSyncState = { nilaiKeys: [], metaDirty: false };
+
+    function loadPendingSyncState() {
+      try {
+        const raw = localStorage.getItem(PENDING_SYNC_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            pendingSyncState = {
+              nilaiKeys: Array.isArray(parsed.nilaiKeys) ? Array.from(new Set(parsed.nilaiKeys.filter(Boolean))) : [],
+              metaDirty: !!parsed.metaDirty
+            };
+            return;
+          }
+        }
+      } catch (e) {}
+      pendingSyncState = { nilaiKeys: [], metaDirty: false };
+    }
+
+    function savePendingSyncState() {
+      try {
+        localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(pendingSyncState));
+      } catch (e) {}
+    }
+
+    function hasPendingNilaiSync() {
+      return (pendingSyncState.nilaiKeys && pendingSyncState.nilaiKeys.length > 0) || !!pendingSyncState.metaDirty;
+    }
+
+    function updateNilaiSyncStatusUI(mode = null, detail = '') {
+      let state = mode;
+      if (!state) {
+        if (isManualSavingNilai || isAutoSavingNilai) state = 'saving';
+        else if (hasPendingNilaiSync()) state = 'unsaved';
+        else state = 'saved';
+      }
+      const clsMap = {
+        saved: 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300',
+        saving: 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-indigo-200 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:border-indigo-800 dark:text-indigo-300',
+        unsaved: 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-amber-200 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300',
+        error: 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300'
+      };
+      const textMap = {
+        saved: 'Tersimpan di Cloud ✓',
+        saving: 'Menyimpan ke server...',
+        unsaved: `Perubahan lokal (${(pendingSyncState.nilaiKeys || []).length}) • belum tersinkron`,
+        error: detail ? `Gagal sinkron: ${detail}` : 'Gagal sinkron • klik Simpan untuk coba lagi'
+      };
+      ['katrol-sync-status', 'erapor-sync-status'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = clsMap[state] || clsMap.saved;
+        el.textContent = textMap[state] || textMap.saved;
+      });
+    }
+
+    function setSaveNilaiButtonsBusy(busy) {
+      const katrolBtn = document.getElementById('btn-save-katrol');
+      const eraporBtn = document.getElementById('btn-save-erapor');
+      if (katrolBtn) {
+        katrolBtn.disabled = !!busy;
+        katrolBtn.innerHTML = busy
+          ? `<span class="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Menyimpan...</span>`
+          : `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan &amp; Sinkron e-Rapor</span>`;
+      }
+      if (eraporBtn) {
+        eraporBtn.disabled = !!busy;
+        eraporBtn.innerHTML = busy
+          ? `<span class="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Menyimpan...</span>`
+          : `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan</span>`;
+      }
+      if (!busy && typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function markNilaiDirty(key) {
+      if (!key) return;
+      if (!Array.isArray(pendingSyncState.nilaiKeys)) pendingSyncState.nilaiKeys = [];
+      if (!pendingSyncState.nilaiKeys.includes(key)) {
+        pendingSyncState.nilaiKeys.push(key);
+      }
+      savePendingSyncState();
+      updateNilaiSyncStatusUI('unsaved');
+    }
+
+    function markKatrolMetaDirty() {
+      pendingSyncState.metaDirty = true;
+      savePendingSyncState();
+      updateNilaiSyncStatusUI('unsaved');
+    }
+
+    function clearPendingSyncKeys(syncedKeys = [], clearMeta = false) {
+      const doneSet = new Set(syncedKeys || []);
+      pendingSyncState.nilaiKeys = (pendingSyncState.nilaiKeys || []).filter(k => !doneSet.has(k));
+      if (clearMeta) pendingSyncState.metaDirty = false;
+      savePendingSyncState();
+      updateNilaiSyncStatusUI();
+    }
+
+    function sanitizeStatusTPClient(rawStatus) {
+      const clean = {};
+      const babsExtra = (rawStatus && typeof rawStatus === 'object' && rawStatus._babs && typeof rawStatus._babs === 'object')
+        ? rawStatus._babs : null;
+      if (rawStatus && typeof rawStatus === 'object') {
+        Object.keys(rawStatus).forEach(k => {
+          if (k === '_babs') return;
+          const v = rawStatus[k];
+          if (v === 'T' || v === 't' || v === 1 || v === '1') clean[k] = 'T';
+          else if (v === 'R' || v === 'r') clean[k] = 'R';
+        });
+      }
+      return { clean, babsExtra };
+    }
+
+    function normalizeNilaiRecord(rec) {
+      const r = rec || {};
+      const parsed = sanitizeStatusTPClient(r.statusTP);
+      const out = {
+        sum1: Number(r.sum1) || 0,
+        sum2: Number(r.sum2) || 0,
+        sum3: Number(r.sum3) || 0,
+        sum4: Number(r.sum4) || (parsed.babsExtra ? Number(parsed.babsExtra.sum4) || 0 : 0),
+        sum5: Number(r.sum5) || (parsed.babsExtra ? Number(parsed.babsExtra.sum5) || 0 : 0),
+        sum6: Number(r.sum6) || (parsed.babsExtra ? Number(parsed.babsExtra.sum6) || 0 : 0),
+        sum7: Number(r.sum7) || (parsed.babsExtra ? Number(parsed.babsExtra.sum7) || 0 : 0),
+        sum8: Number(r.sum8) || (parsed.babsExtra ? Number(parsed.babsExtra.sum8) || 0 : 0),
+        sum9: Number(r.sum9) || (parsed.babsExtra ? Number(parsed.babsExtra.sum9) || 0 : 0),
+        sum10: Number(r.sum10) || (parsed.babsExtra ? Number(parsed.babsExtra.sum10) || 0 : 0),
+        rataHarian: Number(r.rataHarian) || 0,
+        ats: Number(r.ats) || 0,
+        asa: Number(r.asa) || 0,
+        nilaiMurni: Number(r.nilaiMurni) || 0,
+        nilaiAkhir: Number(r.nilaiAkhir) || 0,
+        statusTP: parsed.clean
+      };
+      return out;
+    }
+
+    function hasMeaningfulNilaiRecord(rec) {
+      if (!rec) return false;
+      for (let i = 1; i <= 10; i++) {
+        if ((Number(rec[`sum${i}`]) || 0) > 0) return true;
+      }
+      if ((Number(rec.rataHarian) || 0) > 0 || (Number(rec.ats) || 0) > 0 || (Number(rec.asa) || 0) > 0 ||
+          (Number(rec.nilaiMurni) || 0) > 0 || (Number(rec.nilaiAkhir) || 0) > 0) {
+        return true;
+      }
+      return !!(rec.statusTP && Object.keys(rec.statusTP).length > 0);
+    }
+
+    function packNilaiRecordForV1(rec) {
+      const norm = normalizeNilaiRecord(rec);
+      const babsExtra = {};
+      for (let i = 4; i <= 10; i++) {
+        if (norm[`sum${i}`] > 0) babsExtra[`sum${i}`] = norm[`sum${i}`];
+      }
+      const statusCopy = { ...norm.statusTP };
+      if (Object.keys(babsExtra).length > 0) statusCopy._babs = babsExtra;
+      return { ...norm, statusTP: statusCopy };
+    }
 
     function saveLocalState(fromCloud = false) {
       if (!fromCloud) {
@@ -1959,15 +2135,30 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.config && parsed.mapel && parsed.siswa) {
             appState = parsed;
+            if (!appState.activeBabs || typeof appState.activeBabs !== 'object') appState.activeBabs = {};
+            if (!appState.katrolPrefs || typeof appState.katrolPrefs !== 'object') appState.katrolPrefs = {};
+            if (!appState.fnilaiMeta || typeof appState.fnilaiMeta !== 'object') appState.fnilaiMeta = {};
+            if (appState.nilai && typeof appState.nilai === 'object') {
+              const cleaned = {};
+              Object.keys(appState.nilai).forEach(k => {
+                cleaned[k] = normalizeNilaiRecord(appState.nilai[k]);
+              });
+              appState.nilai = cleaned;
+            } else {
+              appState.nilai = {};
+            }
           }
         }
       } catch (e) {}
-      seedDummyGradesIfEmpty();
+      if (!isGasApiMode() && IS_PREVIEW) {
+        seedDummyGradesIfEmpty();
+      }
     }
 
     const syncTimers = {};
     let isAutoSyncing = false;
     let lastSyncedSignature = '';
+    let lastCloudSignature = '';
     let loginPrefetchPromise = null;
     let loginPrefetchResolved = false;
 
@@ -1981,7 +2172,9 @@
           t: st.tp,
           b: st.bankTP,
           n: st.nilai,
-          u: st.users
+          u: st.users,
+          ab: st.activeBabs || {},
+          kp: st.katrolPrefs || {}
         });
       } catch (e) {
         return '';
@@ -1999,17 +2192,47 @@
 
     function applyIncomingCloudData(data) {
       if (!data) return false;
+      if (data.apiVersion) cloudApiVersion = Number(data.apiVersion) || 1;
+      lastCloudSignature = getStateSignature(data);
+
       if (data.config) appState.config = data.config;
       if (data.mapel && data.mapel.length) appState.mapel = data.mapel;
       if (data.siswa && data.siswa.length) appState.siswa = data.siswa;
       if (Array.isArray(data.tp)) appState.tp = data.tp;
       if (Array.isArray(data.bankTP)) appState.bankTP = data.bankTP;
-      if (data.nilai) appState.nilai = data.nilai;
       if (data.fnilaiMeta) appState.fnilaiMeta = data.fnilaiMeta;
       if (data.users && data.users.length) appState.users = data.users;
+
+      // Merge nilai tanpa menimpa isian lokal yang belum tersinkron ke server
+      const dirtySet = new Set(pendingSyncState.nilaiKeys || []);
+      if (data.nilai && typeof data.nilai === 'object') {
+        const mergedNilai = {};
+        Object.keys(data.nilai).forEach(k => {
+          mergedNilai[k] = normalizeNilaiRecord(data.nilai[k]);
+        });
+        dirtySet.forEach(k => {
+          if (appState.nilai && appState.nilai[k]) {
+            mergedNilai[k] = normalizeNilaiRecord(appState.nilai[k]);
+          } else {
+            delete mergedNilai[k];
+          }
+        });
+        appState.nilai = mergedNilai;
+      }
+
+      if (!pendingSyncState.metaDirty) {
+        if (data.activeBabs && typeof data.activeBabs === 'object') {
+          appState.activeBabs = { ...(appState.activeBabs || {}), ...data.activeBabs };
+        }
+        if (data.katrolPrefs && typeof data.katrolPrefs === 'object') {
+          appState.katrolPrefs = { ...(appState.katrolPrefs || {}), ...data.katrolPrefs };
+        }
+      }
+
       ensureBuiltinMapels();
       lastSyncedSignature = getStateSignature(appState);
       saveLocalState(true);
+      updateNilaiSyncStatusUI();
       return true;
     }
 
@@ -2025,6 +2248,7 @@
       else if (activePage === 'erapor') renderERaporView();
       else if (activePage === 'master') renderMasterView();
       applyRoleVisibility();
+      updateNilaiSyncStatusUI();
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
@@ -2044,22 +2268,27 @@
       return loginPrefetchPromise;
     }
 
+    function isUserTypingInGradeTable() {
+      const ae = document.activeElement;
+      if (!ae) return false;
+      const tag = ae.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    }
+
     async function autoSyncFromGas(force = false) {
-      if (!isGasApiMode() || !currentUser || isAutoSyncing) return;
+      if (!isGasApiMode() || !currentUser || isAutoSyncing || isManualSavingNilai || isAutoSavingNilai) return;
       if (document.visibilityState !== 'visible' && !force) return;
-      if (Object.keys(syncTimers).length > 0) return;
-      if (!force && (Date.now() - lastLocalEditAt < 10000)) return;
-      const activeTag = document.activeElement ? document.activeElement.tagName : '';
-      if (!force && (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT')) return;
+      if (Object.keys(syncTimers).length > 0 || hasPendingNilaiSync()) return;
+      if (Date.now() - lastLocalEditAt < 12000) return;
+      if (isUserTypingInGradeTable()) return;
 
       isAutoSyncing = true;
       const startEpoch = localEditEpoch;
       try {
         const data = await callGasApi('getInitialData');
-        if (!data || Object.keys(syncTimers).length > 0 || localEditEpoch !== startEpoch) return;
+        if (!data || Object.keys(syncTimers).length > 0 || hasPendingNilaiSync() || localEditEpoch !== startEpoch || isUserTypingInGradeTable()) return;
         const incomingSig = getStateSignature(data);
-        const currentSig = getStateSignature(appState);
-        if (incomingSig && incomingSig !== currentSig && incomingSig !== lastSyncedSignature) {
+        if (incomingSig && incomingSig !== lastCloudSignature) {
           applyIncomingCloudData(data);
           refreshActiveView();
         }
@@ -2070,13 +2299,184 @@
       }
     }
 
-    setInterval(() => autoSyncFromGas(false), 8000);
+    setInterval(() => autoSyncFromGas(false), 10000);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') autoSyncFromGas(true);
+      if (document.visibilityState === 'visible') {
+        if (hasPendingNilaiSync() && isGasApiMode() && currentUser) {
+          pushNilaiToCloud({ isManual: false });
+        } else {
+          autoSyncFromGas(true);
+        }
+      }
     });
-    window.addEventListener('focus', () => autoSyncFromGas(true));
+    window.addEventListener('focus', () => {
+      if (!hasPendingNilaiSync()) autoSyncFromGas(true);
+    });
+
+    function collectScopedNilaiEntries(extraKeys = []) {
+      const entries = {};
+      const keySet = new Set([...(pendingSyncState.nilaiKeys || []), ...(extraKeys || [])]);
+
+      // Tambahkan data non-kosong dari kelas/mapel aktif agar klik Simpan selalu memastikan data tersimpan penuh
+      const visibleSiswa = getVisibleSiswa();
+      const activeMapelKatrol = document.getElementById('katrol-filter-mapel')?.value;
+      const activeMapelERapor = document.getElementById('erapor-filter-mapel')?.value;
+      const focusMapels = Array.from(new Set([activeMapelKatrol, activeMapelERapor].filter(Boolean)));
+      focusMapels.forEach(km => {
+        visibleSiswa.forEach(s => {
+          const k = `${km}_${s.nisn}`;
+          if (appState.nilai[k] && (hasMeaningfulNilaiRecord(appState.nilai[k]) || keySet.has(k))) {
+            keySet.add(k);
+          }
+        });
+      });
+
+      keySet.forEach(k => {
+        if (!k) return;
+        entries[k] = normalizeNilaiRecord(appState.nilai[k]);
+      });
+      return entries;
+    }
+
+    function scheduleNilaiAutoSave() {
+      if (!isGasApiMode()) return;
+      if (autoSaveNilaiTimer) clearTimeout(autoSaveNilaiTimer);
+      autoSaveNilaiTimer = setTimeout(() => {
+        autoSaveNilaiTimer = null;
+        if (hasPendingNilaiSync() && !isManualSavingNilai) {
+          pushNilaiToCloud({ isManual: false });
+        }
+      }, 1800);
+    }
+
+    async function pushNilaiToCloud({ isManual = false, extraKeys = [], successMsg = null } = {}) {
+      if (autoSaveNilaiTimer) {
+        clearTimeout(autoSaveNilaiTimer);
+        autoSaveNilaiTimer = null;
+      }
+      saveLocalState();
+
+      if (!isGasApiMode()) {
+        clearPendingSyncKeys(Object.keys(appState.nilai || {}), true);
+        if (IS_PREVIEW) {
+          if (successMsg) showToast(successMsg, 'success');
+          return true;
+        }
+        if (isManual) setLoading(true, 'Menyimpan ke Google Sheets...');
+        return new Promise((resolve) => {
+          google.script.run
+            .withSuccessHandler(() => {
+              if (isManual) setLoading(false);
+              if (successMsg) showToast(successMsg, 'success');
+              resolve(true);
+            })
+            .withFailureHandler((err) => {
+              if (isManual) setLoading(false);
+              showToast('Gagal menyimpan ke server: ' + err.message, 'error');
+              resolve(false);
+            })
+            .saveNilaiList({
+              mode: 'upsert',
+              entries: collectScopedNilaiEntries(extraKeys),
+              activeBabs: appState.activeBabs || {},
+              katrolPrefs: appState.katrolPrefs || {}
+            });
+        });
+      }
+
+      const entries = collectScopedNilaiEntries(extraKeys);
+      const entryKeys = Object.keys(entries);
+      if (entryKeys.length === 0 && !pendingSyncState.metaDirty && !isManual) {
+        updateNilaiSyncStatusUI('saved');
+        return true;
+      }
+
+      if (isManual) {
+        isManualSavingNilai = true;
+        setSaveNilaiButtonsBusy(true);
+      } else {
+        isAutoSavingNilai = true;
+      }
+      updateNilaiSyncStatusUI('saving');
+
+      try {
+        let payloadToSend = null;
+        if (cloudApiVersion >= 2) {
+          payloadToSend = {
+            mode: 'upsert',
+            entries,
+            activeBabs: appState.activeBabs || {},
+            katrolPrefs: appState.katrolPrefs || {}
+          };
+        } else {
+          // Kompatibilitas mundur jika Code.gs versi lama masih ter-deploy:
+          // Ambil data terbaru server agar tidak menimpa kelas lain, lalu gabungkan perubahan lokal
+          try {
+            const latest = await callGasApi('getInitialData');
+            if (latest && latest.apiVersion) cloudApiVersion = Number(latest.apiVersion) || 1;
+            if (cloudApiVersion >= 2) {
+              payloadToSend = {
+                mode: 'upsert',
+                entries,
+                activeBabs: appState.activeBabs || {},
+                katrolPrefs: appState.katrolPrefs || {}
+              };
+            } else {
+              const mergedV1 = {};
+              if (latest && latest.nilai) {
+                Object.keys(latest.nilai).forEach(k => {
+                  const rec = normalizeNilaiRecord(latest.nilai[k]);
+                  if (hasMeaningfulNilaiRecord(rec)) mergedV1[k] = packNilaiRecordForV1(rec);
+                });
+              }
+              Object.keys(appState.nilai || {}).forEach(k => {
+                const rec = normalizeNilaiRecord(appState.nilai[k]);
+                if (hasMeaningfulNilaiRecord(rec)) mergedV1[k] = packNilaiRecordForV1(rec);
+                else if (entries[k]) delete mergedV1[k];
+              });
+              payloadToSend = mergedV1;
+            }
+          } catch (fetchErr) {
+            const fallbackV1 = {};
+            Object.keys(appState.nilai || {}).forEach(k => {
+              const rec = normalizeNilaiRecord(appState.nilai[k]);
+              if (hasMeaningfulNilaiRecord(rec)) fallbackV1[k] = packNilaiRecordForV1(rec);
+            });
+            payloadToSend = fallbackV1;
+          }
+        }
+
+        const resData = await callGasApi('saveNilaiList', payloadToSend);
+        if (resData && resData.apiVersion) cloudApiVersion = Number(resData.apiVersion) || cloudApiVersion;
+
+        clearPendingSyncKeys(entryKeys, true);
+        lastSyncedSignature = getStateSignature(appState);
+        saveLocalState(true);
+        updateNilaiSyncStatusUI('saved');
+        if (successMsg) showToast(successMsg, 'success');
+        return true;
+      } catch (err) {
+        updateNilaiSyncStatusUI('error', err.message);
+        if (isManual) {
+          showToast('Gagal menyimpan ke server: ' + err.message + '. Data tetap tersimpan lokal, klik Simpan lagi.', 'error');
+        }
+        return false;
+      } finally {
+        if (isManual) {
+          isManualSavingNilai = false;
+          setSaveNilaiButtonsBusy(false);
+        } else {
+          isAutoSavingNilai = false;
+        }
+      }
+    }
 
     function syncBackend(fnName, payload, successMsg) {
+      if (fnName === 'saveNilaiList') {
+        const extra = (payload && typeof payload === 'object') ? Object.keys(payload) : [];
+        pushNilaiToCloud({ isManual: Boolean(successMsg), extraKeys: extra, successMsg });
+        return;
+      }
       saveLocalState();
       if (isGasApiMode()) {
         if (syncTimers[fnName]) clearTimeout(syncTimers[fnName]);
@@ -2252,7 +2652,13 @@
               if (data && Object.keys(syncTimers).length === 0) {
                 applyIncomingCloudData(data);
                 loginPrefetchResolved = true;
-                refreshActiveView();
+                if (!isUserTypingInGradeTable()) {
+                  refreshActiveView();
+                }
+                // Jika ada perubahan lokal yang tertunda sebelum refresh, otomatis lanjutkan upload ke server
+                if (hasPendingNilaiSync()) {
+                  pushNilaiToCloud({ isManual: false });
+                }
               }
             })
             .catch(() => {});
@@ -2888,13 +3294,16 @@
           appState.tp = [];
           appState.bankTP = [];
           Object.keys(appState.nilai || {}).forEach(k => {
-            if (appState.nilai[k]) appState.nilai[k].statusTP = {};
+            if (appState.nilai[k]) {
+              appState.nilai[k].statusTP = {};
+              markNilaiDirty(k);
+            }
           });
           saveLocalState();
           refreshActiveView();
           syncBackend('saveTPList', [], null);
           syncBackend('saveBankTP', [], null);
-          syncBackend('saveNilaiList', appState.nilai, 'Seluruh data TP & Bank TP berhasil dikosongkan di aplikasi dan Google Sheets!');
+          pushNilaiToCloud({ isManual: true, extraKeys: Object.keys(appState.nilai || {}), successMsg: 'Seluruh data TP & Bank TP berhasil dikosongkan di aplikasi dan Google Sheets!' });
         }
       );
     }
@@ -3169,23 +3578,41 @@
     // ==================== VIEW 3: KATROL NILAI (60/20/20) ====================
     let katrolRankingLimit = 10;
 
+    function getKatrolScopeKey(kodeMapel) {
+      const kls = String(getActiveKelasLabel() || (appState.config && appState.config.kelas) || '').trim().toUpperCase();
+      return kls ? `${kodeMapel}_${kls}` : kodeMapel;
+    }
+
     function getActiveBabs(kodeMapel) {
       if (!appState.activeBabs || typeof appState.activeBabs !== 'object') {
         appState.activeBabs = {};
       }
-      const list = appState.activeBabs[kodeMapel];
+      const scopeKey = getKatrolScopeKey(kodeMapel);
+      let list = appState.activeBabs[scopeKey];
       if (!Array.isArray(list) || !list.length) {
-        appState.activeBabs[kodeMapel] = [1, 2, 3];
+        list = appState.activeBabs[kodeMapel];
       }
-      return appState.activeBabs[kodeMapel]
-        .map(Number)
-        .filter(n => n >= 1 && n <= 10)
-        .sort((a, b) => a - b);
+      const base = (Array.isArray(list) && list.length) ? list : [1, 2, 3];
+      const babSet = new Set(base.map(Number).filter(n => n >= 1 && n <= 10));
+
+      // Pastikan Bab 4-10 yang sudah terisi nilai tetap tampil otomatis setelah refresh
+      getVisibleSiswa().forEach(s => {
+        const rec = appState.nilai[`${kodeMapel}_${s.nisn}`];
+        if (!rec) return;
+        for (let b = 1; b <= 10; b++) {
+          if ((Number(rec[`sum${b}`]) || 0) > 0) babSet.add(b);
+        }
+      });
+
+      const resolved = Array.from(babSet).sort((a, b) => a - b);
+      appState.activeBabs[scopeKey] = resolved;
+      return resolved;
     }
 
     function toggleActiveBab(babNum) {
       const kodeMapel = document.getElementById('katrol-filter-mapel').value;
       if (!kodeMapel) return;
+      const scopeKey = getKatrolScopeKey(kodeMapel);
       const current = getActiveBabs(kodeMapel);
       const exists = current.includes(babNum);
       if (exists) {
@@ -3193,12 +3620,65 @@
           showToast('Minimal 1 Bab harus aktif untuk penilaian harian.', 'warning');
           return;
         }
-        appState.activeBabs[kodeMapel] = current.filter(n => n !== babNum);
+        appState.activeBabs[scopeKey] = current.filter(n => n !== babNum);
       } else {
-        appState.activeBabs[kodeMapel] = [...current, babNum].sort((a, b) => a - b);
+        appState.activeBabs[scopeKey] = [...current, babNum].sort((a, b) => a - b);
       }
+      markKatrolMetaDirty();
       saveLocalState();
       renderKatrolView();
+      scheduleNilaiAutoSave();
+    }
+
+    function restoreKatrolPrefsForMapel(kodeMapel, defaultKktp = 75) {
+      if (!appState.katrolPrefs || typeof appState.katrolPrefs !== 'object') {
+        appState.katrolPrefs = {};
+      }
+      const scopeKey = getKatrolScopeKey(kodeMapel);
+      const pref = appState.katrolPrefs[scopeKey] || appState.katrolPrefs[kodeMapel] || null;
+      const activeEl = document.getElementById('katrol-active-toggle');
+      const methodEl = document.getElementById('katrol-method');
+      const minEl = document.getElementById('katrol-target-min');
+      const maxEl = document.getElementById('katrol-target-max');
+      const boostEl = document.getElementById('katrol-boost-val');
+      const roundEl = document.getElementById('katrol-rounding');
+
+      if (pref) {
+        if (activeEl) activeEl.checked = pref.active !== false;
+        if (methodEl && pref.method) methodEl.value = pref.method;
+        if (minEl && pref.targetMin !== undefined) minEl.value = pref.targetMin;
+        if (maxEl && pref.targetMax !== undefined) maxEl.value = pref.targetMax;
+        if (boostEl && pref.boostVal !== undefined) boostEl.value = pref.boostVal;
+        if (roundEl && pref.rounding) roundEl.value = pref.rounding;
+      } else {
+        if (activeEl) activeEl.checked = true;
+        if (methodEl) methodEl.value = 'linear';
+        if (minEl) minEl.value = Math.max(75, Number(defaultKktp) || 75);
+        if (maxEl) maxEl.value = 96;
+        if (boostEl) boostEl.value = 5;
+        if (roundEl) roundEl.value = 'round';
+      }
+
+      const method = methodEl ? methodEl.value : 'linear';
+      document.getElementById('ctrl-target-min')?.classList.toggle('hidden', method === 'boost');
+      document.getElementById('ctrl-target-max')?.classList.toggle('hidden', method !== 'linear');
+      document.getElementById('ctrl-boost-pts')?.classList.toggle('hidden', method !== 'boost');
+    }
+
+    function saveKatrolPrefsFromDOM(kodeMapel) {
+      if (!kodeMapel) return;
+      if (!appState.katrolPrefs || typeof appState.katrolPrefs !== 'object') {
+        appState.katrolPrefs = {};
+      }
+      const scopeKey = getKatrolScopeKey(kodeMapel);
+      appState.katrolPrefs[scopeKey] = {
+        active: !!document.getElementById('katrol-active-toggle')?.checked,
+        method: document.getElementById('katrol-method')?.value || 'linear',
+        targetMin: document.getElementById('katrol-target-min')?.value ?? 75,
+        targetMax: document.getElementById('katrol-target-max')?.value ?? 96,
+        boostVal: document.getElementById('katrol-boost-val')?.value ?? 5,
+        rounding: document.getElementById('katrol-rounding')?.value || 'round'
+      };
     }
 
     function renderKatrolBabSelector(kodeMapel) {
@@ -3372,17 +3852,15 @@
       document.getElementById('ctrl-target-min').classList.toggle('hidden', method === 'boost');
       document.getElementById('ctrl-target-max').classList.toggle('hidden', method !== 'linear');
       document.getElementById('ctrl-boost-pts').classList.toggle('hidden', method !== 'boost');
-      recalculateKatrolTable();
+      recalculateKatrolTable(true);
     }
 
     function getOrInitNilai(kodeMapel, nisn) {
       const key = `${kodeMapel}_${nisn}`;
       if (!appState.nilai[key]) {
-        appState.nilai[key] = {
-          sum1: 0, sum2: 0, sum3: 0, sum4: 0, sum5: 0,
-          sum6: 0, sum7: 0, sum8: 0, sum9: 0, sum10: 0,
-          rataHarian: 0, ats: 0, asa: 0, nilaiMurni: 0, nilaiAkhir: 0, statusTP: {}
-        };
+        appState.nilai[key] = normalizeNilaiRecord({});
+      } else {
+        appState.nilai[key] = normalizeNilaiRecord(appState.nilai[key]);
       }
       return appState.nilai[key];
     }
@@ -3393,6 +3871,7 @@
       if (!mapelObj) return;
 
       document.getElementById('katrol-kktp-badge').textContent = mapelObj.kktp;
+      restoreKatrolPrefsForMapel(kodeMapel, mapelObj.kktp);
       const activeBabs = getActiveBabs(kodeMapel);
       renderKatrolBabSelector(kodeMapel);
 
@@ -3451,7 +3930,8 @@
         `;
       }).join('');
 
-      recalculateKatrolTable();
+      recalculateKatrolTable(false);
+      updateNilaiSyncStatusUI();
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
@@ -3461,10 +3941,11 @@
       val = Math.min(100, Math.max(0, val));
       const rec = getOrInitNilai(kodeMapel, nisn);
       rec[field] = val;
-      recalculateKatrolTable();
+      markNilaiDirty(`${kodeMapel}_${nisn}`);
+      recalculateKatrolTable(true);
     }
 
-    function recalculateKatrolTable() {
+    function recalculateKatrolTable(markDirty = true) {
       const kodeMapel = document.getElementById('katrol-filter-mapel').value;
       const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
       if (!mapelObj) return;
@@ -3477,6 +3958,11 @@
       const boostVal = parseFloat(document.getElementById('katrol-boost-val').value) || 0;
       const rounding = document.getElementById('katrol-rounding').value;
       const activeBabs = getActiveBabs(kodeMapel);
+
+      if (markDirty) {
+        saveKatrolPrefsFromDOM(kodeMapel);
+        markKatrolMetaDirty();
+      }
 
       // 1. Hitung Rata-rata Harian (60%) + ATS (20%) + ASA (20%) = Nilai Murni
       const visibleSiswa = getVisibleSiswa();
@@ -3498,9 +3984,13 @@
       // 2. Hitung Nilai Akhir (Katrol)
       visibleSiswa.forEach(s => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
+        const prevAkhir = Number(rec.nilaiAkhir) || 0;
         let akhir = rec.nilaiMurni;
 
-        if (isKatrolOn && rec.nilaiMurni > 0) {
+        if (rec.nilaiMurni === 0 && prevAkhir > 0) {
+          // Pertahankan nilai akhir yang diisi langsung di menu Nilai e-Rapor
+          akhir = prevAkhir;
+        } else if (isKatrolOn && rec.nilaiMurni > 0) {
           if (method === 'linear') {
             if (maxClass === minClass) {
               akhir = Math.max(rec.nilaiMurni, targetMin);
@@ -3520,6 +4010,9 @@
         else akhir = Number(akhir.toFixed(1));
 
         rec.nilaiAkhir = akhir;
+        if (markDirty && akhir !== prevAkhir) {
+          markNilaiDirty(`${kodeMapel}_${s.nisn}`);
+        }
 
         // Update DOM cells
         const cellH = document.getElementById(`cell-harian-${s.nisn}`);
@@ -3535,12 +4028,28 @@
         if (cellA) cellA.textContent = rec.nilaiAkhir;
       });
 
-      saveLocalState();
+      if (markDirty) {
+        saveLocalState(false);
+        scheduleNilaiAutoSave();
+      }
       renderKatrolRankingChart();
     }
 
     function saveAllNilaiToBackend() {
-      syncBackend('saveNilaiList', appState.nilai, 'Nilai Katrol berhasil disimpan & disinkronkan ke menu e-Rapor!');
+      if (isManualSavingNilai) return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT') && typeof ae.blur === 'function') {
+        ae.blur();
+      }
+      const kodeKatrol = document.getElementById('katrol-filter-mapel')?.value;
+      if (activePage === 'katrol' && kodeKatrol) {
+        saveKatrolPrefsFromDOM(kodeKatrol);
+        markKatrolMetaDirty();
+      }
+      const msg = activePage === 'erapor'
+        ? 'Nilai e-Rapor & capaian TP berhasil disimpan ke database!'
+        : 'Nilai Katrol berhasil disimpan & disinkronkan ke menu e-Rapor!';
+      pushNilaiToCloud({ isManual: true, successMsg: msg });
     }
 
     // Export Excel Format Rekap Rapor Sisipan & Katrol
@@ -3761,9 +4270,10 @@
 
             // Hitung ulang nilai murni & akhir untuk semua mapel yang terupdate
             if (!appState.activeBabs) appState.activeBabs = {};
+            const importedKeysA = [];
             touchedMapels.forEach(km => {
               const maxB = maxBabPerMapel[km] || 3;
-              appState.activeBabs[km] = Array.from({ length: maxB }, (_, i) => i + 1);
+              appState.activeBabs[getKatrolScopeKey(km)] = Array.from({ length: maxB }, (_, i) => i + 1);
               const activeBabs = getActiveBabs(km);
               visibleSiswa.forEach(s => {
                 const rec = getOrInitNilai(km, s.nisn);
@@ -3773,11 +4283,14 @@
                 rec.rataHarian = Number(rataH.toFixed(1));
                 rec.nilaiMurni = Number(murni.toFixed(1));
                 rec.nilaiAkhir = Math.round(murni);
+                const k = `${km}_${s.nisn}`;
+                markNilaiDirty(k);
+                importedKeysA.push(k);
               });
             });
-
+            markKatrolMetaDirty();
             renderKatrolView();
-            syncBackend('saveNilaiList', appState.nilai, `Berhasil mengimpor nilai Excel untuk ${matchedCount} siswa (${touchedMapels.size} mapel)!`);
+            pushNilaiToCloud({ isManual: true, extraKeys: importedKeysA, successMsg: `Berhasil mengimpor nilai Excel untuk ${matchedCount} siswa (${touchedMapels.size} mapel)!` });
             event.target.value = '';
             return;
           }
@@ -3860,12 +4373,15 @@
           if (matched === 0) {
             showToast('Tidak ada siswa yang cocok di file Excel.', 'warning');
           } else {
+            const importedKeysB = visibleSiswa.map(s => `${kodeMapel}_${s.nisn}`);
+            importedKeysB.forEach(k => markNilaiDirty(k));
             if (importedBabs.size > 0) {
               const cur = getActiveBabs(kodeMapel);
-              appState.activeBabs[kodeMapel] = Array.from(new Set([...cur, ...importedBabs])).sort((a, b) => a - b);
+              appState.activeBabs[getKatrolScopeKey(kodeMapel)] = Array.from(new Set([...cur, ...importedBabs])).sort((a, b) => a - b);
+              markKatrolMetaDirty();
             }
             renderKatrolView();
-            syncBackend('saveNilaiList', appState.nilai, `Berhasil mengimpor nilai Excel untuk ${matched} siswa!`);
+            pushNilaiToCloud({ isManual: true, extraKeys: importedKeysB, successMsg: `Berhasil mengimpor nilai Excel untuk ${matched} siswa!` });
           }
         } catch (err) {
           showToast('Gagal membaca file Excel nilai: ' + err.message, 'error');
@@ -4249,16 +4765,18 @@
             <td class="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-100">${s.nama}</td>
             <td class="py-2 px-3 text-center bg-emerald-50/30 dark:bg-emerald-950/20">
               <input type="number" min="0" max="100" value="${nilaiNum || ''}" placeholder="0"
-                onchange="updateERaporFinalScore('${kodeMapel}','${s.nisn}', this.value)"
+                oninput="updateERaporFinalScore('${kodeMapel}','${s.nisn}', this.value, false)"
+                onchange="updateERaporFinalScore('${kodeMapel}','${s.nisn}', this.value, true)"
                 class="w-16 text-center py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 text-sm font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums outline-none" />
             </td>
             ${tpCells}
             <td class="py-2.5 px-2 text-center font-bold text-rose-500 tabular-nums">${trCount}</td>
             <td class="py-2.5 px-2 text-center font-bold text-emerald-600 tabular-nums">${opCount}</td>
-            <td class="py-2.5 px-3 text-center">${validBadge}</td>
+            <td id="erapor-valid-${s.nisn}" class="py-2.5 px-3 text-center">${validBadge}</td>
           </tr>
         `;
       }).join('');
+      updateNilaiSyncStatusUI();
       lucide.createIcons();
     }
 
@@ -4272,15 +4790,42 @@
       } else {
         rec.statusTP[tpId] = next;
       }
+      const key = `${kodeMapel}_${nisn}`;
+      markNilaiDirty(key);
+      saveLocalState();
       renderERaporView();
-      syncBackend('saveNilaiList', appState.nilai, null);
+      scheduleNilaiAutoSave();
     }
 
-    function updateERaporFinalScore(kodeMapel, nisn, val) {
+    function updateERaporFinalScore(kodeMapel, nisn, val, commitRender = true) {
       const rec = getOrInitNilai(kodeMapel, nisn);
       rec.nilaiAkhir = Math.min(100, Math.max(0, Number(val) || 0));
-      renderERaporView();
-      syncBackend('saveNilaiList', appState.nilai, null);
+      const key = `${kodeMapel}_${nisn}`;
+      markNilaiDirty(key);
+      saveLocalState();
+      scheduleNilaiAutoSave();
+      if (commitRender) {
+        renderERaporView();
+      } else {
+        const badgeCell = document.getElementById(`erapor-valid-${nisn}`);
+        if (badgeCell) {
+          const tpList = getERaporTPList(kodeMapel);
+          let trCount = 0, opCount = 0;
+          tpList.forEach(t => {
+            const v = normalizeTPStatusVal(rec.statusTP && rec.statusTP[t.id]);
+            if (v === 'R') trCount++;
+            else if (v === 'T') opCount++;
+          });
+          if (rec.nilaiAkhir > 0) {
+            const isOk = rec.nilaiAkhir >= 100 ? (opCount >= 1) : (opCount >= 1 && trCount >= 1);
+            badgeCell.innerHTML = isOk
+              ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">OK</span>`
+              : `<span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[10px] font-bold">Pilih T&amp;R</span>`;
+          } else {
+            badgeCell.innerHTML = `<span class="text-[11px] text-slate-400">—</span>`;
+          }
+        }
+      }
     }
 
     function autoFillTPCapaian() {
@@ -4293,10 +4838,14 @@
       }
       const kktp = Number(mapelObj.kktp) || 70;
       const students = getERaporStudents(kodeMapel);
+      const touchedKeys = [];
 
       students.forEach(s => {
         const rec = getOrInitNilai(kodeMapel, s.nisn);
         rec.statusTP = {};
+        const key = `${kodeMapel}_${s.nisn}`;
+        markNilaiDirty(key);
+        touchedKeys.push(key);
         const nilaiNum = Number(rec.nilaiAkhir) || 0;
         if (nilaiNum <= 0) return;
 
@@ -4328,7 +4877,7 @@
       });
 
       renderERaporView();
-      syncBackend('saveNilaiList', appState.nilai, 'Capaian TP (T = Optimal, R = Perlu Peningkatan) berhasil diisi otomatis!');
+      pushNilaiToCloud({ isManual: true, extraKeys: touchedKeys, successMsg: 'Capaian TP (T = Optimal, R = Perlu Peningkatan) berhasil diisi otomatis & disimpan!' });
     }
 
     // Import Template Resmi f_nilai dari e-Rapor (Menyimpan UUID Rombel, UUID TP, dan UUID Siswa)
@@ -5172,8 +5721,16 @@
       initPWA();
       lucide.createIcons();
 
-      // Muat cache lokal lebih awal agar data siap di memori (0ms)
+      // Muat status antrean simpan & cache lokal lebih awal agar data siap di memori (0ms)
+      loadPendingSyncState();
       loadLocalState();
+
+      window.addEventListener('beforeunload', (e) => {
+        if (isManualSavingNilai || isAutoSavingNilai || (isGasApiMode() && hasPendingNilaiSync())) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
 
       // Pulihkan sesi login otomatis saat halaman di-refresh, atau pre-warm GAS di layar Login
       let sessionRestored = false;
