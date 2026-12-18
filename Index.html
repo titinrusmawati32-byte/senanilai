@@ -999,10 +999,23 @@
               </div>
             </div>
 
-            <button onclick="exportExcelTP()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 shrink-0 transition">
-              <i data-lucide="file-down" class="w-4 h-4"></i>
-              <span>Export Excel f_tp</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="promptEditTpTemplateKode()" title="Klik untuk melihat atau mengubah Kode Mapel e-Rapor (Sel C2)"
+                class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-[#522B5B] text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
+                <span>Kode C2:</span>
+                <span id="tp-erapor-code-badge" class="font-mono font-extrabold text-[#522B5B] dark:text-[#DFB6B2]">-</span>
+              </button>
+              <label title="Unggah file kosong hasil Download Format Import dari e-Rapor SD agar kode C2 & header 100% cocok"
+                class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                <span>Pasang Template f_tp Resmi</span>
+                <input type="file" accept=".xlsx,.xls" class="hidden" onchange="importOfficialFTPTemplate(event)" />
+              </label>
+              <button onclick="exportExcelTP()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                <i data-lucide="file-down" class="w-4 h-4"></i>
+                <span>Export Excel f_tp</span>
+              </button>
+            </div>
           </div>
 
           <!-- Upload Database TP (Khusus Admin) -->
@@ -3615,6 +3628,7 @@
       const defaultTingkat = document.getElementById('tp-input-tingkat').value || '6';
       const defaultFase = document.getElementById('tp-input-fase').value || 'C';
       const defaultSem = document.getElementById('tp-input-semester').value || '1';
+      updateTpERaporCodeBadge(kodeMapel);
 
       const list = getTPListForMapelAndTingkat(kodeMapel, defaultTingkat);
       document.getElementById('tp-count-label').textContent = list.length;
@@ -3686,6 +3700,7 @@
         if (field !== 'deskripsi' || !String(value).trim()) return;
         const defaultFase = document.getElementById('tp-input-fase').value || 'C';
         const defaultSem = document.getElementById('tp-input-semester').value || '1';
+      updateTpERaporCodeBadge(kodeMapel);
         item = {
           id: 'tp-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
           kodeMapel,
@@ -3744,6 +3759,122 @@
       });
     }
 
+    const ERAPOR_TP_DEFAULT_META = {
+      '100010000': { kode: '100011000', jenjang: 'SD', title: 'FORMAT IMPORT TP  PENDIDIKAN AGAMA ISLAM DAN BUDI PEKERTI  , JENJANG SD' },
+      '200010000': { kode: '200010000', jenjang: 'SD', title: 'FORMAT IMPORT TP  PENDIDIKAN PANCASILA  , JENJANG SD' },
+      '300110000': { kode: '300110000', jenjang: 'SD', title: 'FORMAT IMPORT TP  BAHASA INDONESIA  , JENJANG SD' },
+      '300140000': { kode: '843020100', jenjang: 'SD', title: 'FORMAT IMPORT TP  SENI BUDAYA , JENJANG SD' },
+      '300150000': { kode: '300311900', jenjang: 'SD', title: 'FORMAT IMPORT TP   MUATAN LOKAL BAHASA DAERAH  , JENJANG SD' },
+      '300160000': { kode: '300210000', jenjang: 'SD', title: 'FORMAT IMPORT TP   BAHASA INGGRIS  , JENJANG SD' }
+    };
+
+    function getERaporTPExportMeta(mapelObj) {
+      if (!mapelObj) return { kode: '', jenjang: 'SD', title: '', isSynced: false };
+      const jenjang = (mapelObj.jenjang || 'SD').toUpperCase();
+      const saved = appState.fnilaiMeta && appState.fnilaiMeta[`_TP_TPL_${mapelObj.kode}`];
+      if (saved && saved.kode) {
+        return {
+          kode: String(saved.kode).trim(),
+          jenjang: String(saved.jenjang || jenjang).toUpperCase(),
+          title: String(saved.title || `FORMAT IMPORT TP  ${mapelObj.nama.toUpperCase()}  , JENJANG ${jenjang}`),
+          isSynced: true
+        };
+      }
+      const def = ERAPOR_TP_DEFAULT_META[mapelObj.kode];
+      if (def) {
+        return {
+          kode: def.kode,
+          jenjang: def.jenjang || jenjang,
+          title: def.title,
+          isSynced: false
+        };
+      }
+      return {
+        kode: String(mapelObj.kode || '').trim(),
+        jenjang,
+        title: `FORMAT IMPORT TP  ${mapelObj.nama.toUpperCase()}  , JENJANG ${jenjang}`,
+        isSynced: false
+      };
+    }
+
+    function updateTpERaporCodeBadge(kodeMapel) {
+      const badge = document.getElementById('tp-erapor-code-badge');
+      if (!badge) return;
+      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
+      if (!mapelObj) {
+        badge.textContent = '-';
+        return;
+      }
+      const meta = getERaporTPExportMeta(mapelObj);
+      badge.textContent = meta.isSynced ? `${meta.kode} ✓` : meta.kode;
+    }
+
+    function promptEditTpTemplateKode() {
+      const kodeMapel = document.getElementById('tp-filter-mapel')?.value;
+      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
+      if (!mapelObj) return;
+      const meta = getERaporTPExportMeta(mapelObj);
+      const baru = prompt(
+        `Masukkan Kode Mapel resmi dari file Download Format Import e-Rapor SD (Sel C2) untuk "${mapelObj.nama}":\n(Contoh: PAI & BP = 100011000 atau 100011070, Bahasa Inggris = 300210000, Seni Budaya = 843020100, Mulok = 300311900)`,
+        meta.kode
+      );
+      if (baru === null) return;
+      const clean = String(baru).trim();
+      if (!clean) return;
+      if (!appState.fnilaiMeta) appState.fnilaiMeta = {};
+      appState.fnilaiMeta[`_TP_TPL_${mapelObj.kode}`] = {
+        kode: clean,
+        jenjang: meta.jenjang,
+        title: meta.title
+      };
+      updateTpERaporCodeBadge(mapelObj.kode);
+      syncBackend('saveFNilaiMeta', appState.fnilaiMeta, `Kode e-Rapor (C2) untuk ${mapelObj.nama} diperbarui menjadi ${clean}!`);
+    }
+
+    function importOfficialFTPTemplate(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const kodeMapel = document.getElementById('tp-filter-mapel')?.value;
+      const mapelObj = appState.mapel.find(m => m.kode === kodeMapel);
+      if (!mapelObj) {
+        showToast('Pilih mata pelajaran terlebih dahulu.', 'warning');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          const row0 = data[0] || [];
+          const row1 = data[1] || [];
+          const title = String(row0[0] || '').trim();
+          const c2Kode = String(row1[2] || '').trim();
+          const d2Jenjang = String(row1[3] || 'SD').trim().toUpperCase();
+
+          if (!c2Kode || !title.toUpperCase().includes('FORMAT IMPORT TP')) {
+            showToast('File bukan format Download Format Import TP resmi dari e-Rapor SD (Sel A1/C2 tidak ditemukan).', 'error');
+            event.target.value = '';
+            return;
+          }
+
+          if (!appState.fnilaiMeta) appState.fnilaiMeta = {};
+          appState.fnilaiMeta[`_TP_TPL_${mapelObj.kode}`] = {
+            kode: c2Kode,
+            jenjang: d2Jenjang || 'SD',
+            title
+          };
+          updateTpERaporCodeBadge(mapelObj.kode);
+          syncBackend('saveFNilaiMeta', appState.fnilaiMeta, `Template f_tp resmi ${mapelObj.nama} tersinkron (Kode C2: ${c2Kode})!`);
+        } catch (err) {
+          showToast('Gagal membaca template f_tp: ' + err.message, 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
     // Export Excel Format f_tp per Mapel (Persis Template Resmi e-Rapor)
     function exportExcelTP() {
       try {
@@ -3754,15 +3885,16 @@
           return;
         }
 
-        const jenjang = (mapelObj.jenjang || 'SD').toUpperCase();
+        const tpMeta = getERaporTPExportMeta(mapelObj);
+        const jenjang = tpMeta.jenjang;
         const activeTingkat = document.getElementById('tp-input-tingkat').value;
         const list = getTPListForMapelAndTingkat(kodeMapel, activeTingkat);
-        const totalRows = Math.max(30, list.length);
+        const totalRows = Math.max(100, list.length);
 
         // Struktur baris persis template f_tp resmi e-Rapor
         const rows = [
-          [`FORMAT IMPORT TP  ${mapelObj.nama.toUpperCase()}  , JENJANG ${jenjang}`, '', '', '', ''],
-          ['', '', String(mapelObj.kode || ''), jenjang, ''],
+          [tpMeta.title, '', '', '', ''],
+          ['', '', tpMeta.kode, jenjang, ''],
           ['NO', 'TINGKAT', 'FASE', 'SEMESTER', 'TUJUAN PEMBELAJARAN (Maximal 100 Karakter)']
         ];
 
