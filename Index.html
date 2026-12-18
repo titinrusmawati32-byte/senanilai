@@ -1403,7 +1403,7 @@
                     <i data-lucide="file-up" class="w-5 h-5 text-[#522B5B]"></i>
                     <span>Upload Template Nilai e-Rapor (f_nilai)</span>
                   </h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">Cukup unggah <strong>1 file</strong> format nilai yang diunduh dari aplikasi e-Rapor. Template ini otomatis berlaku untuk <strong>semua mata pelajaran &amp; semua kelas</strong>. Daftar siswa &amp; TP saat export tetap menyesuaikan kelas dan mapel guru.</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">Unggah <strong>1 file f_nilai per rombel/kelas</strong> (cukup dari 1 mapel saja, otomatis berlaku untuk <strong>semua mapel</strong> di kelas tersebut). Antar kelas A &amp; B tetap butuh template masing-masing karena ID Rombel &amp; UUID siswa tersembunyi berbeda di e-Rapor.</p>
                 </div>
                 <label class="px-4 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition">
                   <i data-lucide="upload-cloud" class="w-4 h-4"></i>
@@ -3758,7 +3758,7 @@
     }
 
     const ERAPOR_TP_DEFAULT_META = {
-      '100010000': { kode: '100011000', jenjang: 'SD', title: 'FORMAT IMPORT TP  PENDIDIKAN AGAMA ISLAM DAN BUDI PEKERTI  , JENJANG SD' },
+      '100010000': { kode: '100011070', jenjang: 'SD', title: 'FORMAT IMPORT TP  PENDIDIKAN AGAMA ISLAM DAN BUDI PEKERTI  , JENJANG SD' },
       '200010000': { kode: '200010000', jenjang: 'SD', title: 'FORMAT IMPORT TP  PENDIDIKAN PANCASILA DAN KEWARGANEGARAAN  , JENJANG SD' },
       '300110000': { kode: '300110000', jenjang: 'SD', title: 'FORMAT IMPORT TP  BAHASA INDONESIA  , JENJANG SD' },
       '300140000': { kode: '843020100', jenjang: 'SD', title: 'FORMAT IMPORT TP  SENI BUDAYA , JENJANG SD' },
@@ -3769,7 +3769,31 @@
     const BUILTIN_CLASS_FNILAI_DEFAULTS = {
       'KELAS 6 A': {
         rombelUuid: 'cf3ececb-4b85-40c2-b481-6d63dc5d54d6',
-        studentOrder: []
+        studentOrder: [
+          ['0139001228','caed1dff-d5b7-4439-94ce-cfd3909b8c92','07aff80a-e07a-4bba-b8b6-091f7f4be0b6'],
+          ['0135612038','6c15fdea-2658-43c3-85e6-d106a78e5794','a161c03a-de10-45cc-8454-981d98485091'],
+          ['0132527209','c455413b-3058-4a5c-81f2-94db208354df','c4d96ce3-167c-42d0-bac6-bb4c10c62489'],
+          ['0134668162','8fbc4b73-45dd-4628-9c5e-020283b99bd9','66b0f760-7ea8-49d0-9676-41a0b43adb86'],
+          ['0137449388','a72ac930-ffb3-40f2-8874-f9e18da08baf','8922b1aa-0985-480f-8f54-3034813556ce'],
+          ['0142360037','43e0b72b-7557-4259-8350-f2df75b3a031','c59386e2-d627-4a4a-8d49-21b714b2e828'],
+          ['0146967107','03d31c62-9497-429b-8af3-8da6f8571e2d','7fad3678-f71b-4f04-bdca-3828d2c37a64'],
+          ['0138467885','a0b098f1-b314-46cb-91a7-2e5ce130cfef','d5f82621-be79-4746-8575-3a8eba0d159b'],
+          ['0126238243','b0e3b4bb-c205-44c0-8058-3b5e66dd78ec','0f70bd09-e0c9-4ec3-a343-c4d01fe568cd'],
+          ['0136327003','d7b435a0-8a48-466a-855b-c0049efc6690','6eebca02-8d25-4064-930c-6ae56875afa6'],
+          ['0145643709','97ab1151-ef50-4659-9cad-db2f16005f9c','c605f1a9-d63d-4423-88d1-95b8d0152adc'],
+          ['0134897785','746266e6-c3ec-463c-8c94-368f006de679','e8cc6a54-964d-45c1-b130-faea0eb7029e'],
+          ['0133790803','9cb158be-219d-40f5-8ed1-4b55e805d930','9aab9932-6989-42fd-bed0-143d3582cc35'],
+          ['0133592264','5dfadff4-fba4-4a6e-aba2-b4e64a1c42ca','d1c3adf2-6a28-481d-bcd5-b2455e74758f'],
+          ['0134234346','2323e759-e359-4728-b35f-8da6f964f7d6','41b79e12-eca6-4e19-a112-0896ed88f83a'],
+          ['0133897509','c163f558-05a3-4a1f-80f0-903ed81f932d','28c3eee0-8801-47ee-a584-de334d26776b'],
+          ['0131216275','b863fed9-cc32-44e8-b423-9cd91677aea5','e8b66636-f20e-4817-8db9-69b47953ce79'],
+          ['0149553115','8566dc1f-b3bb-4523-94a7-5f62bf4ac5a7','aaa004e2-285e-49a7-b991-3ba5a6ec7426'],
+          ['0132362812','67c515d0-f917-4855-8590-2fd3218819a5','e402e3ce-aba7-45af-918b-243c7a7e1326'],
+          ['0134302451','a0e1528f-e5cc-47bf-ac8c-2fc7b85a4fe1','d2c94fd6-2b33-4e3b-803a-fa240c1aeade'],
+          ['0144963863','d91b5b7a-0762-40d9-82cd-e0314dccb837','66e7574c-687e-4b18-957b-473de243ac03'],
+          ['0149927559','000fcce0-98d1-473d-97c6-d571b964ac8e','b2dcc24c-b5f8-4350-9f5a-7f7991257c26'],
+          ['0132947103','3d5316fb-0057-4a71-add0-10ace376db7e','49f6690b-1f85-4b68-ac83-64219101e88f']
+        ].map((r, i) => ({ no: i + 1, nisn: r[0], uuid1: r[1], uuid2: r[2], flag: 1 }))
       },
       'KELAS 6 B': {
         rombelUuid: 'ee5a9783-51c7-42f1-9f34-ed29e8ce58b9',
@@ -3828,6 +3852,115 @@
           ['0151246112','66c69294-53b7-4d05-8681-688592125449','22bbff54-9eef-44bb-adfb-1d3d9ba6d736'],
           ['3155190969','5107a8a1-0e4f-40c7-8b1b-2b377c1d4424','4819446b-6bea-4f2e-87fe-2fa95022fc75'],
           ['3154586510','edf4c1a7-4325-4576-ada0-01404984c3f9','e10ddca4-067e-448b-8bbe-eb57f61d965b']
+        ].map((r, i) => ({ no: i + 1, nisn: r[0], uuid1: r[1], uuid2: r[2], flag: 1 }))
+      },
+      'KELAS 4 A': {
+        rombelUuid: '397d31f0-08d3-432e-9c4e-bdf353c6013d',
+        studentOrder: [
+          ['3162583706','7fc6e09a-9af5-467b-ba4b-ce3d93ba42b3','948d65d9-cc4c-42e4-9d5e-f12831d25d3e'],
+          ['3160946251','2c6817cc-a531-4658-9438-f3ac605e98e9','ff16f185-1d3d-4b23-b265-0b4d6bace32d'],
+          ['3160874325','5fc19535-8c8b-41c5-ace6-5c2daf8f598c','48da4bde-908d-4611-976b-71c35d782146'],
+          ['3160359690','008d737b-2466-4966-bd89-c52e8e468799','82764347-e9cb-4a08-b6df-0ab58bab4ebe'],
+          ['3160127992','29004e65-d6e3-44e2-977d-15d1723da5cf','6df456ba-64b5-48be-9d4b-39d316c746ef'],
+          ['3163078691','cb98728c-10e2-45f4-94db-33fc949b7468','0d6f210a-9208-4285-b97f-fd603c964c4b'],
+          ['3161677815','2c52791a-1695-49e1-bf1f-46bd94d5970e','6ae94a73-cf18-4d95-ab15-24381315bbfb'],
+          ['0164335493','91f72364-c554-46dc-827a-9cfdc7da4bb5','1169ca87-2520-4e79-9b44-9e96758b4ace'],
+          ['3161358649','b38f45b7-62e7-4416-9fde-59f2325228b8','e0c07176-7a4e-4471-ba44-2a0b4df66860'],
+          ['3167400129','c932c92d-a8b0-4d35-9069-e41e5157f2fc','7b1676ce-6d12-42d2-baeb-6bdf02961ae8'],
+          ['3167031913','1e98264e-d72f-42fb-8770-be2bc9648a29','7d344d03-10d6-490a-a6d1-df6be176a0e7'],
+          ['0167246004','fdd09ae6-8762-4811-99d2-6224ba8a00a8','79da9088-a6d5-46a1-980e-92667e0f03c1'],
+          ['3161465081','cc9e918b-799c-4a9d-acf0-a43e687287d8','775ba25d-9e2c-43c9-8e22-929d65df0709'],
+          ['3158637151','a6f065eb-f270-421f-af20-5bc4ff83e9b7','1cfec1ff-8b4a-4729-ae4f-1cd917232ad1'],
+          ['3166591865','f44bfa4a-029b-4717-a407-7d903c99cd7f','185b05e5-ca3a-4551-813b-325b7769e5d2'],
+          ['3173606527','1a8462cd-d5e5-44db-ba2a-563284d6f07e','54eebc29-6a05-4482-a562-d458467f0ab6'],
+          ['3171957597','7edb7505-a74b-484b-84fd-be71a59478a1','4ad6978c-6058-4d59-b39a-01b0f5dc0677']
+        ].map((r, i) => ({ no: i + 1, nisn: r[0], uuid1: r[1], uuid2: r[2], flag: 1 }))
+      },
+      'KELAS 3 B': {
+        rombelUuid: '26d2572b-218f-456a-a2de-5ffe9f1a66bf',
+        studentOrder: [
+          ['3176710182','3f65ce37-050a-4787-8f8d-17e228d63949','1e11300b-b08f-4cee-889c-703a85ea28d9'],
+          ['3175859816','d922b7c6-76be-4c3c-8d5e-6a7fb28832e8','83ad4d98-6302-4371-9088-812564caaeb8'],
+          ['3171415787','8472885f-bb9b-4a0b-b541-e8089cbb7d03','60af13e9-d0f0-4827-a36a-9804b95f8167'],
+          ['3175143482','ac331549-d56b-464f-b5de-06353789276a','d4951416-94b2-4829-ae34-ba6eebcb9a55'],
+          ['3170920766','123f640a-a31c-4d1d-a1ad-de295f4acb02','ecda5166-047a-4081-9bdb-933f0ecc3886'],
+          ['3171893834','2c68e30d-b497-4529-b843-9529778673ad','20280fe7-703d-4458-aaee-b6e41e0f91ae'],
+          ['3189489984','bbadde8c-d67f-4269-8e4f-21c4689a3adb','82d22ee0-8e5b-4006-b671-ac60666b2b4f'],
+          ['3189476698','f622c044-f780-4f9c-aa9c-88f5f009d273','e0b56e55-cc68-44b3-b196-ba9e6cb86445'],
+          ['3177687207','25bd16e3-7116-48e1-931f-7a6b46e55e80','ca42cd69-37c1-4915-84f6-db9f2016c1d0'],
+          ['3175568784','65b6a5c1-bb70-4bae-9824-9859c0d0ecbc','989e4ed0-cf2c-4f99-ad75-f62232b97b54'],
+          ['3171045185','b71eea75-6daf-4e2a-a2db-ed32533d3a95','2278d48a-6607-4189-98e4-6809b470bbc1'],
+          ['3188675006','71adb7fb-bceb-4c0d-9705-06e19338b117','021a93f0-fcd7-4625-92e7-30727e48cfc9'],
+          ['3179851103','06f9f32a-bc45-4ae4-8c88-cf478e0dfd87','46e90c2a-f2b1-4e71-99f8-aec9d4ca6cdf'],
+          ['3170453756','834cae54-0f49-47cd-8a0e-5b521c33c553','c761131b-136d-4baa-b2a2-e628c1668f03'],
+          ['3173709368','387d2821-7b6e-41fe-b102-15abcfb53621','c7964973-d954-42c3-94e9-74acce6b7785'],
+          ['3174284282','b285184e-a111-45cb-a283-13ab5536f07e','44f25b70-879f-4f87-808f-2232f1935c65'],
+          ['3170240734','b779889a-7882-4a70-b760-b2e9399652c0','911f4529-ccf3-43bd-bfee-68b31be0c336'],
+          ['3160695091','e75c2173-231a-40bd-9ba7-c5af833a6bab','3bfa1191-ebc0-43b2-addf-87acb231e85e'],
+          ['3178829458','ae9d6099-095d-436f-ae28-707e35d3c116','1e55bfd5-3145-45a3-8ae4-d1ad487d134a'],
+          ['3173466285','c2a0f82f-5564-46f0-9cf6-697d40220914','be783ebf-24a3-483f-85b1-e991544a2ff6']
+        ].map((r, i) => ({ no: i + 1, nisn: r[0], uuid1: r[1], uuid2: r[2], flag: 1 }))
+      },
+      'KELAS 2 A': {
+        rombelUuid: '3463566f-ceec-45b0-a37b-ec50193aedb1',
+        studentOrder: [
+          ['3183653426','b8102a64-7b09-4928-a4ba-bfb943367f4c','38869a7d-9eb0-432b-a6b2-19b6c4b1ccde'],
+          ['3199040491','b1e0d5cb-f021-489c-a4de-392d36dee449','303188e1-98d3-4aec-9258-0d953327b4bb'],
+          ['3182649152','1d8001a2-3c00-41f4-b779-a4689aec3378','b0fc862d-9670-4ca1-9652-0711c38bc1ac'],
+          ['3193538710','8ca64a65-0c11-44b8-95ef-b07ebd1f95d7','0ad6bfbc-c7fb-4729-955e-ae284a9fe011'],
+          ['3185097655','4c68265f-40d6-4085-b1e1-77e4fe059678','495fc6c6-da72-43a4-b06b-bcf383cea845'],
+          ['3188293509','e1afca7d-7165-420b-af49-30063ff60601','2c06a1b1-5c15-4a18-ae37-3fbf174ca019'],
+          ['3185170407','a45eb5e8-bd91-4550-8154-eb94f7be5a57','4be01b85-fa06-432a-8308-ca39f2ab0202'],
+          ['3189680812','9ebaab7a-76b1-442b-a191-ece9c99ff6f4','73aa6a71-2cd1-4f75-b0e2-d499c9cd0085'],
+          ['3191679433','8be6ac0b-f517-45ed-aca8-5c2f203e1bae','ec344fe2-bd09-4a99-a830-a58aa284f704'],
+          ['3188965141','0c584bd7-bea2-485c-9ffb-241a970fbdf8','c17fe2f5-7c42-4730-b862-69497a27c398'],
+          ['3184139808','e3bdcbf9-09f9-419b-aed3-07a045ab5253','6c419f2d-f635-42c8-8213-9dafc97c0fd3'],
+          ['3197861609','b8b51935-19e2-4855-9fb8-daeec48f3e47','ca4dc43c-da19-4ab8-8a2d-b2a6332f60b9'],
+          ['3184201516','a591a30b-3492-4d44-9cdc-4f51c94e3ff9','5d0add88-0ec4-49c2-b348-63722fd33c75'],
+          ['3187286858','11ee2270-dd1f-4762-8258-9552c20f303d','0b28bb6c-ca6f-444f-ba43-bee988619350'],
+          ['3184642101','c922b874-b083-437b-813a-b34aa021d9d4','143ef0da-a65d-4e9f-9bdf-bf18faea417b'],
+          ['3183885251','b0933999-305f-4569-83b0-a8b7bb2f7930','bee78690-aef3-43c8-9f69-8ab36aa578f6'],
+          ['3189566731','73c71ba0-539a-47bc-a077-8e5baf50c0d2','bb2c2da5-de9b-490e-b12a-dd9abe78b07e'],
+          ['3185473283','2f05a7b0-3d59-47e8-9ac6-807361a81075','7b15085d-32d9-4c76-a103-aad7ef6962ff'],
+          ['3184488129','544c004a-674b-403a-8e9a-e0ec6b638543','cb362212-f4ea-4be0-935f-e5beb9f8a3c0'],
+          ['3183638468','7d5e3b95-a2db-4cc5-ab59-f1d4537c8b7c','07c017f0-2d15-438a-9c24-9994720bd295'],
+          ['3199187670','23194aa3-1165-4348-8874-2bbb5b0bc8d9','ba6bc94d-17cc-4c38-8a86-d48066b49205'],
+          ['3183888913','c5dc72a9-8f8d-4efc-b85f-298273b304eb','a1f31dec-4a2e-43bc-b683-3a8528bebe80'],
+          ['3185004748','0220dacf-200e-4b1c-9484-732b56821597','301ce88e-5904-45ba-86f0-f6bc1e5dfed2'],
+          ['3196788582','b8ddbc6a-9c00-4b91-bca6-c137c24e5a46','75d77f2b-74c1-4dbd-a502-20d2d3bd6579'],
+          ['3187754068','b51f5e2d-b737-4ae4-ab29-8daf52fd54f6','aa2ee27c-1c0a-4e36-845c-fda19de2e927'],
+          ['3196437151','1a07ea78-dc53-4ad9-ba5b-380f4684c9a6','358ff790-3911-48dd-9c63-7bdc9b7e84fc'],
+          ['3181448918','3cb70afa-b38b-4ee6-ab5c-60da0101ab87','23ec4e71-2791-4aeb-aebf-b976c787582d'],
+          ['3189521093','7d0cf32f-04c2-4b0a-a621-e442e30b5f3f','a410ac8c-0f7d-4db8-b534-64277e124b5d']
+        ].map((r, i) => ({ no: i + 1, nisn: r[0], uuid1: r[1], uuid2: r[2], flag: 1 }))
+      },
+      'KELAS 1 A': {
+        rombelUuid: '33279942-3ed9-4f6f-b659-79e208831bde',
+        studentOrder: [
+          ['3198769601','51144d8a-7b0d-4bbf-8468-fc990a9cf0c3','1faca350-e9cd-47fc-ac54-4093f5462072'],
+          ['3195910759','1c717067-e799-4426-bb8f-368ddafd1abb','be4396d2-45a0-4da5-95eb-078cec154f25'],
+          ['3202154515','b71e6854-2948-4a61-b9c3-1e8c3d11a6d2','69a11fca-ebf3-4145-b297-b38b92f8ddf7'],
+          ['3209174606','54ad9137-44ca-48fd-a418-30d22692704b','a3da3ef6-b273-4a6d-aa5b-c26f84e19bd5'],
+          ['3198079346','194ef99e-3a2a-4355-9e0a-83511d7856b3','30aa15f7-70e1-43c0-bbe4-026c612a4fc5'],
+          ['3191664757','61e39ac8-cae9-4b47-a083-ff524e5a2ecb','91759e4f-5e84-4354-9177-789ae95ba575'],
+          ['3197721870','97e9e15c-0665-49e0-a402-c2d9bacaa326','6a8555d0-a1a3-4585-976d-503f2f7bfb5f'],
+          ['3197574117','ced7a414-b280-40a8-a6a1-4b5b63a96181','3b79562f-2058-4e1d-ac66-d1fa28903ab4'],
+          ['3196026345','ad36b542-6cc4-4a3f-99ee-7376b0fda9dc','35ee2fc5-a7a7-425f-a898-65ef1de73a8b'],
+          ['3199013897','54aea0fa-326b-4865-8832-5107c0137150','271d63f5-9f97-4287-bc0b-cbe30c82afaa'],
+          ['3198022612','38efa9a6-c688-46c4-b294-b57107bd09df','3559401c-1910-4026-95ed-8d3f9683cdf1'],
+          ['3198031483','58de8507-437a-4421-ab14-40b7e46fd208','a779dcf3-5a31-40bb-bf8f-d7b73fb3ca8d'],
+          ['3192390108','22248995-dde5-4ffd-b31f-83db834b72ae','0398c4d5-d264-43a6-813f-6c5c8672b0bd'],
+          ['3195362266','a9517875-5899-4114-95d8-db7f4c7c26a1','9ad62676-ba2b-4724-8726-c85952da58a1'],
+          ['3191948547','fd8b1e3d-d930-4823-ad2b-54ceffc9e78b','8ea75d33-f41b-45aa-a5ed-88be422ec87b'],
+          ['3198519428','2f72ca0c-c1fc-40c1-87a9-0b1ecfe9347b','9b3260de-a167-483b-ab7e-7b2882418c52'],
+          ['3195897958','e137e7d8-030e-4567-bae0-b38f9dab516b','d05a6cbd-a727-4526-97b7-bdd2f8c85965'],
+          ['3205281500','5fc8428f-7d91-429a-9a86-af776ad8eddc','cc467fa8-34dd-48c6-a15c-94f3972060a8'],
+          ['3190415210','d678e191-8691-48bc-a4a9-c84112ee302c','6a398bc9-e6db-4b86-9cea-ef391c4d2816'],
+          ['3194481024','00334ece-7cc8-47ec-ae42-d2159dee6a40','c83ac096-ef88-4554-a0ba-502657be7370'],
+          ['3198639583','a27b50e7-12d0-4e24-a360-2cb3b0ceadf2','57b5833e-dddb-4c7b-a703-0ac3bdc51375'],
+          ['3190857042','e68d2c7e-de89-4342-a92b-18876cfe0cd5','e4f7c044-30a4-42fd-a6cd-26f220cd98d7'],
+          ['3195459639','8fe42d9e-7a84-4dae-a832-5f2ec79802a1','46781f37-c60e-4bef-80b1-f38d07a7d206'],
+          ['3191383717','b667d72b-63fd-432c-87dc-f7094bb36bbb','f8d1f1f6-2225-42bc-8200-f37b560482ac']
         ].map((r, i) => ({ no: i + 1, nisn: r[0], uuid1: r[1], uuid2: r[2], flag: 1 }))
       }
     };
@@ -5628,6 +5761,7 @@
 
           saveLocalState();
           renderERaporView();
+          renderAdminTemplateStatus();
 
           syncBackend('saveFNilaiMeta', appState.fnilaiMeta);
           if (hasPendingNilaiSync()) pushNilaiToCloud({ isManual: false });
@@ -6033,24 +6167,33 @@
     function renderAdminTemplateStatus() {
       const el = document.getElementById('admin-template-status');
       if (!el) return;
-      const g = appState.fnilaiMeta && appState.fnilaiMeta['_GLOBAL'];
-      if (g && g.rombelUuid) {
-        el.innerHTML = `
-          <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2.5">
-            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5"></i>
-            <div>
-              <div class="font-extrabold text-sm">Template f_nilai aktif &amp; berlaku untuk semua mapel</div>
-              <div class="mt-1">Sumber: <strong>${g.title || '-'}</strong></div>
-              <div>UUID Rombel: <code>${g.rombelUuid}</code></div>
+      const allClasses = ['KELAS 1 A','KELAS 1 B','KELAS 2 A','KELAS 2 B','KELAS 3 A','KELAS 3 B','KELAS 4 A','KELAS 4 B','KELAS 5 A','KELAS 5 B','KELAS 6 A','KELAS 6 B'];
+      const metaStore = appState.fnilaiMeta || {};
+      let readyCount = 0;
+
+      const cards = allClasses.map(kls => {
+        const cloudKey = Object.keys(metaStore).find(k => !k.startsWith('_TP_TPL_') && k !== '_GLOBAL' && k.toUpperCase().endsWith(`_${kls}`) && metaStore[k] && metaStore[k].rombelUuid);
+        const cloudMeta = cloudKey ? metaStore[cloudKey] : null;
+        const builtIn = BUILTIN_CLASS_FNILAI_DEFAULTS[kls];
+        const activeMeta = cloudMeta || builtIn;
+        const isReady = !!(activeMeta && activeMeta.rombelUuid && Array.isArray(activeMeta.studentOrder) && activeMeta.studentOrder.length > 0);
+        if (isReady) readyCount++;
+        const stCount = (activeMeta && Array.isArray(activeMeta.studentOrder)) ? activeMeta.studentOrder.length : 0;
+        return `
+          <div class="p-3 rounded-xl border ${isReady ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-200'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-xs">${kls}</span>
+              <span class="text-[11px] font-bold">${isReady ? `✓ Siap (${stCount} siswa)` : 'Belum ada UUID'}</span>
             </div>
+            <div class="text-[10px] opacity-80 mt-1 font-mono truncate">${activeMeta && activeMeta.rombelUuid ? activeMeta.rombelUuid : 'Upload 1 f_nilai dari e-Rapor'}</div>
           </div>`;
-      } else {
-        el.innerHTML = `
-          <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
-            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
-            <div><strong>Belum ada template f_nilai.</strong> Silakan unggah 1 file format nilai dari aplikasi e-Rapor.</div>
-          </div>`;
-      }
+      }).join('');
+
+      el.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 mb-3">
+          <strong>${readyCount} dari ${allClasses.length} rombel</strong> sudah memiliki UUID resmi e-Rapor (masing-masing otomatis berlaku untuk <strong>semua mapel</strong> di kelas tersebut).
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${cards}</div>`;
       lucide.createIcons();
     }
 
