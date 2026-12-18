@@ -4216,6 +4216,15 @@
       }
     };
 
+    /**
+     * Bersihkan deskripsi TP agar sesuai aturan e-Rapor SD (maks 100 karakter, tanpa tanda titik/koma/titik-koma di akhir)
+     * karena e-Rapor otomatis menambahkan titik di akhir kalimat deskripsi rapor.
+     */
+    function sanitizeERaporTPDesc(text) {
+      const clean = String(text || '').trim().replace(/[\s.;,]+$/g, '');
+      return clean.substring(0, 100).trim().replace(/[\s.;,]+$/g, '');
+    }
+
     function getERaporTPExportMeta(mapelObj) {
       if (!mapelObj) return { kode: '', jenjang: 'SD', title: '', isSynced: false };
       const jenjang = (mapelObj.jenjang || 'SD').toUpperCase();
@@ -4353,7 +4362,7 @@
             Number(t.tingkat) || '',
             String(t.fase || '').toUpperCase(),
             Number(t.semester) || '',
-            String(t.deskripsi || '').substring(0, 100)
+            sanitizeERaporTPDesc(t.deskripsi)
           ]);
         });
 
@@ -5994,7 +6003,7 @@
                 tpHeaders.forEach((th, idx) => {
                   if (rec.statusTP[th.id]) return;
                   const byMatch = oldTps.find(o =>
-                    String(o.deskripsi || '').trim().toLowerCase() === String(th.deskripsi || '').trim().toLowerCase() ||
+                    sanitizeERaporTPDesc(o.deskripsi).toLowerCase() === sanitizeERaporTPDesc(th.deskripsi).toLowerCase() ||
                     String(o.kodeTP || '').trim() === String(th.kodeTP || '').trim()
                   ) || oldTps[idx];
                   if (byMatch && rec.statusTP[byMatch.id]) {
@@ -6083,7 +6092,7 @@
           'VALIDASI', '', ''
         ]);
         const row3 = padRow(['', '', '', '', '', '', '', ...tpList.map(t => String(t.id || '')), '', '', '']);
-        const row4 = padRow(['', '', '', '', '', '', '', ...tpList.map(t => String(t.deskripsi || '')), '', '', '']);
+        const row4 = padRow(['', '', '', '', '', '', '', ...tpList.map(t => sanitizeERaporTPDesc(t.deskripsi)), '', '', '']);
         const row5 = padRow(['', '', '', '', '', '', '', ...tpList.map(t => String(t.kodeTP || '')), 'TR', 'OP', 'NILAI']);
 
         const rows = [row0, row1, row2, row3, row4, row5];
@@ -6127,7 +6136,7 @@
         rows.push(padRow([]));
         rows.push(padRow(['KETERANGAN :']));
         tpList.forEach(t => {
-          rows.push(padRow([` > ${t.kodeTP} : ${t.deskripsi}`]));
+          rows.push(padRow([` > ${t.kodeTP} : ${sanitizeERaporTPDesc(t.deskripsi)}`]));
         });
         rows.push(padRow(['Catatan Validasi:']));
         rows.push(padRow([' > Jika Nilai Rapor Siswa kurang dari 100, silahkah dipilih Tujuan Pembelajaran mana saja yang masih perlu peningkatan (minimal 1)']));
