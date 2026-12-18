@@ -1254,9 +1254,9 @@
 
             <div class="flex flex-wrap items-center gap-2">
               <span id="erapor-sync-status" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">Tersimpan</span>
-              <label id="admin-import-fnilai-btn" class="hidden px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition" title="Unggah file format nilai (f_nilai) dari e-Rapor (Khusus Admin)">
-                <i data-lucide="upload" class="w-4 h-4"></i>
-                <span>Import Template f_nilai (Admin)</span>
+              <label id="admin-import-fnilai-btn" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition" title="Unggah file kosong hasil Download Format Nilai Kelas ini dari e-Rapor SD agar ID kelas, mapel, dan UUID siswa 100% cocok">
+                <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                <span>Pasang Format f_nilai Resmi</span>
                 <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTemplateFNilai(event)" />
               </label>
               <button id="btn-save-erapor" type="button" onclick="saveAllNilaiToBackend()" class="px-3.5 py-2.5 rounded-xl bg-[#522B5B] hover:bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 flex items-center gap-1.5 transition disabled:opacity-60 disabled:cursor-wait">
@@ -2949,8 +2949,6 @@
       if (uploadCard) uploadCard.classList.toggle('hidden', !isAdmin);
       const uploadTPCard = document.getElementById('admin-upload-tp-card');
       if (uploadTPCard) uploadTPCard.classList.toggle('hidden', !isAdmin);
-      const importFNilaiBtn = document.getElementById('admin-import-fnilai-btn');
-      if (importFNilaiBtn) importFNilaiBtn.classList.toggle('hidden', !isAdmin);
 
       if (isGasApiMode()) {
         // Non-blocking Stale-While-Revalidate: langsung masuk ke Workspace dalam sepersekian detik!
@@ -5056,14 +5054,38 @@
       requestAnimationFrame(animateFallback);
     }
 
-    function getFNilaiMetaKey(kodeMapel) {
-      const kls = String(getActiveKelasLabel() || '').trim().toUpperCase();
+    function getFNilaiMetaKey(kodeMapel, kelasOverride = '') {
+      const kls = String(kelasOverride || getActiveKelasLabel() || '').trim().toUpperCase();
       return `${kodeMapel}_${kls}`;
     }
 
     function getActiveFNilaiMeta(kodeMapel) {
       if (!appState.fnilaiMeta) appState.fnilaiMeta = {};
-      return appState.fnilaiMeta[getFNilaiMetaKey(kodeMapel)] || appState.fnilaiMeta['_GLOBAL'] || null;
+      const activeKelas = String(getActiveKelasLabel() || '').trim().toUpperCase();
+      const exact = appState.fnilaiMeta[getFNilaiMetaKey(kodeMapel, activeKelas)];
+      if (exact && exact.rombelUuid) return exact;
+
+      // Jangan pernah fallback ke kelas lain (_GLOBAL)! Hanya pinjam rombelUuid & UUID siswa dari kelas yang SAMA.
+      if (activeKelas) {
+        const sameClassKey = Object.keys(appState.fnilaiMeta).find(k =>
+          !k.startsWith('_TP_TPL_') &&
+          k !== '_GLOBAL' &&
+          k.toUpperCase().endsWith(`_${activeKelas}`) &&
+          appState.fnilaiMeta[k] &&
+          appState.fnilaiMeta[k].rombelUuid
+        );
+        if (sameClassKey) {
+          const base = appState.fnilaiMeta[sameClassKey];
+          return {
+            ...base,
+            kodeMapel: '',
+            title: '',
+            tpHeaders: [],
+            _isFallbackSameClass: true
+          };
+        }
+      }
+      return null;
     }
 
     function normalizeTPStatusVal(val) {
@@ -5085,34 +5107,63 @@
       const meta = getActiveFNilaiMeta(kodeMapel);
       const visible = getVisibleSiswa();
       if (meta && Array.isArray(meta.studentOrder) && meta.studentOrder.length > 0) {
-        return visible.map((s, idx) => {
-          const ms = meta.studentOrder.find(m => String(m.nisn).trim() === String(s.nisn).trim());
-          return {
-            ...s,
-            no: idx + 1,
-            uuid1: (ms && ms.uuid1) || s.uuid1 || '',
-            uuid2: (ms && ms.uuid2) || s.uuid2 || '',
-            flag: (ms && Number(ms.flag)) || 1
-          };
+        const byNisn = new Map(visible.map(s => [String(s.nisn).trim(), s]));
+        const ordered = [];
+        const seen = new Set();
+        meta.studentOrder.forEach((ms, idx) => {
+          const nisn = String(ms.nisn || '').trim();
+          const s = byNisn.get(nisn);
+          if (s) {
+            seen.add(nisn);
+            ordered.push({
+              ...s,
+              no: ordered.length + 1,
+              uuid1: ms.uuid1 || s.uuid1 || '',
+              uuid2: ms.uuid2 || s.uuid2 || '',
+              flag: Number(ms.flag) || 1
+            });
+          } else {
+            ordered.push({
+              no: ordered.length + 1,
+              noInduk: '',
+              nisn,
+              nama: ms.nama || '',
+              kelas: getActiveKelasLabel(),
+              uuid1: ms.uuid1 || '',
+              uuid2: ms.uuid2 || '',
+              flag: Number(ms.flag) || 1
+            });
+          }
         });
+        visible.forEach(s => {
+          const nisn = String(s.nisn).trim();
+          if (!seen.has(nisn)) {
+            ordered.push({ ...s, no: ordered.length + 1 });
+          }
+        });
+        return ordered;
       }
       return visible;
     }
 
     function renderERaporView() {
       const kodeMapel = document.getElementById('erapor-filter-mapel').value;
+      const activeKelas = getActiveKelasLabel();
       const meta = getActiveFNilaiMeta(kodeMapel);
       const tpList = getERaporTPList(kodeMapel);
       const visibleSiswa = getERaporStudents(kodeMapel);
 
       const badgeEl = document.getElementById('erapor-template-badge');
       if (badgeEl) {
-        if (meta && meta.rombelUuid) {
+        if (meta && meta.rombelUuid && !meta._isFallbackSameClass) {
           badgeEl.className = 'px-3 py-2 rounded-xl text-xs font-bold border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5';
-          badgeEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Template f_nilai Tersinkron (${tpList.length} TP • ${visibleSiswa.length} Siswa)</span>`;
+          badgeEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Format ${activeKelas} Tersinkron (${tpList.length} TP • ${visibleSiswa.length} Siswa)</span>`;
+        } else if (meta && meta.rombelUuid && meta._isFallbackSameClass) {
+          badgeEl.className = 'px-3 py-2 rounded-xl text-xs font-bold border bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 flex items-center gap-1.5';
+          badgeEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>UUID ${activeKelas} ada, disarankan Pasang f_nilai Mapel ini agar UUID TP cocok</span>`;
         } else {
-          badgeEl.className = 'px-3 py-2 rounded-xl text-xs font-bold border bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70 text-amber-700 dark:text-amber-300 flex items-center gap-1.5';
-          badgeEl.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span>Belum Import f_nilai (Klik Import Template f_nilai)</span>`;
+          badgeEl.className = 'px-3 py-2 rounded-xl text-xs font-bold border bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 flex items-center gap-1.5';
+          badgeEl.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span>Belum Pasang Format f_nilai ${activeKelas} (Unduh dari e-Rapor lalu klik Pasang)</span>`;
         }
       }
 
@@ -5343,11 +5394,39 @@
           const rombelUuid = String(row1[2] || '').trim();
           const fileKodeMapel = String(row1[3] || '').trim();
 
-          // Otomatis sesuaikan dropdown mapel jika kode mapel di D2 cocok
+          // Otomatis cocokkan mapel aplikasi baik lewat kode internal, kode e-Rapor, maupun judul file
           let targetKodeMapel = document.getElementById('erapor-filter-mapel').value;
-          if (fileKodeMapel && appState.mapel.some(m => String(m.kode) === fileKodeMapel)) {
-            targetKodeMapel = fileKodeMapel;
-            document.getElementById('erapor-filter-mapel').value = fileKodeMapel;
+          const matchedMapel = appState.mapel.find(m =>
+            String(m.kode) === fileKodeMapel ||
+            getERaporTPExportMeta(m).kode === fileKodeMapel
+          );
+          if (matchedMapel) {
+            targetKodeMapel = matchedMapel.kode;
+          } else if (titleText) {
+            const byTitle = mapCsvMapelToKode(titleText);
+            if (byTitle && appState.mapel.some(m => m.kode === byTitle)) {
+              targetKodeMapel = byTitle;
+            }
+          }
+          const selERaporMapel = document.getElementById('erapor-filter-mapel');
+          if (selERaporMapel && Array.from(selERaporMapel.options).some(o => o.value === targetKodeMapel)) {
+            selERaporMapel.value = targetKodeMapel;
+          }
+
+          // Deteksi nama kelas dari judul A1 (mis. "KELAS 1 A") atau gunakan kelas aktif
+          let targetKelas = String(getActiveKelasLabel() || '').trim().toUpperCase();
+          const kelasInTitle = titleText.toUpperCase().match(/KELAS\s+([1-6]\s*[A-Z]?)/);
+          if (kelasInTitle) {
+            const detected = `KELAS ${kelasInTitle[1].replace(/\s+/g, ' ').trim()}`;
+            const scope = getUserAccessScope();
+            if (scope.isAdmin || scope.allowedKelasList.includes(detected)) {
+              targetKelas = detected;
+              if (!scope.isAdmin && scope.allowedKelasList.length > 1) {
+                selectedActiveKelas = detected;
+                const sw = document.getElementById('header-kelas-switcher');
+                if (sw) sw.value = detected;
+              }
+            }
           }
 
           // Ekstrak daftar kolom TP dari baris 4, 5, 6 (mulai kolom H / indeks 7 sampai sebelum kolom TR)
@@ -5370,7 +5449,6 @@
           }
 
           // Ekstrak baris siswa (mulai baris ke-7 / indeks 6 hingga B2)
-          const activeKelas = getActiveKelasLabel();
           const maxRowIdx = lastStudentRow1Based >= 7 ? Math.min(data.length, lastStudentRow1Based) : data.length;
           const studentOrder = [];
 
@@ -5400,12 +5478,14 @@
             const importedScore = parseFloat(row[6]);
             if (!isNaN(importedScore) && importedScore > 0 && (!rec.nilaiAkhir || rec.nilaiAkhir === 0)) {
               rec.nilaiAkhir = Math.min(100, Math.max(0, importedScore));
+              markNilaiDirty(`${targetKodeMapel}_${nisnStr}`);
             }
             if (!rec.statusTP) rec.statusTP = {};
             tpHeaders.forEach((tp, tIdx) => {
               const cellVal = normalizeTPStatusVal(row[7 + tIdx]);
               if (cellVal === 'T' || cellVal === 'R') {
                 rec.statusTP[tp.id] = cellVal;
+                markNilaiDirty(`${targetKodeMapel}_${nisnStr}`);
               }
             });
           }
@@ -5416,24 +5496,45 @@
             return;
           }
 
-          // Simpan metadata template f_nilai sebagai template global (_GLOBAL) untuk semua mapel + per mapel
+          // Simpan metadata template f_nilai KHUSUS untuk mapel & kelas ini (jangan timpa kelas lain!)
           if (!appState.fnilaiMeta) appState.fnilaiMeta = {};
           const metaObj = {
             title: titleText,
             rombelUuid: rombelUuid,
-            kodeMapel: fileKodeMapel || targetKodeMapel,
+            kodeMapel: fileKodeMapel || getERaporTPExportMeta(appState.mapel.find(m => m.kode === targetKodeMapel)).kode || targetKodeMapel,
             tpHeaders: tpHeaders,
             studentOrder: studentOrder
           };
-          appState.fnilaiMeta['_GLOBAL'] = metaObj;
-          appState.fnilaiMeta[getFNilaiMetaKey(targetKodeMapel)] = metaObj;
+          appState.fnilaiMeta[getFNilaiMetaKey(targetKodeMapel, targetKelas)] = metaObj;
 
-          // Sinkronkan juga TP dari f_nilai ke daftar TP kelas aktif jika ada
+          // Sinkronkan juga TP dari f_nilai ke daftar TP kelas aktif & migrasikan statusTP lama ke UUID TP resmi
           if (tpHeaders.length > 0) {
-            const mKelas = String(activeKelas || '').match(/[1-6]/);
+            const mKelas = String(targetKelas || '').match(/[1-6]/);
             const tingkat = mKelas ? mKelas[0] : (document.getElementById('tp-input-tingkat').value || '6');
             const fase = (tingkat === '1' || tingkat === '2') ? 'A' : (tingkat === '3' || tingkat === '4') ? 'B' : 'C';
             const sem = appState.config.semester || '1';
+            const oldTps = appState.tp.filter(t => t.kodeMapel === targetKodeMapel && String(t.tingkat) === String(tingkat));
+
+            if (oldTps.length > 0) {
+              studentOrder.forEach(st => {
+                const rec = appState.nilai[`${targetKodeMapel}_${st.nisn}`];
+                if (!rec || !rec.statusTP) return;
+                let changed = false;
+                tpHeaders.forEach((th, idx) => {
+                  if (rec.statusTP[th.id]) return;
+                  const byMatch = oldTps.find(o =>
+                    String(o.deskripsi || '').trim().toLowerCase() === String(th.deskripsi || '').trim().toLowerCase() ||
+                    String(o.kodeTP || '').trim() === String(th.kodeTP || '').trim()
+                  ) || oldTps[idx];
+                  if (byMatch && rec.statusTP[byMatch.id]) {
+                    rec.statusTP[th.id] = rec.statusTP[byMatch.id];
+                    changed = true;
+                  }
+                });
+                if (changed) markNilaiDirty(`${targetKodeMapel}_${st.nisn}`);
+              });
+            }
+
             appState.tp = appState.tp.filter(t => !(t.kodeMapel === targetKodeMapel && String(t.tingkat) === String(tingkat)));
             tpHeaders.forEach(th => {
               appState.tp.push({
@@ -5452,7 +5553,8 @@
           renderERaporView();
 
           syncBackend('saveFNilaiMeta', appState.fnilaiMeta);
-          syncBackend('saveTPList', appState.tp, `Template f_nilai berhasil disinkronkan (${tpHeaders.length} TP)! Data siswa tetap mengikuti kelas masing-masing.`);
+          if (hasPendingNilaiSync()) pushNilaiToCloud({ isManual: false });
+          syncBackend('saveTPList', appState.tp, `Format f_nilai ${targetKelas} (${metaObj.kodeMapel}) berhasil dipasang (${tpHeaders.length} TP • ${studentOrder.length} Siswa)!`);
         } catch (err) {
           showToast('Gagal membaca file f_nilai: ' + err.message, 'error');
         }
@@ -5473,8 +5575,12 @@
         const tpList = getERaporTPList(kodeMapel);
         const students = getERaporStudents(kodeMapel);
 
+        if (!meta || !meta.rombelUuid) {
+          showToast(`Format f_nilai untuk ${activeKelas} belum dipasang! Klik "Download Format Nilai Kelas ini" di e-Rapor SD lalu unggah lewat tombol "Pasang Format f_nilai Resmi" terlebih dahulu.`, 'error');
+          return;
+        }
         if (tpList.length === 0) {
-          showToast('Pilih minimal 1 TP di menu Tujuan Pembelajaran atau Import Template f_nilai terlebih dahulu!', 'warning');
+          showToast('Pilih minimal 1 TP di menu Tujuan Pembelajaran atau Pasang Format f_nilai Resmi terlebih dahulu!', 'warning');
           return;
         }
         if (students.length === 0) {
@@ -5489,9 +5595,10 @@
           return out;
         };
 
-        const titleText = `FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS  ${activeKelas.toUpperCase()} `;
-        const rombelUuid = (meta && meta.rombelUuid) ? meta.rombelUuid : 'cf3ececb-4b85-40c2-b481-6d63dc5d54d6';
-        const kodeMapelOut = mapelObj.kode;
+        const tpExportMeta = getERaporTPExportMeta(mapelObj);
+        const titleText = (meta && meta.title) ? meta.title : `FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS  ${activeKelas.toUpperCase()} `;
+        const rombelUuid = meta.rombelUuid;
+        const kodeMapelOut = (meta && meta.kodeMapel) ? meta.kodeMapel : tpExportMeta.kode;
         const lastStudentExcelRow = 6 + students.length; // Baris terakhir data siswa (1-based, misal 6 + 23 = 29)
 
         // Baris 1..6 Header Resmi f_nilai
