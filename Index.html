@@ -3922,7 +3922,8 @@
       '300140000': { kode: '843020100', jenjang: 'SD', title: 'FORMAT IMPORT TP  SENI BUDAYA , JENJANG SD' },
       '300150000': { kode: '300311900', jenjang: 'SD', title: 'FORMAT IMPORT TP   MUATAN LOKAL BAHASA DAERAH  , JENJANG SD' },
       '300160000': { kode: '300210000', jenjang: 'SD', title: 'FORMAT IMPORT TP   BAHASA INGGRIS  , JENJANG SD' },
-      '300170000': { kode: '402001000', jenjang: 'SD', title: 'FORMAT IMPORT TP  KODING DAN KECERDASAN ARTIFISIAL , JENJANG SD' }
+      '300170000': { kode: '402001000', jenjang: 'SD', title: 'FORMAT IMPORT TP  KODING DAN KECERDASAN ARTIFISIAL , JENJANG SD' },
+      '300180000': { kode: '999891003', jenjang: 'SD', title: 'FORMAT IMPORT TP  BACA TULIS AL QURAN , JENJANG SD' }
     };
 
     const BUILTIN_CLASS_FNILAI_DEFAULTS = {
@@ -6132,7 +6133,12 @@
         };
 
         const tpExportMeta = getERaporTPExportMeta(mapelObj);
-        const titleText = (meta && meta.title) ? meta.title : `FORMAT IMPORT NILAI RAPOR ${mapelObj.nama.toUpperCase()}, KELAS  ${activeKelas.toUpperCase()} `;
+        const tpTitleClean = String(tpExportMeta.title || '')
+          .replace(/^FORMAT IMPORT TP\s+/i, '')
+          .replace(/\s*,\s*JENJANG\s+.*$/i, '')
+          .trim();
+        const officialMapelTitle = tpTitleClean || mapelObj.nama.toUpperCase();
+        const titleText = (meta && meta.title) ? meta.title : `FORMAT IMPORT NILAI RAPOR ${officialMapelTitle}, KELAS  ${activeKelas.toUpperCase()} `;
         const rombelUuid = meta.rombelUuid;
         const kodeMapelOut = (meta && meta.kodeMapel) ? meta.kodeMapel : tpExportMeta.kode;
         const lastStudentExcelRow = 6 + students.length; // Baris terakhir data siswa (1-based, misal 6 + 23 = 29)
